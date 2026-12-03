@@ -999,7 +999,7 @@ public final class SettingsPage {
             for (int i : hits) {
                 View row = rows.get(i);
                 Explained x = places.get(row);
-                String where = SettingsSections.MORE.equals(x.place.group) ? x.place.section.label : x.place.section.label + ", " + x.place.group;
+                String where = SettingsSections.MORE.equals(x.place.group) ? x.place.section.label : x.place.section.label + "，本步骤已完成 " + x.place.group;
                 PUi.Setting r = new PUi.Setting(a, "", x.title, v -> { d.dismiss(); jump(row); }).value(where).chevron(a);
                 likeUpstream(r.view);
                 tileIcon(r.view, iconNow(row));

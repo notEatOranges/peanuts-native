@@ -106,7 +106,7 @@ public final class BuiltWith {
 
     /** The chip's or the line's words: "Built with 0.1.3", "Built with this app version"; null for UNKNOWN */
     public static String label(Result r) {
-        return r == null || r.kind == Kind.UNKNOWN ? null : "Built with " + (r.release == null ? "this app version" : r.release);
+        return r == null || r.kind == Kind.UNKNOWN ? null : "构建版本:" + (r.release == null ? "this app version" : r.release);
     }
 
     /** What the OLD chip says when tapped; null for any other kind */

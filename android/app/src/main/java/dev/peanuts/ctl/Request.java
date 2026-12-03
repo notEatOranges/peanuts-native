@@ -19,11 +19,11 @@ public final class Request {
         public Bad(String code, String message) { super(message); this.code = code; }
     }
 
-    public static final List<String> COMMANDS = Arrays.asList("status", "list", "scan", "nav", "build", "reimport", "prepare", "job", "play", "game", "screens_off", "set", "companion", "share_build_log", "import_pack", "rooms");
-    static final List<String> FILTERS = Arrays.asList("all", "building", "ready", "build", "not_in_app");
+    public static final List<String> COMMANDS = Arrays.asList("status", "list", "scan", "nav", "构建", "reimport", "prepare", "job", "play", "game", "screens_off", "set", "companion", "share_build_log", "import_pack", "rooms");
+    static final List<String> FILTERS = Arrays.asList("all", "building", "ready", "构建", "not_in_app");
     /** Home's views (dev.peanuts.ui.HomeViews.KEYS) */
     static final List<String> VIEWS = Arrays.asList("grid", "row", "compact", "carousel", "covers");
-    static final List<String> COMPANION_ACTIONS = Arrays.asList("list", "install", "update", "remove");
+    static final List<String> COMPANION_ACTIONS = Arrays.asList("list", "导入", "update", "remove");
     static final List<String> TABS = Arrays.asList("performance", "game", "saves", "storage");
     /** game's do: stop, ctl (one raw line into the game's control file), then the live controls of the running game (GameLive.ACTIONS) */
     static final List<String> GAME_ACTIONS = gameActions();   // from GameLive.ACTIONS, so a live control it adds (amiibo) is taken here too
@@ -33,7 +33,7 @@ public final class Request {
         l.addAll(GameLive.ACTIONS);
         return java.util.Collections.unmodifiableList(l);
     }
-    private static final Set<String> YES = new HashSet<>(Arrays.asList("true", "1", "on", "yes")), NO = new HashSet<>(Arrays.asList("false", "0", "off", "no"));
+    private static final Set<String> YES = new HashSet<>(Arrays.asList("true", "1", "开", "yes")), NO = new HashSet<>(Arrays.asList("false", "0", "off", "no"));
 
     public final String cmd, id;
     public final long time;
@@ -60,7 +60,7 @@ public final class Request {
         String v = str(key);
         if (v == null) return null;
         v = v.toLowerCase(Locale.ROOT);
-        if (!allowed.contains(v)) throw new Bad("bad_args", key + "为 " + String.join(", ", allowed) + "，而非 " + v);
+        if (!allowed.contains(v)) throw new Bad("bad_args", key + "为 " + String.join("，本步骤已完成 ", allowed) + "，而非 " + v);
         return v;
     }
 
@@ -118,8 +118,8 @@ public final class Request {
 
     /** Refuses a command this version does not have, or one whose arguments are missing or malformed */
     public void check() throws Bad {
-        if (cmd.isEmpty()) throw new Bad("bad_args", "缺少命令：-e cmd <name>（可用：" + String.join(", ", COMMANDS) + ")");
-        if (!COMMANDS.contains(cmd)) throw new Bad("unknown_command", cmd + " 不是有效命令（可用：" + String.join(", ", COMMANDS) + ")");
+        if (cmd.isEmpty()) throw new Bad("bad_args", "缺少命令：-e cmd <name>（可用：" + String.join("，本步骤已完成 ", COMMANDS) + ")");
+        if (!COMMANDS.contains(cmd)) throw new Bad("unknown_command", cmd + " 不是有效命令（可用：" + String.join("，本步骤已完成 ", COMMANDS) + ")");
         if (id != null && id.length() > 64) throw new Bad("bad_args", "id 最长 64 个字符");
         flag("force");
         switch (cmd) {
@@ -132,7 +132,7 @@ public final class Request {
                 if (to.equals("game")) titleId(true);
                 break;
             }
-            case "build": case "prepare": case "share_build_log": titleId(true); break;
+            case "构建": case "prepare": case "share_build_log": titleId(true); break;
             case "play": {   // Peanuts Local: -e local host|join (-e room <code or address> for join) starts the way Play together does
                 titleId(true);
                 String local = word("local", Arrays.asList("host", "join"));
@@ -160,11 +160,11 @@ public final class Request {
                 titleId(false);   // the live controls: refused when another game runs
                 break;
             }
-            case "screens_off": if (flag("on") == null) throw new Bad("bad_args", "screens_off 需要 -e on true 或 -e on false"); break;
+            case "screens_off": if (flag("开") == null) throw new Bad("bad_args", "screens_off 需要 -e on true 或 -e on false"); break;
             case "set": need("key"); need("value"); titleId(false); break;
             case "companion": {
                 String a = action();
-                if (str("path") != null && !a.equals("install")) throw new Bad("bad_args", "path 仅用于 do=install：用于安装设备上文件中的副屏伴侣");
+                if (str("path") != null && !a.equals("导入")) throw new Bad("bad_args", "path 仅用于 do=install：用于安装设备上文件中的副屏伴侣");
                 titleId(!a.equals("list") && str("path") == null);   // a file names its game; title_id with it must be that game
                 if (str("path") != null) flag("confirm");   // an older version than the installed one wants confirm (CompanionCmd: needs_confirm)
                 if (a.equals("remove") && !on("confirm")) throw new Bad("needs_confirm", "companion remove 会删除游戏的副屏伴侣包：请附加 -e confirm true");
@@ -177,8 +177,8 @@ public final class Request {
     /** Whether the command works on the launcher's screen (its pages, the build sheet's choices, the Prepare card), so the launcher has to be in front */
     public boolean needsScreen() throws Bad {
         switch (cmd) {
-            case "nav": case "build": case "reimport": case "prepare": case "play": case "scan": case "import_pack": return true;
-            case "screens_off": return on("on");
+            case "nav": case "构建": case "reimport": case "prepare": case "play": case "scan": case "import_pack": return true;
+            case "screens_off": return on("开");
             case "job": return !"pause".equals(action());
             default: return false;
         }

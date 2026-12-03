@@ -61,7 +61,7 @@ import javax.net.ssl.HttpsURLConnection;
  * <p>
  * Test apps never check, unless their files folder (Android/data/&lt;app&gt;/files/update.txt, adb) holds KEY=VALUE lines: repo=&lt;owner/name&gt; (a GitHub
  * repository), forgejo=&lt;owner/name&gt; (a repository on git.eden-emu.dev), url=&lt;https URL of a releases list in the APIs' JSON; its assets may be on its
- * own host or GitHub's&gt;, version=&lt;X.Y.Z the app takes as its own&gt; (a test app's versionName is no release version); the sources named are asked, in
+ * own host or GitHub's&gt;, version=&lt;X.Y.Z or X.Y.Z.W the app takes as its own&gt; (a test app's versionName is no release version); the sources named are asked, in
  * that order. Settings › Updates › Check for updates checks at once.
  */
 final class Updater {
@@ -250,7 +250,7 @@ final class Updater {
                 return;
             }
             if (u == null) { Log.i(TAG, "up to date (" + version(app) + ")"); return; }
-            Log.i(TAG, u.tag() + " is newer than " + version(app) + ": " + u.apk.name);
+            Log.i(TAG, u.tag() + " is newer than " + version(app) + " 里选「" + u.apk.name);
             final UpdateCheck.Update got = u;
             UI.post(() -> { if (!gone(a)) popup(a, got); });
         }, "nx-update-check").start();
@@ -352,13 +352,16 @@ final class Updater {
 
     private static dev.peanuts.update.Offer offer(UpdateCheck.Update u) {
         UpdateCheck.Source s = u.release.source;
-        return new dev.peanuts.update.Offer(u.tag(), UpdateCheck.text(u.version), u.release.body, u.apk.name, u.apk.url, u.apk.size, u.sha256, s.name, s.page, url -> UpdateCheck.allowedAsset(url, s));
+        return new dev.peanuts.update.Offer(u.tag(), UpdateCheck.text(u.version), u.release.body, u.apk.name, u.apk.url, u.apk.size, u.sha256, s.name, s.page, u.release.prerelease, url -> UpdateCheck.allowedAsset(url, s));
     }
 
     private static dev.peanuts.update.Updates.Source peanuts(Context c) {
         Context app = c.getApplicationContext();
         return new dev.peanuts.update.Updates.Source() {
             private UpdateCheck.Source from;
+            private boolean ownBeta;
+
+            @Override public boolean beta() { return ownBeta; }
 
             @Override public dev.peanuts.update.Offer newest() throws IOException {
                 List<List<UpdateCheck.Release>> got = new ArrayList<>();
@@ -368,7 +371,9 @@ final class Updater {
                 }
                 if (got.isEmpty() && bad != null) throw bad;
                 if (got.isEmpty() && wrong != null) throw wrong;
-                UpdateCheck.Update u = UpdateCheck.pickAll(got, UpdateCheck.appVersion(version(app)));
+                int[] cur = UpdateCheck.appVersion(version(app));
+                ownBeta = UpdateCheck.ownBeta(got, cur);
+                UpdateCheck.Update u = UpdateCheck.pickAll(got, cur, dev.peanuts.PeanutsPrefs.betaUpdates(app));
                 if (u != null) from = u.release.source;
                 return u == null ? null : offer(u);
             }
@@ -452,7 +457,7 @@ final class Updater {
         MessageDigest md;
         try { md = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new Failure("no SHA-256"); }
         long n = 0;
-        if (!UpdateCheck.allowedAsset(u.apk.url, u.release.source)) throw new Failure("下载链接不在 " + u.release.source.name + ": " + u.apk.url);   // UpdateCheck.apk checked it already
+        if (!UpdateCheck.allowedAsset(u.apk.url, u.release.source)) throw new Failure("下载链接不在 " + u.release.source.name + " 里选「" + u.apk.url);   // UpdateCheck.apk checked it already
         HttpsURLConnection conn = open(u.apk.url, "application/octet-stream", u.release.source.name, DL_CONNECT_MS, DL_READ_MS, false);   // the asset's own browser_download_url, as it is: the source counts the download; no cache-busting (the link is new per release, the file is checked below)
         try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(part)) {
             byte[] b = new byte[1 << 16]; int k; long shown = 0;
@@ -471,8 +476,8 @@ final class Updater {
             StringBuilder h = new StringBuilder();
             for (byte x : md.digest()) h.append(String.format(Locale.ROOT, "%02x", x));
             if (!h.toString().equals(u.sha256)) { part.delete(); throw new Failure("the download's SHA-256 does not match the release (" + h + ")"); }
-            Log.i(TAG, u.apk.name + ": " + n + " bytes, SHA-256 matches");
-        } else Log.i(TAG, u.apk.name + ": " + n + " bytes (the release gives no SHA-256)");
+            Log.i(TAG, u.apk.name + " 里选「" + n + " bytes, SHA-256 matches");
+        } else Log.i(TAG, u.apk.name + " 里选「" + n + " bytes (the release gives no SHA-256)");
         if (!part.renameTo(apk)) { part.delete(); throw new Failure("无法重命名下载文件"); }
         return apk;
     }
@@ -555,7 +560,7 @@ final class Updater {
                 } else if (st == PackageInstaller.STATUS_SUCCESS) {
                     Log.i(TAG, "update installed");
                 } else {
-                    Log.w(TAG, "install failed: status " + st + (msg != null ? ": " + msg : ""));
+                    Log.w(TAG, "install failed: status " + st + (msg != null ? " 里选「" + msg : ""));
                     if (st != PackageInstaller.STATUS_FAILURE_ABORTED && a != null && !gone(a))
                         msg(a, "更新未安装", msg != null ? msg : "安装器返回状态 " + st + ".");
                 }

@@ -27,7 +27,7 @@ final class RewriteKey {
     static final String ROWS = "game.tsv build rows";
 
     /**
-     * game.tsv's build and fps_decouple rows as patch_nso.py reads them (rows split at tabs, each cell stripped, first cell "build" or "fps_decouple"), one a line (pack_android.py build_rows;
+     * game.tsv's build and fps_decouple rows as patch_nso.py reads them (rows split at tabs, each cell stripped, first cell "构建" or "fps_decouple"), one a line (pack_android.py build_rows;
      * bytes kept as they are). A narrower strip and split than the rewriter's own: two tables that differ for it never come out the same here.
      */
     static byte[] buildRows(byte[] tsv) {
@@ -35,7 +35,7 @@ final class RewriteKey {
         for (String row : new String(tsv, StandardCharsets.ISO_8859_1).split("\n", -1)) {
             String[] c = row.split("\t", -1);
             for (int i = 0; i < c.length; i++) c[i] = strip(c[i]);
-            if (c[0].equals("build") || c[0].equals("fps_decouple")) out.append(String.join("\t", c)).append('\n');
+            if (c[0].equals("构建") || c[0].equals("fps_decouple")) out.append(String.join("\t", c)).append('\n');
         }
         return out.toString().getBytes(StandardCharsets.ISO_8859_1);
     }

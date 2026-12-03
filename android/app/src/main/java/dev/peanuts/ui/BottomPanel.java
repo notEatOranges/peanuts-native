@@ -966,7 +966,7 @@ public final class BottomPanel extends Presentation {
         return row;
     }
 
-    /** "TODAY", "YESTERDAY", "3D AGO", else the date ("NOV 14") */
+    /** "今天", "昨天", "3D AGO", else the date ("NOV 14") */
     private static String playedShort(long at) {
         Calendar now = Calendar.getInstance(), then = Calendar.getInstance();
         then.setTimeInMillis(at);

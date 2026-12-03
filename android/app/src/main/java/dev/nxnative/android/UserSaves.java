@@ -171,7 +171,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
 
     /** SaveUi.ready's part for users: a removed user's save can be backed up, copied to a user or deleted, not restored or imported into */
     static boolean ready(MainActivity a, Game g, String what) {
-        if (!(what.equals("restore") || what.equals("import")) || !current(a, g).removed) return true;
+        if (!(what.equals("restore") || what.equals("导入")) || !current(a, g).removed) return true;
         a.error("不会向已移除用户的存档恢复或导入任何内容。「复制到其他用户」可将此存档交给某个用户。");
         return false;
     }
@@ -376,7 +376,7 @@ public final class UserSaves {   // public: Settings › Users lists a user's sa
                     return;
                 }
                 SaveStore.Restored x = (SaveStore.Restored) r;
-                Toast.makeText(a, "已复制到 " + dst.name + ": " + x.now.files + " 个文件 (" + SaveStore.size(x.now.bytes) + ")"
+                Toast.makeText(a, "已复制到 " + dst.name + " 里选「" + x.now.files + " 个文件 (" + SaveStore.size(x.now.bytes) + ")"
                         + (x.before != null ? "；其旧存档保存在「恢复存档」中" : ""), Toast.LENGTH_LONG).show();
             });
         });

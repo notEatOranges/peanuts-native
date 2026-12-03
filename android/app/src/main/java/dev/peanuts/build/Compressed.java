@@ -33,7 +33,7 @@ public final class Compressed {
     public static String stepText(String step, long done, long total) {
         String pct = total > 0 ? String.format(Locale.ROOT, ": %d %%", Math.min(100, done * 100 / total)) : "";
         if (step != null && step.startsWith("unpack/")) return "Unpacking " + step.substring(7) + pct;
-        if (step != null && step.startsWith("check/")) return "Checking " + step.substring(6) + pct;
+        if (step != null && step.startsWith("check/")) return "正在检查 " + step.substring(6) + pct;
         if ("probe".equals(step)) return "Reading the game files" + pct;
         return "Importing the game files" + pct;
     }
@@ -62,7 +62,7 @@ public final class Compressed {
     public static String failure(String message, String name, boolean unchanged) {
         if (message == null) return null;
         String m = message.toLowerCase(Locale.ROOT), file = fileIn(message);
-        String game = name == null || name.isEmpty() ? "the game" : name, same = unchanged ? " Nothing was changed." : "";
+        String game = name == null || name.isEmpty() ? "游戏本体" : name, same = unchanged ? "未做任何更改。" : "";
         // any game file shorter than the contents its own table lists (nx_nca.c): Retry cannot help, a new copy does (issues #488, #674)
         if (m.contains("lies outside its file"))
             return fileIn(message, "A game file") + " is cut off, so " + game + " was not imported." + same
@@ -84,12 +84,26 @@ public final class Compressed {
         return null;
     }
 
+    /**
+     * An importer error about a game file the player's prod.keys cannot open ("&lt;file&gt;: &lt;nca&gt;: prod.keys has no key_area_key_application_0c", issue #1427) in a
+     * player's words, or null when it is not one. The same keys stop the same way at every Retry: new keys mend it, then Retry
+     */
+    public static String keys(String message, String name, boolean unchanged) {
+        if (message == null) return null;
+        int k = message.indexOf("prod.keys has no ");
+        if (k < 0) return null;
+        String key = message.substring(k + 17).split("[\\s(]", 2)[0], game = name == null || name.isEmpty() ? "游戏本体" : name;
+        return fileIn(message, "A game file") + " needs a key your prod.keys does not have (" + key + "), so " + game + " was not imported." + (unchanged ? "未做任何更改。" : "")
+                + " Your keys come from an older firmware than this file needs. Dump the keys again from your console after updating it, pick them in Settings › Console › Keys,"
+                + " then tap Retry.";
+    }
+
     /** The file an importer message names first (its messages start "<file name>: " or "<file name> is"), else "The compressed game file" */
     static String fileIn(String message) { return fileIn(message, "The compressed game file"); }
 
     /** The same, with another name for a file it cannot name */
     static String fileIn(String message, String otherwise) {
-        int c = message.indexOf(": "), s = message.indexOf(" is ");
+        int c = message.indexOf(" 里选「"), s = message.indexOf(" is ");
         int end = c < 0 ? s : s < 0 ? c : Math.min(c, s);
         String f = end > 0 ? message.substring(0, end).trim() : "";
         String l = f.toLowerCase(Locale.ROOT);

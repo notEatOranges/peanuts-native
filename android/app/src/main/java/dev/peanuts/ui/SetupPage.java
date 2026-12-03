@@ -72,8 +72,19 @@ final class SetupPage {
     static boolean keysRejected;
     private static final java.util.Map<View, Boolean> HIDDEN = new java.util.WeakHashMap<>();
 
-    /** Whether Home shows the setup: no game folder yet, or the setup not ended */
-    static boolean needed(Activity a) { return PeanutsPrefs.gameDirs(a).isEmpty() || !PeanutsPrefs.setupDone(a); }
+    /** Whether Home shows the setup: no game folder yet, or the setup not ended, while the app lists no games yet (SetupSteps.needed) */
+    static boolean needed(Activity a) {
+        boolean done = PeanutsPrefs.setupDone(a);
+        if (SetupSteps.needed(PeanutsPrefs.gameDirs(a).size(), done, listedGames(a))) return true;
+        if (!done) PeanutsPrefs.setupDone(a, true);   // an install from before the setup that has games: set up, so what waits for the setup (the update page, the start questions) comes too
+        return false;
+    }
+
+    /** The games in the launcher's own list (added, or built here), read where FrontendFolder reads it; 0 when the list is damaged, as the launcher then starts it empty */
+    private static int listedGames(Activity a) {
+        try { return new org.json.JSONArray(a.getSharedPreferences("games", android.content.Context.MODE_MULTI_PROCESS).getString("list", "[]")).length(); }
+        catch (org.json.JSONException e) { return 0; }
+    }
 
     // ---- State ----
 
@@ -521,7 +532,7 @@ final class SetupPage {
         }
         LinearLayout tiles = new LinearLayout(a);
         tiles.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        View folder = choice(a, "folder", "文件夹", "里面是解压好的 NCA 文件", v -> LibrarySettings.pickFolder(a, LibrarySettings.REQ_FIRMWARE, "选择你的固件文件夹"));
+        View folder = choice(a, "文件夹", "文件夹", "里面是解压好的 NCA 文件", v -> LibrarySettings.pickFolder(a, LibrarySettings.REQ_FIRMWARE, "选择你的固件文件夹"));
         View zip = choice(a, "pack-in", ".zip 文件", "原样即可", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_FIRMWARE_ZIP, "选择你的固件 zip 文件", "application/zip"));
         LinearLayout.LayoutParams f = wide ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         LinearLayout.LayoutParams z = wide ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -545,14 +556,25 @@ final class SetupPage {
                 String held = holds(k, d);
                 View c = chip(a, k.icon, shortPath(d), held, Chip.NORMAL, v -> LibraryFolders.folderSheet(a, k, d));
                 c.setTag("folder:" + d);
-                c.setContentDescription(k.title + ", " + d + (held != null ? ", " + held : ""));
+                c.setContentDescription(k.title + "，本步骤已完成 " + d + (held != null ? "，本步骤已完成 " + held : ""));
                 chips.addView(c);
             }
         }
-        View add = chip(a, "add", "添加文件夹", null, Chip.ADD, v -> LibraryFolders.pick(a, FolderKinds.GAMES, false));
+        View add = chip(a, "添加", "添加文件夹", null, Chip.ADD, v -> LibraryFolders.pick(a, FolderKinds.GAMES, false));
         add.setTag("add:games");
         chips.addView(add);
         if (firstChoice == null) firstChoice = add;
+        if (Environment.isExternalStorageManager()) {   // #1384: Android's picker refuses the storage's top and Download, so these go in by path
+            File root = Environment.getExternalStorageDirectory(), download = new File(root, Environment.DIRECTORY_DOWNLOADS), games = new File(root, "游戏");
+            List<String> dirs = FolderKinds.GAMES.list(a);
+            if (download.isDirectory() && FolderList.holding(dirs, download.getPath()) == null)
+                chips.addView(chip(a, "文件夹", "Use Download", null, Chip.ADD, v -> LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), false)));
+            if (FolderList.holding(dirs, games.getPath()) == null)
+                chips.addView(chip(a, "添加", games.isDirectory() ? "Use the Games folder" : "Make a Games folder", null, Chip.ADD, v -> {
+                    if (games.isDirectory() || games.mkdirs()) LibraryFolders.picked(a, FolderKinds.GAMES, games.getPath(), false);
+                    else LibrarySettings.error(a, "The Games folder could not be made. Add a folder instead.");
+                }));
+        }
         body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         View addons = link(a, "update", st.addonFolders == 0 ? "更新和 DLC 放在单独的文件夹？也加上它" : "再添加一个更新与 DLC 文件夹",
                 v -> LibraryFolders.pick(a, FolderKinds.ADDONS, false));
@@ -758,7 +780,7 @@ final class SetupPage {
         PUi.add(c, PUi.text(a, line, 13, R.color.bn_text_2, 400), 2);
         c.setFocusable(true);
         c.setClickable(true);
-        c.setContentDescription(title + ", " + line);
+        c.setContentDescription(title + "，本步骤已完成 " + line);
         c.setOnClickListener(Haptics.on(Haptics.Word.TICK, l));
         c.setTag("choice:" + title);
         return c;

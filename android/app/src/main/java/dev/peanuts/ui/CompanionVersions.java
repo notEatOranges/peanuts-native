@@ -154,11 +154,16 @@ public final class CompanionVersions {
 
     private void render() {
         box.removeAllViews();
-        if (loading) { PUi.add(box, PUi.body(act, "正在加载版本…"), 0); return; }
+        if (loading) {   // the catalog from the network: shown with the app's sliding bar, not said in words
+            android.widget.ProgressBar bar = Strip.card(act);
+            bar.setIndeterminate(true);
+            PUi.add(box, bar, 8);
+            return;
+        }
         if (loadError != null && versions.isEmpty()) { PUi.add(box, PUi.body(act, "无法加载目录。请检查网络连接后重新打开。"), 0); return; }
         if (root == null) { PUi.add(box, PUi.body(act, "请先构建游戏。副屏伴侣将随构建一并安装。"), 0); return; }
         if (versions.isEmpty()) { PUi.add(box, PUi.body(act, "这个游戏还没有双屏伴侣。"), 0); return; }
-        PUi.add(box, PUi.small(act, busy ? busyText : PUi.joined(versions.size() + " 个版本", "最新在前")), 0);
+        PUi.add(box, PUi.small(act, busy ? busyText : PUi.joined(versions.size() + (versions.size() == 1 ? " 个版本" : " 个版本"), "最新在前")), 0);
         if (activeVersion != null) {
             LinearLayout actions = PUi.row(act);
             android.widget.Button removeBtn = PUi.button(act, "移除伴侣", PUi.Kind.QUIET, v -> removeCompanion());

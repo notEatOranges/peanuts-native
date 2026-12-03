@@ -365,7 +365,7 @@ final class BuildWatch {
      * another thread is not the importer's: the game runs again, as after any other end
      */
     static boolean stopsAtOnce(int reason, String step, String thread) {
-        return reason == CRASH_NATIVE && "import".equals(step) && (thread == null || thread.startsWith(IMPORT_THREAD));
+        return reason == CRASH_NATIVE && "导入".equals(step) && (thread == null || thread.startsWith(IMPORT_THREAD));
     }
 
     /**

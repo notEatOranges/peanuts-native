@@ -33,7 +33,7 @@ final class Up {
         } catch (InvocationTargetException e) {
             Throwable c = e.getCause();
             if (c instanceof RuntimeException) throw (RuntimeException) c;
-            throw new ReflectiveOperationException(name + ": " + c, c);
+            throw new ReflectiveOperationException(name + " 里选「" + c, c);
         }
     }
 
@@ -82,14 +82,14 @@ final class Up {
 
     /** Opens a game's page (GameSettings.open: a tap on its tile), then its tab when one is named; the tabs a game without a profile has are Saves and Storage */
     static void openGame(Activity main, Object game, String tab) throws ReflectiveOperationException {
-        call(k("GameSettings"), null, "open", new Class<?>[] {k("MainActivity"), k("Game")}, main, game);
+        call(k("GameSettings"), null, "open", new Class<?>[] {k("MainActivity"), k("游戏")}, main, game);
         if (tab == null || tab.equals(tab())) return;
         set(k("GameSettings"), null, "tab", tab);
         call(k("MainActivity"), main, "gameSettingsTop", new Class<?>[0]);
     }
 
     /** MainActivity.launch: Home's Play, with its checks and dialogs */
-    static void launch(Activity main, Object game) throws ReflectiveOperationException { call(k("MainActivity"), main, "launch", new Class<?>[] {k("Game")}, game); }
+    static void launch(Activity main, Object game) throws ReflectiveOperationException { call(k("MainActivity"), main, "launch", new Class<?>[] {k("游戏")}, game); }
 
     /** MainActivity.needAccess(file): true when All files access is missing for it (the launcher then shows its prompt) */
     static boolean needAccess(Activity main, File f) throws ReflectiveOperationException {
@@ -110,7 +110,7 @@ final class Up {
 
     static List<Game> games(Context c) throws ReflectiveOperationException {
         List<Game> out = new ArrayList<>();
-        for (Object g : (List<?>) call(k("Game"), null, "load", new Class<?>[] {Context.class}, c)) out.add(new Game(g));
+        for (Object g : (List<?>) call(k("游戏"), null, "load", new Class<?>[] {Context.class}, c)) out.add(new Game(g));
         return out;
     }
 
@@ -156,7 +156,7 @@ final class Up {
     /** What the card's Try anyway does after its warning was accepted: the job goes on with its checks relaxed, from where it stopped */
     static void panelTryAnyway(Object panel, Object job) throws ReflectiveOperationException {
         call(job.getClass(), job, "tryAnyway", new Class<?>[] {boolean.class}, true);
-        call(job, "save");
+        call(job, "存档");
         call(panel, "show");
         call(panel.getClass(), panel, "startService", new Class<?>[] {job.getClass()}, job);
     }
@@ -280,7 +280,7 @@ final class Up {
                 if ("android".equals(ch.value)) dev.peanuts.PeanutsPrefs.bottomScreenInGames(c, false);
                 else {
                     dev.peanuts.PeanutsPrefs.bottomScreenInGames(c, true);
-                    dev.peanuts.PeanutsPrefs.bottomScreenGamesPage(c, "cover".equals(ch.value) ? dev.peanuts.PeanutsPrefs.GAMES_COVER : dev.peanuts.PeanutsPrefs.GAMES_STATS);
+                    dev.peanuts.PeanutsPrefs.bottomScreenGamesPage(c, "封面".equals(ch.value) ? dev.peanuts.PeanutsPrefs.GAMES_COVER : dev.peanuts.PeanutsPrefs.GAMES_STATS);
                 }
                 break;
             case "display": call(k("GameSettings"), null, "setDisplay", new Class<?>[] {Context.class, String.class, int.class}, c, titleId, ch.value); break;

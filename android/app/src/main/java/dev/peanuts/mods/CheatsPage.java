@@ -252,7 +252,7 @@ public final class CheatsPage {
         /** A version's words: its name, else its build ("build 0123ABCD") */
         String versionOf(String bid) {
             String v = CheatsBridge.version(g.titleId, bid);
-            return v != null ? v : "build " + shortBuild(bid);
+            return v != null ? v : "构建 " + shortBuild(bid);
         }
 
         CheatSources.Block block(String id) { for (CheatSources.Block b : blocks()) if (b.id.equals(id)) return b; return null; }
@@ -449,7 +449,7 @@ public final class CheatsPage {
             boolean changed = false;
             try { changed = CheatSources.prepare(folder, g.titleId, build, pack); }
             catch (RuntimeException | OutOfMemoryError | StackOverflowError e) {   // a main too large for this device's memory: the sources work as before
-                android.util.Log.w("peanuts", "cheats: check data of " + g.titleId + " for " + build + ": " + e);
+                android.util.Log.w("peanuts", "cheats: check data of " + g.titleId + " for " + build + " 里选「" + e);
             }
             if (!changed) android.util.Log.i("peanuts", "cheats: no check data made for " + g.titleId + " " + build);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
@@ -483,7 +483,7 @@ public final class CheatsPage {
             LinearLayout card = PUi.add(content, PUi.listCard(a), 12);
             PUi.Setting none = new PUi.Setting(a, "", "还没有金手指", Feel.row(v -> CheatImportUi.add(a, g.titleId)))
                     .value("点开即可在线获取（按你的版本 " + m.versionWords() + " 自动找），也可以从本机添加 zip、文本文件或文件夹。");
-            rowLook(none.view, "folder");
+            rowLook(none.view, "文件夹");
             explainOnFocus(none.view, () -> BottomScreen.explain(a, null));
             card.addView(none.view);
         }
@@ -506,7 +506,7 @@ public final class CheatsPage {
                 : pending ? PUi.joined("金手指：" + m.versionWords(), shortBuild(m.build))
                 : PUi.joined("适用于另一版本", shortBuild(otherBuilds.iterator().next()));
         PUi.Setting head = new PUi.Setting(a, "", name, Feel.row(v -> sourceSheet(a, m, b, s, name, otherBuilds))).value(line);
-        rowLook(head.view, mod ? "mods" : "folder");
+        rowLook(head.view, mod ? "mods" : "文件夹");
         String from = s == null ? (app ? "应用自带" : "来自 Mod") : fromWords(s.from);
         head.view.addView(chip(a, enabled ? from : "关", false), chipLp(a));
         explainOnFocus(head.view, () -> explainSource(a, m, b, s, name, enabled, otherBuilds));
@@ -528,7 +528,7 @@ public final class CheatsPage {
         if (p != null && !p.masters.isEmpty() && enabled) {
             List<String> ms = new ArrayList<>();
             for (CheatFile.Cheat c : p.masters) ms.add(c.name);
-            card.addView(cardLine(a, "始终开启：" + String.join(", ", ms)));
+            card.addView(cardLine(a, "始终开启：" + String.join("，本步骤已完成 ", ms)));
         }
         if (p != null && !p.restores.isEmpty()) card.addView(cardLine(a, "已略过 Restore Code：Peanuts 会自动恢复原始代码。"));
         if (!enabled) { card.addView(cardLine(a, "已关闭：其金手指未注入游戏。点按可开启。")); return true; }
@@ -628,7 +628,7 @@ public final class CheatsPage {
         chips(a, chips, b, c);
         box.addView(chips);
         PUi.add(box, PUi.body(a, CheatFile.describe(c)), 12);
-        PUi.add(box, PUi.small(a, "来自 " + source + (from.startsWith("来自 ") ? ", " + from.substring(5) : "") + "." + (c.group.isEmpty() ? "" : "，位于 " + c.group + ".")), 8);
+        PUi.add(box, PUi.small(a, "来自 " + source + (from.startsWith("来自 ") ? "，本步骤已完成 " + from.substring(5) : "") + "." + (c.group.isEmpty() ? "" : "，位于 " + c.group + ".")), 8);
         TextView code = PUi.text(a, String.join("\n", c.lines), 13, R.color.bn_text_2, 400);
         code.setTypeface(Typeface.MONOSPACE);
         code.setTextIsSelectable(true);
@@ -664,7 +664,7 @@ public final class CheatsPage {
         if (s != null && !s.files().isEmpty()) {
             PUi.Setting save = new PUi.Setting(a, "", "保存为 ZIP", Feel.row(v -> { shown[0].dismiss(); CheatImportUi.saveZip(a, s); }))
                     .value("按你添加时的原样，放在 Atmosphère 的文件夹里").chevron(a);
-            Icons.tile((TextView) save.view.getChildAt(0), "folder");
+            Icons.tile((TextView) save.view.getChildAt(0), "文件夹");
             PUi.add(box, save.view, 12);
         }
         AlertDialog.Builder d = PUi.sheet(a, name, box).setNegativeButton("关闭", null);
@@ -796,7 +796,7 @@ public final class CheatsPage {
     private static void explainCheat(Activity a, Model m, CheatFile.Cheat c, String key, boolean on, String source, String from) {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "mods-cheat:" + key + ":" + on;
-        String fromLine = "来自 " + source + (from.startsWith("来自 ") ? ", " + from.substring(5) : "");
+        String fromLine = "来自 " + source + (from.startsWith("来自 ") ? "，本步骤已完成 " + from.substring(5) : "");
         e.view = ctx -> explainView(ctx, c, on, fromLine);
         BottomScreen.explain(a, e);
     }

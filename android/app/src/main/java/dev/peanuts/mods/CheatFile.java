@@ -143,7 +143,7 @@ public final class CheatFile {
     public static String credit(Parsed p) {
         List<String> out = new ArrayList<>();
         for (String c : p.credits) { String w = creditWords(c); if (!out.contains(w)) out.add(w); }
-        return String.join(", ", out);
+        return String.join("，本步骤已完成 ", out);
     }
 
     /** Whether a label is a link or a credit (the source's credit line) */
@@ -434,7 +434,7 @@ public final class CheatFile {
     /** The same, a Value cheat writing value (the number set in the in-game Mods tab, CheatValues) */
     public static String describe(Cheat c, long value) {
         if (c.reason != null) return MncfWords.reason(c.reason) + " 它会保持关闭。";
-        String hold = c.hold.isEmpty() ? null : String.join(" or ", c.hold);
+        String hold = c.hold.isEmpty() ? null : String.join(" 或 ", c.hold);
         switch (c.kind) {
             case UNSUPPORTED:
                 return "Peanuts 无法运行此金手指：它用到了应用不支持的金手指格式部分（" + whyWords(c.why) + "）。该金手指会保持关闭。";
@@ -443,7 +443,7 @@ public final class CheatFile {
                 return "会改动 " + places(c.codePlaces) + "游戏代码。关闭后即恢复原代码。";
             case VALUE:
                 return (hold != null ? "按住 " + hold + "，会写入" : "会写入") + "一个数值到游戏数据" + (c.pointers ? "（通过指针链定位）" : "")
-                        + ": " + value + "。不会改动任何代码。";
+                        + " 里选「" + value + "。不会改动任何代码。";
             default:
                 return (hold != null ? "按住 " + hold + "，会改动" : "会改动") + "游戏数据" + (c.pointers ? "（通过指针链）" : "") + "。不会改动任何代码。";
         }

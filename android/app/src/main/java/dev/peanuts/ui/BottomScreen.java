@@ -392,7 +392,7 @@ public final class BottomScreen {
         boolean was = showing();
         if (panel == null) {
             try { panel = new BottomPanel(a, d); }
-            catch (RuntimeException e) { Log.w(TAG, "bottom screen: no window on display " + d.getDisplayId() + ": " + e); panel = null; return; }
+            catch (RuntimeException e) { Log.w(TAG, "bottom screen: no window on display " + d.getDisplayId() + " 里选「" + e); panel = null; return; }
             panel.dim(!ownerFocused && resumed && launch == null);   // dimmed for a dialog over Home, not for another page of the app (ThemePage)
             panel.setPad(Pads.connected(a));
             BackgroundFlow.stale();
@@ -403,7 +403,7 @@ public final class BottomScreen {
         try {
             if (!panel.isShowing()) panel.show();
         } catch (RuntimeException e) {   // display refuses app windows, or just went away
-            Log.w(TAG, "bottom screen not shown on display " + d.getDisplayId() + ": " + e);
+            Log.w(TAG, "bottom screen not shown on display " + d.getDisplayId() + " 里选「" + e);
             dismiss();
             return;
         }

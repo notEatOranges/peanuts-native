@@ -23,7 +23,7 @@ package dev.peanuts.build;
 final class BuildPercent {
     /** The parts of a build. 1-5 are Prepare's steps in its order (Prepare.STEPS, job.json's "steps"), capture the run-time shaders (RuntimeShaders) */
     static final int IMPORT = 0, IDENTIFY = 1, REWRITE = 2, SPLIT = 3, SHADERS = 4, PACK = 5, CAPTURE = 6, COMPANION = 7;
-    static final String[] NAMES = {"import", "identify", "rewrite", "split", "shaders", "pack", "capture", "companion"};
+    static final String[] NAMES = {"导入", "identify", "rewrite", "split", "shaders", "pack", "capture", "companion"};
     private static final int N = NAMES.length, STEPS = 5;
 
     /**

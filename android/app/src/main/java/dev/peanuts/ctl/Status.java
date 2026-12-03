@@ -60,7 +60,7 @@ final class Status {
         m.put("library", building(library, job, build));
         m.put("library_read", libraryAt);
         m.put("job", job);
-        m.put("build", build);
+        m.put("构建", build);
         m.put("queue", BuildPipeline.queueSnapshot());   // the build queue (issue #348): each game with its state and place, and what it waits for
         m.put("game", game);
         m.put("last_result", results.isEmpty() ? null : results.get(0));
@@ -108,7 +108,7 @@ final class Status {
         List<String> addons = PeanutsPrefs.addonDirs(c);
         folders.put("update", folder(addons.isEmpty() ? null : addons.get(0)));
         folders.put("dlc", folder(addons.size() < 2 ? null : addons.get(1)));
-        folders.put("build", folder(PeanutsPrefs.buildDir(c)));
+        folders.put("构建", folder(PeanutsPrefs.buildDir(c)));
         List<Map<String, Object>> gameFolders = new ArrayList<>(), addonFolders = new ArrayList<>();
         for (String path : PeanutsPrefs.gameDirs(c)) gameFolders.add(folder(path));
         for (String path : addons) addonFolders.add(folder(path));

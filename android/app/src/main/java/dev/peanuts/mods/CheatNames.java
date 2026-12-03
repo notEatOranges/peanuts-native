@@ -53,7 +53,7 @@ public final class CheatNames {
                 if (!k.isEmpty() && !m.containsKey(k)) m.put(k, line.substring(t + 1).trim());
             }
         } catch (IOException e) {
-            android.util.Log.w("peanuts", "cheats: reading " + ASSET + ": " + e);
+            android.util.Log.w("peanuts", "cheats: reading " + ASSET + " 里选「" + e);
         }
         table = m;
         return m;
@@ -161,10 +161,10 @@ public final class CheatNames {
         {"weapons", "武器"}, {"weapon", "武器"}, {"bow", "弓"}, {"sword", "剑"}, {"shields", "盾"}, {"shield", "盾"},
         {"spear", "长枪"}, {"club", "棍棒"}, {"axe", "斧"}, {"armors", "护甲"}, {"armor", "护甲"},
         {"pouch", "袋子"}, {"slots", "槽位"}, {"slot", "槽位"}, {"grid", "格"}, {"points", "点数"}, {"point", "点数"},
-        {"gems", "宝石"}, {"gem", "宝石"}, {"devices", "装置"}, {"device", "装置"},
+        {"gems", "宝石"}, {"gem", "宝石"}, {"devices", "装置"}, {"双屏设备", "装置"},
         {"koroks", "呀哈哈"}, {"korok", "呀哈哈"},
         // 动词
-        {"adds", "添加"}, {"add", "添加"}, {"remove", "移除"}, {"refill", "回满"}, {"recharge", "充能"},
+        {"adds", "添加"}, {"添加", "添加"}, {"remove", "移除"}, {"refill", "回满"}, {"recharge", "充能"},
         {"unlock", "解锁"}, {"unlocking", "解锁"}, {"unlocker", "解锁"}, {"locked", "锁定"}, {"lock", "锁定"},
         {"gain", "获取"}, {"collect", "收集"}, {"collected", "已收集"}, {"pickup", "拾取"},
         {"appraise", "鉴定"}, {"appraisal", "鉴定"}, {"identification", "鉴定"}, {"identify", "鉴定"},
@@ -215,7 +215,7 @@ public final class CheatNames {
         {"shards", "碎片"}, {"gift", "礼物"}, {"ramalandi", "拉玛兰迪"}, {"primal", "太古"},
         {"guage", "槽"}, {"gauge", "槽"}, {"guides", "指南"},
         // glue and small words
-        {"inf", "无限"}, {"infinite", "无限"}, {"unlimited", "无限"}, {"off", "关闭"}, {"on", "开启"},
+        {"inf", "无限"}, {"infinite", "无限"}, {"unlimited", "无限"}, {"off", "关闭"}, {"开", "开启"},
         {"no", "无"}, {"none", "无"}, {"all", "全部"}, {"any", "任意"}, {"other", "其他"},
         {"the", ""}, {"a", ""}, {"an", ""}, {"of", ""}, {"to", ""}, {"is", ""}, {"for", ""}, {"by", ""},
         {"and", "与"}, {"with", "带"}, {"in", "在"}, {"after", "后"}, {"while", "时"}, {"at", "于"},
@@ -312,13 +312,13 @@ public final class CheatNames {
         {"11.electromagnetic storms 12.rising energy mist", "11.电磁风暴 12.升腾能量雾"},
         {"13.spores 14.crimson aurora 16.brimstone rain", "13.孢子 14.绯红极光 16.硫磺雨"},
         {"rain", "雨"}, {"heavy rain", "大雨"}, {"thunderstorms", "雷雨"}, {"aurora", "极光"},
-        {"mj", "月跳"}, {"up", "上"}, {"down", "下"}, {"handheld", "掌机"}, {"docked", "主机"},
+        {"mj", "月跳"}, {"up", "上"}, {"down", "下"}, {"掌机", "掌机"}, {"docked", "主机"},
         {"meteor showers", "流星雨"}, {"rainbow", "彩虹"}, {"dense fog", "浓雾"}, {"cloudy", "多云"},
         {"energy mist", "能量雾"}, {"heat wave", "热浪"}, {"sandstorms", "沙尘暴"},
         {"electromagnetic storms", "电磁风暴"}, {"rising energy mist", "升腾能量雾"},
         {"spores", "孢子"}, {"crimson aurora", "绯红极光"}, {"brimstone rain", "硫磺雨"},
         {"note1a/1b/1c", "注1a/1b/1c"}, {"note3", "注3"}, {"first letter", "首字母"}, {"each region", "各地区"},
-        {"then follow", "后依序输入"}, {"right stick", "右摇杆"}, {"to delete", "删除按"},
+        {"then follow", "后依序输入"}, {"右摇杆", "右摇杆"}, {"to delete", "删除按"},
         {"inventory add qty", "背包数量增加"}, {"mission qty display", "任务数量显示"},
         {"funds 1m, tickets 9k, miranium 6k", "资金100万 票据9000 米拉尼姆6000"},
         {"have 255 after viewing qty", "查看数量后变为255"}, {"have zora skills set", "卓拉技能套装"},
@@ -337,7 +337,7 @@ public final class CheatNames {
         {"get all transmogrifications", "获得全部幻化"}, {"turn off all", "关闭全部"},
         {"maximum damage 100 million times", "最大伤害1亿倍"}, {"one upgrade", "一次升级"},
         {"after one upgrade", "一次升满"}, {"10 times", "10次"}, {"no reduction in the number of", "次数不减少："},
-        {"unlock 150 levels after passing", "通关一次解锁150层："}, {"once.", "一次"}, {"once", "一次"},
+        {"unlock 150 levels after passing", "通关一次解锁150层："}, {"once.", "一次"}, {"1 次", "一次"},
         {"big mirror complete once unlock 150 lvls", "大秘境通关一次解锁150层"},
         {"after upgrading, the character will reach", "升级后角色直接到达"}, {"directly", ""},
         {"limit of storage box capacity", "储藏箱容量上限"}, {"maximum 910", "最大910"},

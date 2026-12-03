@@ -58,6 +58,9 @@ public final class UpdatePage extends Activity {
 
     static void open(Activity a) { a.startActivity(new Intent(a, UpdatePage.class)); }
 
+    /** Settings › App › Beta updates changed (Updates.betaChanged); before Home's start there is nothing to change */
+    static void betaChanged(Activity a, boolean on) { if (source != null) Updates.betaChanged(a, source, on); }
+
     /** Settings › App › Changelog */
     static void openNotes(Activity a) { a.startActivity(new Intent(a, UpdatePage.class).putExtra(NOTES, true)); }
 
@@ -180,7 +183,9 @@ public final class UpdatePage extends Activity {
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
             rp.leftMargin = PUi.dp(this, 20);
             root.addView(notesScroll, rp);
-            PUi.add(column, whats, 0);
+            headBeta = beta();   // over the notes: the buttons at the left stay in reach
+            PUi.add(column, headBeta, 0);
+            PUi.add(column, whats, PUi.SECTION_GAP);
             PUi.add(column, notes, 8);
         } else {
             PUi.add(column, header, 0);
@@ -220,6 +225,7 @@ public final class UpdatePage extends Activity {
 
     /** A phone held upright: the version and its facts over the notes (the state with its buttons is the bar below) */
     private TextView headTitle, headLine;
+    private View headBeta;
 
     private View head() {
         LinearLayout card = PUi.card(this);
@@ -227,10 +233,31 @@ public final class UpdatePage extends Activity {
         headLine = PUi.body(this, "");
         card.addView(headTitle);
         PUi.add(card, headLine, 4);
+        headBeta = beta();
+        PUi.add(card, headBeta, 12);
         return card;
     }
 
-    private static String have() { return "你目前的版本是 " + BuildConfig.VERSION_NAME + "."; }
+    /** The version on offer is a beta: what that means, and why it is here */
+    private View beta() {
+        LinearLayout c = PUi.inner(this, R.color.bn_warn_tint);
+        c.setPadding(PUi.dp(this, 14), PUi.dp(this, 12), PUi.dp(this, 14), PUi.dp(this, 12));
+        c.addView(PUi.text(this, "测试版", 15, R.color.bn_text, 700));
+        PUi.add(c, PUi.small(this, "预发布版：大约一天不出问题后就会转为正式版，在那之前仍可能有缺陷。"
+                + "你会收到它，是因为在「设置 › 应用」里开启了测试版更新。"), 4);
+        c.setFocusable(false);
+        return c;
+    }
+
+    private static String version(Offer o) { return o.version + (o.beta ? "（测试版）" : ""); }
+
+    private static String have() { return "你目前的版本是 " + BuildConfig.VERSION_NAME + (Updates.runningBeta() ? "（测试版）" : "") + "。"; }
+
+    /** Nothing newer: the version that runs, and with a beta, where its next update comes from */
+    private String newest() {
+        if (!Updates.runningBeta()) return have();
+        return have() + (dev.peanuts.PeanutsPrefs.betaUpdates(this) ? "" : " 测试版更新已关闭，因此下次更新是正式版。");
+    }
 
     private void update() {
         if (notesOnly || isFinishing()) return;
@@ -240,10 +267,11 @@ public final class UpdatePage extends Activity {
         if (!sig.equals(shown)) { shown = sig; state(o, p); }
         numbers();
         if (headTitle != null && !wide) {
-            headTitle.setText(o == null ? "Peanuts Native " + BuildConfig.VERSION_NAME : "版本 " + o.version);
+            headTitle.setText(o == null ? "Peanuts Native " + BuildConfig.VERSION_NAME : "版本 " + version(o));
             headLine.setText(o == null ? "" : facts(o));
             headLine.setVisibility(o == null ? View.GONE : View.VISIBLE);
         }
+        if (headBeta != null) headBeta.setVisibility(o != null && o.beta ? View.VISIBLE : View.GONE);
         if (o != null && !o.tag.equals(notesOf)) { notesOf = o.tag; notes(dev.peanuts.update.NotesZh.of(this, o.tag, o.notes), o.tag); }
         else if (o == null && notesOf == null && Updates.phase() != Updates.Phase.CHECKING) { notesOf = ""; changelog(); }
     }
@@ -268,11 +296,11 @@ public final class UpdatePage extends Activity {
                 PUi.add(state, wait, 14);
                 break;
             case NONE:
-                words("你已是最新版本", have());
+                words("你已是最新版本", newest());
                 buttons(main("重新检查", () -> { if (source != null) Updates.check(this, source); }));
                 break;
             case FOUND:
-                if (wide) words("版本 " + o.version, facts(o));   // else the card over the notes says it
+                if (wide) words("版本 " + version(o), facts(o));   // else the card over the notes says it
                 buttons(main("更新", () -> Updates.download(this, false)), other("稍后", this::finish), other("Skip " + o.version, () -> { Updates.skip(this); finish(); }));
                 break;
             case RUNNING:
@@ -404,8 +432,8 @@ public final class UpdatePage extends Activity {
         e.place = "更新";
         switch (Updates.phase()) {
             case FOUND:
-                e.title = "下载并安装 " + o.version;
-                e.text = "将下载 " + Problem.mb(o.apk.size) + " 并校验文件。Android 会在安装前询问一次。未经你同意，不会安装任何内容。";
+                e.title = "下载并安装 " + version(o);
+                e.text = (o.beta ? "测试版：大约一天后会转为正式版。" : "") + "将下载 " + Problem.mb(o.apk.size) + " 并校验文件。Android 会在安装前询问一次。未经你同意，不会安装任何内容。";
                 break;
             case RUNNING:
                 e.title = "正在下载 " + o.version;
@@ -417,7 +445,7 @@ public final class UpdatePage extends Activity {
             case PAUSED: e.title = "已暂停"; e.text = "已下载的内容会保留，关闭应用也不例外。"; break;
             case INSTALLING: e.title = "Android 正在询问你"; e.text = "请在系统弹窗中确认安装。未经你同意，不会安装任何内容。"; break;
             case CHECKING: e.title = "正在检查更新"; e.text = "应用正在向 GitHub 查询是否有新版本。"; break;
-            default: e.title = "你已是最新版本"; e.text = have(); break;
+            default: e.title = "你已是最新版本"; e.text = newest(); break;
         }
         List<String[]> keys = new ArrayList<>();
         if (!primaryWord.isEmpty()) keys.add(new String[] {"A", primaryWord});

@@ -196,8 +196,8 @@ final class Recommend {
     static int index(String[] values, String v) { return v == null ? -1 : Arrays.asList(values).indexOf(v); }
 
     /** on / off as a boolean, dflt for anything else (no recommendation) */
-    static boolean bool(String v, boolean dflt) { return "on".equals(v) ? true : "off".equals(v) ? false : dflt; }
-    static String onOff(boolean on) { return on ? "on" : "off"; }
+    static boolean bool(String v, boolean dflt) { return "开".equals(v) ? true : "off".equals(v) ? false : dflt; }
+    static String onOff(boolean on) { return on ? "开" : "off"; }
 
     /** A frame rate cap value as the launcher stores it: a limited game's PACE_CAPS value (60 is 0), else FPS_CAPS'; null for none */
     static Integer cap(String v, boolean limited) {
@@ -258,11 +258,11 @@ final class Recommend {
     /** The log's line at a start: every recommended setting the game offers, with its value and where it comes from */
     static String logLine(List<State> states) {
         StringBuilder s = new StringBuilder("[nxlaunch] settings:");
-        for (int i = 0; i < states.size(); i++) { State st = states.get(i); s.append(i == 0 ? " " : ", ").append(entry(st.label, st.value, st.source())); }
+        for (int i = 0; i < states.size(); i++) { State st = states.get(i); s.append(i == 0 ? " " : "，本步骤已完成 ").append(entry(st.label, st.value, st.source())); }
         return s.toString();
     }
 
-    /** The line of Game settings' "针对本机的推荐" card: each recommended value's short name (name: setting, value → "Performance", "锁 60 关闭"), joined by " · "; null when nothing is recommended */
+    /** The line of Game settings' "针对本机的推荐" card: each recommended value's short name (name: setting, value → "性能", "锁 60 关闭"), joined by " · "; null when nothing is recommended */
     static String line(List<State> states, java.util.function.BiFunction<String, String, String> name) {
         StringBuilder s = new StringBuilder();
         for (State st : states) if (st.recommended != null) s.append(s.length() == 0 ? "" : " · ").append(name.apply(st.setting, st.recommended));

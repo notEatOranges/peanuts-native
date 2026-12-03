@@ -82,7 +82,7 @@ public final class MiiEditor extends Activity {
         new Tab("鼻子", new Group[] {new Group("nose_type", 18, null, 2.1f)}, null, COMMON, null, "nose_y", new String[][] {{"nose_scale", "尺寸", "更小", "更大"}}),
         new Tab("脸型", new Group[] {new Group("faceline_type", 12, "脸型", 1.35f), new Group("faceline_wrinkle", 12, "皱纹", 1.6f), new Group("faceline_make", 12, "妆容", 1.6f)},
                 "faceline_color", SKIN, null, null, new String[0][]),
-        new Tab("Extras", new Group[] {new Group("glass_type", 20, "眼镜", 1.6f), new Group("beard_type", 6, "胡须", 1.4f), new Group("mustache_type", 6, "胡子", 1.8f),
+        new Tab("附加", new Group[] {new Group("glass_type", 20, "眼镜", 1.6f), new Group("beard_type", 6, "胡须", 1.4f), new Group("mustache_type", 6, "胡子", 1.8f),
                 new Group("mole_type", 2, "痣", 1.8f)}, null, COMMON, null, null, new String[0][]),
         new Tab("身体", new Group[0], "favorite_color", FAVORITE, null, null, new String[0][]),
     };
@@ -119,7 +119,7 @@ public final class MiiEditor extends Activity {
             case "眉毛": return "眉毛";
             case "鼻子": return "鼻子";
             case "脸型": return "脸型";
-            case "Extras": return "配件";
+            case "附加": return "配件";
             case "身体": return "身体";
             default: return name;
         }
@@ -168,7 +168,7 @@ public final class MiiEditor extends Activity {
         out.putByteArray("original", original);
         out.putByteArray("undo", MiiEditState.undo(undo));
         out.putInt("tab", tab);
-        out.putString("group", group);
+        out.putString("组", group);
         out.putBoolean("more", more);
     }
 
@@ -181,7 +181,7 @@ public final class MiiEditor extends Activity {
         undo.clear();
         undo.addAll(MiiEditState.undo(saved.getByteArray("undo")));   // newest first, as push keeps them
         tab = Math.max(0, Math.min(TABS.length - 1, saved.getInt("tab")));
-        group = saved.getString("group");
+        group = saved.getString("组");
         more = saved.getBoolean("more");
     }
 
@@ -501,7 +501,7 @@ public final class MiiEditor extends Activity {
         String color = t.color, across = t.across, down = t.down;
         String[][] steps = t.steps;
         String title = zh(t.name);
-        if (t.name.equals("Extras")) {
+        if (t.name.equals("附加")) {
             Group g = currentGroup();
             String[] x = EXTRA_FIELDS.get(g.field);
             color = x[0]; across = x[1]; down = x[2];
@@ -669,7 +669,7 @@ public final class MiiEditor extends Activity {
         dev.peanuts.users.UserFace.rowIcon(c, name, "mii");
         card.addView(name);
         PUi.add(col, UiPort.segmented(c, new String[] {"男", "女"}, m.get("gender"), k -> change("gender", k, true)), 10);
-        for (String[] s : new String[][] {{"height", "身高"}, {"build", "构建"}}) {
+        for (String[] s : new String[][] {{"height", "身高"}, {"构建", "构建"}}) {
             PUi.add(col, PUi.section(c, s[1]), 10);
             SeekBar bar = new SeekBar(c);
             bar.setMax(127);

@@ -303,7 +303,7 @@ final class SidePanel extends FrameLayout {
     }
 
     /** One text size for all tab labels: the largest (16 sp at most, 10 at least) at which the widest label, in bold as when selected, fits its tab.
-     *  Auto-sizing each label on its own shrank "Performance" alone and set it lower than the others */
+     *  Auto-sizing each label on its own shrank "性能" alone and set it lower than the others */
     private void tabTextSize() {
         if (tabs.getChildCount() <= TAB_NAMES.length) return;
         float sp = getResources().getDisplayMetrics().scaledDensity, fit = 16;
@@ -595,7 +595,7 @@ final class SidePanel extends FrameLayout {
         Button stop = new Button(act);
         stop.setText("停止游戏");
         stop.setOnClickListener(v -> padDialog(new AlertDialog.Builder(act).setTitle("停止游戏？").setMessage("游戏会结束，未保存的进度会丢失。日志会保留，供「分享日志」使用。")
-                .setPositiveButton("停止", (d, w) -> { Native.note("被用户停止"); ExitWatch.stopped(); if (act instanceof GameActivity) ((GameActivity) act).backToFrontend(); android.os.Process.killProcess(android.os.Process.myPid()); })
+                .setPositiveButton("停止", (d, w) -> { Native.note("被用户停止"); ExitWatch.stopped(); dev.peanuts.launch.PlayTime.stopped(act); /* PEANUTS: the kill skips onDestroy, so the play time and Last run are written here */ if (act instanceof GameActivity) ((GameActivity) act).backToFrontend(); android.os.Process.killProcess(android.os.Process.myPid()); })
                 .setNegativeButton("继续运行", null).show()));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = Math.round(24 * getResources().getDisplayMetrics().density);
@@ -803,7 +803,7 @@ final class SidePanel extends FrameLayout {
                 restyle(id);
             });
             box.addView(rg);
-            note("Applies at the next start.");
+            note("下次启动时生效。");
         }
     }
     // PEANUTS end

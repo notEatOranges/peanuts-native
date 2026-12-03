@@ -17,8 +17,8 @@ final class Nacp {
 
     /** The NACP's languages in its own order (its title entries and SupportedLanguageFlag bits): the language tag and the icon file's name for each */
     static final String[][] LANGUAGES = {
-        {"en-US", "AmericanEnglish"}, {"en-GB", "BritishEnglish"}, {"ja", "Japanese"}, {"fr", "French"}, {"de", "German"}, {"es-419", "LatinAmericanSpanish"},
-        {"es", "Spanish"}, {"it", "Italian"}, {"nl", "Dutch"}, {"fr-CA", "CanadianFrench"}, {"pt", "Portuguese"}, {"ru", "Russian"}, {"ko", "Korean"},
+        {"en-US", "AmericanEnglish"}, {"en-GB", "BritishEnglish"}, {"ja", "日语"}, {"fr", "法语（法国）"}, {"de", "德语"}, {"es-419", "LatinAmericanSpanish"},
+        {"es", "Spanish"}, {"it", "意大利语"}, {"nl", "荷兰语"}, {"fr-CA", "CanadianFrench"}, {"pt", "葡萄牙语（葡萄牙）"}, {"ru", "俄语"}, {"ko", "韩语"},
         {"zh-Hant", "TraditionalChinese"}, {"zh-Hans", "SimplifiedChinese"}, {"pt-BR", "BrazilianPortuguese"},
     };
 

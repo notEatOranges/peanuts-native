@@ -71,7 +71,7 @@ final class Pack {
         modules = one(rows, "modules").split(" ");
         for (String m : modules)
             if (!new File(dir, m + ".patched.bin").isFile()) throw new IOException("游戏包缺少 " + m + ".patched.bin");
-        builds = rows.getOrDefault("build", List.of());
+        builds = rows.getOrDefault("构建", List.of());
         List<String> pk = rows.get("packer");
         packer = pk == null || pk.isEmpty() ? "" : pk.get(0);
         List<String> mb = rows.get("made_by");
@@ -257,7 +257,7 @@ final class Pack {
         List<String> have = libraryVersions(dir);
         String need = BuildConfig.NX_DMSH_VK_CHAIN;
         if (have.isEmpty()) return "游戏包文件夹 " + dir + " 没有着色器库：本应用需要 shaders/v-" + need + "/dmsh_vk.lib in it.";
-        return "游戏包文件夹 " + dir + " 的着色器库版本为 " + String.join(", ", have) + "，而本应用需要版本 " + need + "（shaders/v-" + need + "/dmsh_vk.lib).";
+        return "游戏包文件夹 " + dir + " 的着色器库版本为 " + String.join("，本步骤已完成 ", have) + "，而本应用需要版本 " + need + "（shaders/v-" + need + "/dmsh_vk.lib).";
     }
 
     private static String one(Map<String, List<String>> rows, String key) throws IOException {
@@ -489,7 +489,7 @@ final class Pack {
         if (old != null) for (File f : old) if (!f.delete()) failed.add("无法删除 " + f + " （上次运行遗留）");
         for (Map.Entry<String, String> e : links.entrySet()) {
             String to = target.apply(e.getValue()), at = new File(dir, e.getKey()).getPath();
-            try { linker.link(to, at); } catch (IOException ex) { failed.add("无法创建链接 " + at + " -> " + to + ": " + ex.getMessage()); }
+            try { linker.link(to, at); } catch (IOException ex) { failed.add("无法创建链接 " + at + " -> " + to + " 里选「" + ex.getMessage()); }
         }
         return failed;
     }

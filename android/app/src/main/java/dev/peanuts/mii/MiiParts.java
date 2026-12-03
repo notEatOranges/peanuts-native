@@ -85,7 +85,7 @@ public final class MiiParts {
     }
 
     private static ByteBuffer map(File f) throws IOException {
-        if (f.length() > MAX_FILE) throw new IOException(f.getName() + ": " + f.length() + " bytes, more than a Mii file has");
+        if (f.length() > MAX_FILE) throw new IOException(f.getName() + " 里选「" + f.length() + " bytes, more than a Mii file has");
         try (RandomAccessFile r = new RandomAccessFile(f, "r"); FileChannel c = r.getChannel()) { return c.map(FileChannel.MapMode.READ_ONLY, 0, c.size()); }
     }
 
@@ -118,7 +118,7 @@ public final class MiiParts {
         int wb = (w + bw - 1) / bw, hb = (h + bw - 1) / bw;
         byte[] mip0;
         if (tile == 0) mip0 = Tegra.deswizzle(raw, wb * bpb, hb, Tegra.blockHeightMip0(hb));
-        else { mip0 = new byte[wb * bpb * hb]; if (raw.length < mip0.length) throw new IOException("texture " + kind + "/" + index + ": " + raw.length + " bytes for " + w + "x" + h); System.arraycopy(raw, 0, mip0, 0, mip0.length); }
+        else { mip0 = new byte[wb * bpb * hb]; if (raw.length < mip0.length) throw new IOException("texture " + kind + "/" + index + " 里选「" + raw.length + " bytes for " + w + "x" + h); System.arraycopy(raw, 0, mip0, 0, mip0.length); }
         return new Texture(w, h, format, mips, mip0);
     }
 
@@ -182,7 +182,7 @@ public final class MiiParts {
                 if (k == 0 && (z.needsInput() || z.needsDictionary())) break;
                 got += k;
             }
-            if (got != size) throw new IOException(what + ": " + got + " / " + size + " bytes inflated");
+            if (got != size) throw new IOException(what + " 里选「" + got + " / " + size + " bytes inflated");
             return out;
         } catch (DataFormatException e) {
             throw new IOException(what + ": not a zlib stream (" + e.getMessage() + ")");

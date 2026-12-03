@@ -27,7 +27,7 @@ public final class Json {
                 first = false;
                 line(b, depth + 1);
                 string(b, String.valueOf(e.getKey()));
-                b.append(": ");
+                b.append(" 里选「");
                 value(b, e.getValue(), depth + 1);
             }
             line(b, depth);

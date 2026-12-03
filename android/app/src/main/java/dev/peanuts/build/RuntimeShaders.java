@@ -108,7 +108,7 @@ final class RuntimeShaders {
         File save = new File(work, "shader-capture-save");
         Files.deleteIfExists(ShaderCapture.error(dir).toPath());
         try {
-            p.on(0, "Finishing graphics setup");
+            p.on(0, "正在完成图形设置");
             Intent i = ShaderCapture.intent(c, titleId, game, pack, dir, save, captureKeys(c, titleId));
             try {
                 c.startActivity(i);
@@ -122,11 +122,11 @@ final class RuntimeShaders {
                 int have = captured(dir);
                 boolean alive = gameAlive();
                 seen |= alive;
-                if (have >= need) { p.on(100, "Finishing graphics setup"); break; }
+                if (have >= need) { p.on(100, "正在完成图形设置"); break; }
                 long t = SystemClock.elapsedRealtime() - t0;
-                if (seen && !alive) { Log.w(TAG, "capture: the game ended with " + have + " of " + need); break; }
+                if (seen && !alive) { Log.w(TAG, "capture: the game ended with " + have + " / 共 " + need); break; }
                 if (!seen && t > START_MS) throw new IOException("Finishing graphics setup could not start the game. " + Prepare.RETRY_SHARE);
-                if (t > CAPTURE_MS) { Log.w(TAG, "capture: " + have + " of " + need + " after " + t / 1000 + " s"); break; }
+                if (t > CAPTURE_MS) { Log.w(TAG, "capture: " + have + " / 共 " + need + "，用时 " + t / 1000 + " 秒"); break; }
                 p.on((int) Math.min(95, 5 + have * 90L / Math.max(1, need)), String.format(java.util.Locale.ROOT, "Finishing graphics setup: %,d of %,d", have, need));
             }
         } finally {

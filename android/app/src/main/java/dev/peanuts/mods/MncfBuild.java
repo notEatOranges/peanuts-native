@@ -50,7 +50,7 @@ public final class MncfBuild {
     private MncfBuild() {}
 
     /** The pinned files and their states: &lt;check&gt;/build/&lt;BID&gt;.mncf and &lt;BID&gt;.tsv; CACHE names the layout of the .tsv */
-    static final String DIR = "build", CACHE = "mncf-check/2";
+    static final String DIR = "构建", CACHE = "mncf-check/2";
 
     /** The capabilities of Peanuts' cheat engine (section 11.1): no display, no code hooks */
     static final List<String> CAPABILITIES = Collections.unmodifiableList(java.util.Arrays.asList("guest-read", "guest-write", "code-bytes", "buttons"));
@@ -275,7 +275,7 @@ public final class MncfBuild {
     /** Each location of main that finds its place by a pattern, given that place as a fixed offset where the pattern matches exactly once */
     @SuppressWarnings("unchecked")
     static void pin(Map<String, Object> doc, Module main) {
-        Object cheats = doc.get("cheat");
+        Object cheats = doc.get("金手指");
         if (!(cheats instanceof List)) return;
         Map<String, List<Long>> found = new HashMap<>();
         for (Object c : (List<Object>) cheats) {
@@ -389,17 +389,17 @@ public final class MncfBuild {
     private static MncfFile renamed(String text, Set<String> keep) throws MncfException {
         MncfFile p = Mncf.load(text.getBytes(StandardCharsets.UTF_8));
         Map<String, Object> doc = copy(p.doc());
-        List<Object> cheats = (List<Object>) doc.get("cheat"), kept = new ArrayList<>();
+        List<Object> cheats = (List<Object>) doc.get("金手指"), kept = new ArrayList<>();
         int i = 0;
         for (Object o : cheats) {
             Map<String, Object> c = (Map<String, Object>) o;
             int at = i++;
             if (!keep.contains(c.get("id"))) continue;
             c.put("name", "n" + at);
-            for (String k : new String[] {"group", "master", "requires", "excludes", "radio"}) c.remove(k);
+            for (String k : new String[] {"组", "master", "requires", "excludes", "radio"}) c.remove(k);
             kept.add(c);
         }
-        doc.put("cheat", kept);
+        doc.put("金手指", kept);
         return Mncf.load(io.github.davdxpx.mistel.mncf.Writer.dumps(doc).getBytes(StandardCharsets.UTF_8));
     }
 

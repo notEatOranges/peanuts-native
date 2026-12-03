@@ -200,7 +200,7 @@ public final class CheatFetch {
             String s = readAsset(c, REV_ASSET).trim();
             if (s.matches("(?i)[0-9a-f]{40}")) r = s;
         } catch (IOException e) {
-            android.util.Log.w("peanuts", "cheats: reading " + REV_ASSET + ": " + e);
+            android.util.Log.w("peanuts", "cheats: reading " + REV_ASSET + " 里选「" + e);
         }
         rev = r;
         return r;
@@ -216,7 +216,7 @@ public final class CheatFetch {
                     if (c2.length >= 2 && c2[1].matches("(?i)[0-9a-f]{40}")) m.put(c2[0].trim(), new String[] {c2[1].trim(), c2.length > 2 ? c2[2].trim() : "main"});
                 }
             } catch (IOException e) {
-                android.util.Log.w("peanuts", "cheats: reading " + REVS_ASSET + ": " + e);
+                android.util.Log.w("peanuts", "cheats: reading " + REVS_ASSET + " 里选「" + e);
             }
             revs = m;
         }
@@ -237,7 +237,7 @@ public final class CheatFetch {
                 m.computeIfAbsent(tid, k -> new ArrayList<>()).add(new String[] {bid, col[2].trim(), col[3].trim()});
             }
         } catch (IOException e) {
-            android.util.Log.w("peanuts", "cheats: reading " + INDEX_ASSET + ": " + e);
+            android.util.Log.w("peanuts", "cheats: reading " + INDEX_ASSET + " 里选「" + e);
         }
         index = m;
         return m;
@@ -254,7 +254,7 @@ public final class CheatFetch {
 
     /** 一块构建转成 Atmosphère 文本：第一行 "build <BID>"，然后是每一条 [名称] + 代码行。名称保持原文 */
     static String toAtmosphere(JSONObject block, String build) {
-        StringBuilder sb = new StringBuilder("build ").append(build).append('\n');
+        StringBuilder sb = new StringBuilder("构建 ").append(build).append('\n');
         boolean any = false;
         for (Iterator<String> it = block.keys(); it.hasNext(); ) {
             String key = it.next();

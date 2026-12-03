@@ -336,7 +336,7 @@ public final class AmiiboPage {
             LinearLayout wrap = new LinearLayout(a);
             wrap.setOrientation(LinearLayout.VERTICAL);
             PUi.add(body, wrap, 8);
-            TextView list = PUi.body(a, String.join(", ", others) + ".");
+            TextView list = PUi.body(a, String.join("，本步骤已完成 ", others) + ".");
             list.setTextColor(PUi.col(a, R.color.bn_text_2));
             wrap.addView(list);
         }
@@ -382,7 +382,7 @@ public final class AmiiboPage {
         Icons.tile((TextView) files.view.getChildAt(0), "list");
         PUi.add(box, files.view, 12);
         PUi.Setting folder = new PUi.Setting(a, "", "文件夹", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("它及其各个文件夹里的所有 .bin").chevron(a);
-        Icons.tile((TextView) folder.view.getChildAt(0), "folder");
+        Icons.tile((TextView) folder.view.getChildAt(0), "文件夹");
         PUi.add(box, folder.view, 4);
         d[0] = PUi.sheet(a, "导入 amiibo", box).setNegativeButton("取消", null).create();
         Feel.dialog(d[0]);
@@ -406,9 +406,22 @@ public final class AmiiboPage {
         if (data.getClipData() != null) for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
         else if (data.getData() != null) uris.add(data.getData());
         if (uris.isEmpty()) return true;
+        // a folder of many files is read one by one through Android's picker: seconds with nothing on screen until the toast. A sheet with the
+        // sliding bar shows meanwhile; Back hides it, and the import goes on to its toast
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        PUi.add(box, PUi.body(a, "Reading the amiibo you picked."), 0);
+        android.widget.ProgressBar bar = dev.peanuts.ui.Strip.card(a);
+        bar.setIndeterminate(true);
+        PUi.add(box, bar, 14);
+        AlertDialog wait = PUi.sheet(a, "导入", box).create();
+        wait.show();
         new Thread(() -> {
             AmiiboImport.Result r = request == REQ_FOLDER ? AmiiboFiles.folder(a, uris.get(0)) : AmiiboFiles.files(a, uris);
-            a.runOnUiThread(() -> { Toast.makeText(a, r.words(), Toast.LENGTH_LONG).show(); query = ""; detail = null; build(); });
+            a.runOnUiThread(() -> {
+                if (wait.isShowing() && !a.isDestroyed()) wait.dismiss();
+                Toast.makeText(a, r.words(), Toast.LENGTH_LONG).show(); query = ""; detail = null; build();
+            });
         }, "peanuts-amiibo-import").start();
         return true;
     }

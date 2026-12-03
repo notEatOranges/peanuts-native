@@ -62,7 +62,7 @@ public interface BuildPort {
                 set(r, "companionPackage", s.installCompanion ? s.companionPackage : null);
                 Object proxy = java.lang.reflect.Proxy.newProxyInstance(listener.getClassLoader(), new Class<?>[] {listener}, (p, m, a) -> {
                     switch (m.getName()) {
-                        case "progress": l.progress(a[2] == null || a[2].toString().isEmpty() ? String.valueOf(a[0]) : a[0] + ": " + a[2], ((Number) a[1]).longValue(), 100); return null;
+                        case "progress": l.progress(a[2] == null || a[2].toString().isEmpty() ? String.valueOf(a[0]) : a[0] + " 里选「" + a[2], ((Number) a[1]).longValue(), 100); return null;
                         case "done": l.done(Boolean.TRUE.equals(a[0]), a[1] == null ? "" : a[1].toString()); return null;
                         case "toString": return "BuildListener(peanuts.ui)";
                         case "hashCode": return System.identityHashCode(p);

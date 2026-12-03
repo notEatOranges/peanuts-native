@@ -38,11 +38,11 @@ public final class MiiStore {
         f("gender", 40, "Gender", 0, 1, "Profile");
         f("favorite_color", 39, "最喜欢的颜色", 0, 11, "Profile");
         f("height", 41, "身高", 0, 127, "Profile");
-        f("build", 42, "构建", 0, 127, "Profile");
+        f("构建", 42, "构建", 0, 127, "Profile");
         f("faceline_type", 45, "脸型", 0, 11, "脸型");
         f("faceline_color", 46, "肤色", 0, 9, "脸型");
-        f("faceline_wrinkle", 47, "Wrinkles", 0, 11, "脸型");
-        f("faceline_make", 48, "Make-up", 0, 11, "脸型");
+        f("faceline_wrinkle", 47, "皱纹", 0, 11, "脸型");
+        f("faceline_make", 48, "妆容", 0, 11, "脸型");
         f("hair_type", 49, "发型", 0, 131, "发型");
         f("hair_color", 50, "发色", 0, 99, "发型");
         f("hair_flip", 51, "发缝反转", 0, 1, "发型");
@@ -68,9 +68,9 @@ public final class MiiStore {
         f("mouth_scale", 71, "嘴巴大小", 0, 8, "嘴巴");
         f("mouth_aspect", 72, "嘴巴高度", 0, 6, "嘴巴");
         f("mouth_y", 73, "嘴巴位置", 0, 18, "嘴巴");
-        f("beard_type", 75, "Beard", 0, 5, "面部毛发");
+        f("beard_type", 75, "胡须", 0, 5, "面部毛发");
         f("beard_color", 74, "络腮胡颜色", 0, 99, "面部毛发");
-        f("mustache_type", 76, "Mustache", 0, 5, "面部毛发");
+        f("mustache_type", 76, "胡子", 0, 5, "面部毛发");
         f("mustache_scale", 77, "胡子大小", 0, 8, "面部毛发");
         f("mustache_y", 78, "胡子位置", 0, 16, "面部毛发");
         f("glass_type", 79, "眼镜", 0, 19, "眼镜");
@@ -126,7 +126,7 @@ public final class MiiStore {
         m.set("hair_color", r.nextInt(8));                                                      // the classic hair colours (common colours 0 to 7)
         m.set("eyebrow_color", m.get("hair_color"));
         m.set("eye_color", 8 + r.nextInt(6));                                                   // the classic eye colours (8 to 13)
-        m.set("height", 32 + r.nextInt(64)); m.set("build", 32 + r.nextInt(64));
+        m.set("height", 32 + r.nextInt(64)); m.set("构建", 32 + r.nextInt(64));
         return m;
     }
 

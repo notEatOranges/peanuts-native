@@ -139,7 +139,7 @@ public final class LogChoice {
         if (s != null) return s;
         if (step == null) return null;
         switch (step) {
-            case "import": return "导入游戏文件";
+            case "导入": return "导入游戏文件";
             case "companion": return "正在安装双屏伴侣";
             case "prepare": break;
             default: return null;
@@ -170,7 +170,7 @@ public final class LogChoice {
 
     /**
      * The newest build in a build log's text (BuildLog: "yyyy-MM-dd HH:mm:ss.SSS " before every line, each run from its [start] to its [end] line): "Finished
-     * today at 14:32 after 18 min", "Failed while translating shaders today at 14:32 after 3 min", "Stopped when the app closed ..." (no end line: the app's
+     * today at 14:32 after 18 min"，本步骤已完成 "Failed while translating shaders today at 14:32 after 3 min"，本步骤已完成 "Stopped when the app closed ..." (no end line: the app's
      * process ended during it), "Building now, started today at 14:10" (runningNow: the build runs in this process now). Null when the text has no timed line
      */
     public static String buildLine(String text, boolean runningNow, long now, TimeZone z) {

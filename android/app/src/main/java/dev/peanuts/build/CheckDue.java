@@ -141,7 +141,7 @@ public final class CheckDue {
      */
     public static String ended(File reuseDir, String what) {
         new File(reuseDir, RUNNING).delete();
-        if (what == null || what.equals("done") || what.equals("interrupted") || what.startsWith("waits")) return null;
+        if (what == null || what.equals("done") || what.equals("interrupted") || what.startsWith("等待中")) return null;
         String lib = library(reuseDir);
         if (lib == null) return null;   // not due (the check ended it, or a build since)
         if (what.equals("no split to check with") || what.equals("the split holds another selection")) {
@@ -160,7 +160,7 @@ public final class CheckDue {
             return "the check failed " + n + " times: " + DROPPED;
         }
         write(f, lib + "\t" + n + "\n");
-        return "the check failed (" + n + " of " + MAX_TRIES + " tries)";
+        return "the check failed (" + n + " / 共 " + MAX_TRIES + " tries)";
     }
 
     /** Before the check's tool runs: its mark, which every end takes with it (ended) and only an end of the process leaves (died) */

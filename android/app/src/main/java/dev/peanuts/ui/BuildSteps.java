@@ -91,7 +91,7 @@ final class BuildSteps {
     static String took(long ms) {
         if (ms < 0) return "";
         if (ms < 60_000) return "不足 1 分钟";
-        return Math.round(ms / 60_000.0) + " min";
+        return Math.round(ms / 60_000.0) + " 分钟";
     }
 
     /** Whether the build runs this step (an import only for a game file that needs one, the companion only when one is installed after it) */

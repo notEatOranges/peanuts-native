@@ -12,15 +12,15 @@ public final class DeviceScreens {
     private DeviceScreens() {}
 
     /** Screens' groups (SettingsSections), where a screen of the picture leads */
-    public static final String SECOND = "副屏", COMPANION = "双屏伴侣", TV = "TV", DISPLAY = "显示";
+    public static final String SECOND = "副屏", COMPANION = "双屏伴侣", TV = "电视", DISPLAY = "显示";
 
     /** The kind of device: its name, Screens' icon on it, and the word the page uses for it ("this phone") */
     public enum Kind {
         TWO_SCREENS("双屏", "companion", "双屏设备"),
-        FOLDABLE("折叠屏", "foldable", "折叠屏设备"),
-        HANDHELD("掌机", "handheld", "掌机"),
-        TABLET("平板", "tablet", "平板"),
-        PHONE("手机", "phone", "手机");
+        FOLDABLE("折叠屏", "折叠屏设备", "折叠屏设备"),
+        HANDHELD("掌机", "掌机", "掌机"),
+        TABLET("平板", "平板", "平板"),
+        PHONE("手机", "手机", "手机");
         public final String label, icon, noun;
         Kind(String label, String icon, String noun) { this.label = label; this.icon = icon; this.noun = noun; }
     }
@@ -106,7 +106,7 @@ public final class DeviceScreens {
             else if (s.beside && !companionOnTv(s)) {   // CompanionBeside, as BesideLayout lays it out: side by side, or on a foldable stacked
                 float gx = k == Kind.FOLDABLE ? screen[2] : screen[0] + Math.round((screen[2] - screen[0]) * 0.61f);
                 float gy = k == Kind.FOLDABLE ? screen[1] + Math.round((screen[2] - screen[0]) * 9 / 16f) : screen[3];
-                out.add(box(new float[] {screen[0], screen[1], gx, gy}, Look.GAME, "Game", DISPLAY, here + "：游戏"));
+                out.add(box(new float[] {screen[0], screen[1], gx, gy}, Look.GAME, "游戏", DISPLAY, here + "：游戏"));
                 float[] page = k == Kind.FOLDABLE ? new float[] {screen[0], gy + 1, screen[2], screen[3]} : new float[] {gx + 1, screen[1], screen[2], screen[3]};
                 out.add(box(page, Look.COMPANION, "双屏伴侣", COMPANION, here + "：接上手柄后，伴侣显示在游戏旁边"));
             } else out.add(box(screen, Look.GAME, "游戏", DISPLAY, here + "：游戏"));

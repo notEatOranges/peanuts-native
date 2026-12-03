@@ -55,7 +55,7 @@ public final class ModdedBuild {
     }
 
     /**
-     * The "build" rows of a pack's {@code pack.tsv} ({@code build}, a tab, {@code <module>=<build id>}; one per module): module → build ID, in the pack's
+     * The "构建" rows of a pack's {@code pack.tsv} ({@code build}, a tab, {@code <module>=<build id>}; one per module): module → build ID, in the pack's
      * order, for {@code dev.peanuts.mods.ModImporter}'s check that a mod's IPS patches are for this game's build. Empty when the pack has none or cannot be read.
      */
     public static java.util.Map<String, String> buildIds(File normalPack) {
@@ -64,7 +64,7 @@ public final class ModdedBuild {
             for (String line : Files.readAllLines(new File(normalPack, "pack.tsv").toPath(), StandardCharsets.UTF_8)) {
                 String[] c = line.split("\t");
                 int eq = c.length < 2 ? -1 : c[1].indexOf('=');
-                if (c[0].equals("build") && eq > 0) out.put(c[1].substring(0, eq).trim(), c[1].substring(eq + 1).trim());
+                if (c[0].equals("构建") && eq > 0) out.put(c[1].substring(0, eq).trim(), c[1].substring(eq + 1).trim());
             }
         } catch (IOException e) { /* no pack.tsv: nothing to compare a mod with */ }
         return out;
@@ -108,7 +108,7 @@ public final class ModdedBuild {
 
     /**
      * Whether the build with mods of the code mods that are on starts by itself (after an install, a switch, a delete, or when the game's page opens), so that
-     * a mod that needs a build gets it without a tap on "Build with mods". buildable: code mods are on and there is something to build from them (the game is
+     * a mod that needs a build gets it without a tap on "构建含 Mod 版本". buildable: code mods are on and there is something to build from them (the game is
      * built, the plan has no refusal and names a module or a patch); ready: their variant's pack can be played ({@link #variantProblem} null); failed: the build
      * of this very variant failed or was stopped since the app started, and nothing was changed or tapped since (no second try by itself: it would fail the same
      * way, for ever); building: this variant is being built now; busy: something else must end first (another build, of any game, with or without mods: they
@@ -146,7 +146,7 @@ public final class ModdedBuild {
     public static String eta(long elapsedMs, int percent) {
         if (percent < 5 || percent >= 100 || elapsedMs <= 0) return null;
         long min = (elapsedMs * (100 - percent) / percent + 59_999) / 60_000;
-        return min <= 1 ? "about a minute" : "about " + min + " min";
+        return min <= 1 ? "about a minute" : "about " + min + " 分钟";
     }
 
     /** The warning before Play without mods (issue #514): what can happen to the save, and the backup the start makes first (dev.nxnative.android.SaveStore.beforeNewBuild) */
@@ -159,10 +159,10 @@ public final class ModdedBuild {
     public static final String NOT_BUILT = "not built";
 
     /**
-     * Whether a start of the game can take a variant's pack: null when it can, else why not, in a few words for "Build with mods" to show. NOT_BUILT: no
+     * Whether a start of the game can take a variant's pack: null when it can, else why not, in a few words for "构建含 Mod 版本" to show. NOT_BUILT: no
      * pack.tsv there. Else the pack is there and cannot be started as it is: a module of its modules row has no rewritten code or no key, which is a Rebuild
      * with mods that was stopped or failed part way (scripts/pack_android.py takes a module's key away before it rewrites it and writes it last; the pack.tsv
-     * of the build before stays). The launcher refuses such a pack with "The pack cannot start this game" and offers Prepare again, which makes the normal
+     * of the build before stays). The launcher refuses such a pack with "该游戏包无法启动此游戏" and offers Prepare again, which makes the normal
      * build and never this one: the game did not start at all until its mods were turned off. A start with the normal pack that says the mods are not built
      * is the answer for it too. One small file and two names per module, at each start.
      */
@@ -252,7 +252,8 @@ public final class ModdedBuild {
             boolean added = name.equals("subsdk9") && (profileModules == null || !profileModules.contains(name));
             if (!added && !containsExlaunchMarker(new File(mod.exefs(), name))) continue;
             out.add(name + " (from " + mod.name + ") looks like an exlaunch-style hook module. It changes the game's code while the game runs. "
-                    + "A change to a part of the code this app converts differently does not take effect, and the game's log names it.\n"
+                    + "A change to a part of the code this app converts differently does not take effect, and the game's log names it. "
+                    + "The log (Share log) shows whether it ran: a \"hooks:\" line for each change; with none, the game started without this module.\n"
                     + "Technical: the host gives the module real writable views of the code (svcMapProcessMemory over memfd-backed modules); a hook on a word "
                     + "main.changed.tsv lists is a [RED] hooks line, and a far hook over such a word is written back (dm/host/hle_hooks.c).");
         }

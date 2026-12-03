@@ -1,6 +1,7 @@
 package dev.peanuts.build;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -41,7 +42,7 @@ public final class BuildQueue {
     public static final class Item {
         public final int id, batch;
         public final BuildRequest request;
-        /** The player's "Build anyway" for this request (P1): kept with it, never inferred */
+        /** The player's "仍然构建" for this request (P1): kept with it, never inferred */
         public final boolean buildAnyway;
         public String state = WAITING, code = "", message = "", step = "";
         public long added, started, ended;
@@ -161,7 +162,7 @@ public final class BuildQueue {
     /** "2 of 5", "" for an item of an earlier batch or a batch of one */
     public synchronized String placeText(Item it) {
         int p = place(it), t = total();
-        return p == 0 || t <= 1 ? "" : p + " of " + t;
+        return p == 0 || t <= 1 ? "" : p + " / 共 " + t;
     }
 
     /** The batch's end, in one sentence or two: how many are ready, which stopped and why (the first line of each message) */
@@ -177,10 +178,10 @@ public final class BuildQueue {
         if (total == 0) return "";
         StringBuilder s = new StringBuilder();
         if (stopped.isEmpty()) s.append(total == 1 ? "The game is ready to play." : total == 2 ? "Both games are ready to play." : "All " + total + " games are ready to play.");
-        else s.append(ready == 0 ? (total == 1 ? "The game is not ready." : "None of the " + total + " games is ready.") : ready + " of " + total + " games are ready to play.");
+        else s.append(ready == 0 ? (total == 1 ? "The game is not ready." : "None of the " + total + " games is ready.") : ready + " / 共 " + total + " games are ready to play.");
         for (Item i : stopped) {
             String why = firstLine(i.message);
-            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " was stopped." : " stopped" + (why.isEmpty() ? "." : ": " + withStop(why)));
+            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " was stopped." : " stopped" + (why.isEmpty() ? "." : " 里选「" + withStop(why)));
         }
         return s.toString();
     }
@@ -457,8 +458,10 @@ public final class BuildQueue {
         File tmp = new File(file.getPath() + ".part");
         try {
             File dir = file.getAbsoluteFile().getParentFile();
-            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
-            Files.write(tmp.toPath(), s.toString().getBytes(StandardCharsets.UTF_8));
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
+            // a FileOutputStream, not Files.write: on Android that writes through a channel, which throws on a thread a Stop interrupted
+            // (ClosedByInterruptException), and the stopped game's end was never written
+            try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(s.toString().getBytes(StandardCharsets.UTF_8)); }
             try { Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
             catch (IOException | UnsupportedOperationException e) { Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING); }
             saveFailed = null;   // the last save's: a write that works again stops the service's log from repeating an old failure

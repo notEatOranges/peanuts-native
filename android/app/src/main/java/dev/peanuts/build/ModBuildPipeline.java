@@ -11,7 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 /**
- * The modded-variant counterpart of {@link BuildPipeline} ("Build with mods" in the game's Mods section, DESIGN-MODS.md "Code injection"): hands a {@link
+ * The modded-variant counterpart of {@link BuildPipeline} ("构建含 Mod 版本" in the game's Mods section, DESIGN-MODS.md "Code injection"): hands a {@link
  * ModBuildRequest} to {@link ModBuildService} (its own foreground service, never {@link BuildService} — the normal build/import/companion pipeline
  * is untouched by this feature) and keeps a {@link BuildListener} for it. Its own id space and listener map, separate from {@link BuildPipeline}'s,
  * so a normal build and a modded-variant build can in principle run at once without fighting over one "running" flag (today each service still
@@ -37,7 +37,7 @@ public final class ModBuildPipeline {
         int id = NEXT.getAndIncrement();
         if (l != null) LISTENERS.put(id, l);
         running = id;
-        title = req.titleId == null ? "" : req.titleId; name = req.name == null ? "" : req.name; detail = "Starting"; percent = 0; startedAt = System.currentTimeMillis();
+        title = req.titleId == null ? "" : req.titleId; name = req.name == null ? "" : req.name; detail = "正在启动"; percent = 0; startedAt = System.currentTimeMillis();
         BuildPipeline.told();
         try {
             ctx.getApplicationContext().startForegroundService(ModBuildService.intent(ctx, id, req));

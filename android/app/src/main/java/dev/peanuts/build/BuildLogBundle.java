@@ -224,7 +224,7 @@ public final class BuildLogBundle {
     public static boolean allowed(String name) {
         String n = name.toLowerCase(Locale.ROOT);
         if (n.contains("key") || n.contains(".nup") || n.contains(".nsp") || n.contains(".xci") || n.contains(".nsz") || n.contains(".xcz") || n.contains(".ncz")
-                || n.contains(".unpack") || n.contains("save")) return false;
+                || n.contains(".unpack") || n.contains("存档")) return false;
         return n.endsWith(".log") || n.endsWith(".txt") || n.endsWith(".json");
     }
 
@@ -261,7 +261,7 @@ public final class BuildLogBundle {
             this.head = Math.min(head, perFile);
             this.total = total;
             File d = out.getAbsoluteFile().getParentFile();
-            if (d != null && !d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
+            if (d != null && !d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
             if (!part.createNewFile()) throw new IOException("another export is writing " + out.getName());
             try { z = new ZipOutputStream(new FileOutputStream(part)); }
             catch (IOException | RuntimeException e) { part.delete(); throw e; }
@@ -315,7 +315,7 @@ public final class BuildLogBundle {
                     System.arraycopy(h, 0, body, 0, (int) keptHead);
                     System.arraycopy(m, 0, body, (int) keptHead, m.length);
                     System.arraycopy(t, ts, body, (int) keptHead + m.length, (int) keptTail);
-                    cut.add(path + ": " + size(len) + ", its first " + size(keptHead) + " and last " + size(keptTail) + " kept");
+                    cut.add(path + " 里选「" + size(len) + ", its first " + size(keptHead) + " and last " + size(keptTail) + " kept");
                 }
                 z.putNextEntry(entry(path, f.lastModified()));
                 z.write(body);
@@ -326,7 +326,7 @@ public final class BuildLogBundle {
             } catch (EOFException e) {
                 unreadable.add(path + ": it got shorter while it was read");
             } catch (IOException | RuntimeException e) {
-                unreadable.add(path + ": " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
+                unreadable.add(path + " 里选「" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
             }
             return false;
         }
@@ -419,11 +419,27 @@ public final class BuildLogBundle {
         }
     }
 
+    /**
+     * summary.txt's first block, for a failed job: its error's id (job.json's error_id, PrepareText.ID_*), the step, what the card said, the technical line
+     * (the first line of error_detail) and how many runs of the build log ended the same way. Nothing for a job that did not fail
+     */
+    public static void errorBlock(Text s, String json, String logText) {
+        if (json == null || !"failed".equals(field(json, "state"))) return;
+        String detail = field(json, "error_detail"), end = BuildLog.lastEnd(logText);
+        int same = BuildLog.sameEnds(logText, end);
+        s.head("Error");
+        s.kv("code", field(json, "error_id"));
+        s.kv("step", field(json, "step"));
+        s.kv("card", field(json, "error"));
+        s.kv("tech", detail == null ? null : detail.split("\n", 2)[0]);
+        if (same > 1) s.kv("same end", same + " runs of the build log ended this way (Retry did not change it)");
+    }
+
     /** The summary's text: sections of "key: value" lines */
     public static final class Text {
         private final StringBuilder b = new StringBuilder();
         public Text head(String s) { if (b.length() > 0) b.append('\n'); b.append("== ").append(s).append('\n'); return this; }
-        public Text kv(String k, Object v) { b.append(k).append(": ").append(v == null ? "-" : String.valueOf(v).replace("\n", "\n    ")).append('\n'); return this; }
+        public Text kv(String k, Object v) { b.append(k).append(" 里选「").append(v == null ? "-" : String.valueOf(v).replace("\n", "\n    ")).append('\n'); return this; }
         public Text line(String s) { b.append(s).append('\n'); return this; }
         @Override public String toString() { return b.toString(); }
     }

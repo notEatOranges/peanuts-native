@@ -8,7 +8,7 @@ import java.util.Map;
 import dev.peanuts.mods.ModStore;
 
 /**
- * Plain-Java logic for a "Build with mods" run (DESIGN-MODS.md "ExeFS binary patch"/"Code injection"): composing the module list and deciding which
+ * Plain-Java logic for a "构建含 Mod 版本" run (DESIGN-MODS.md "ExeFS binary patch"/"Code injection"): composing the module list and deciding which
  * mod, if any, supplies each module's bytes for a title's modded variant build (its own pack, {@code ModStore.variantId}, never the normal pack). Kept
  * free of {@code android.*} and of any native pack-engine call so it is exercised on the JVM alone (the same pattern as {@link RuntimeShaderMap} and
  * {@code dev.peanuts.mods.ModStore}: {@code peanuts/tests/test_mod_build.py}). The actual file work for one module —
@@ -141,6 +141,6 @@ public final class ModBuild {
     public static String checkMainBuildId(String moddedMainBuildId16, List<String> registeredBuildIds16) {
         for (String id : registeredBuildIds16) if (id.equalsIgnoreCase(moddedMainBuildId16)) return null;
         return "The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\n"
-                + "Technical: the mod's main is build " + moddedMainBuildId16 + ", the app's list for this game has " + String.join(", ", registeredBuildIds16) + ".";
+                + "Technical: the mod's main is build " + moddedMainBuildId16 + ", the app's list for this game has " + String.join("，本步骤已完成 ", registeredBuildIds16) + ".";
     }
 }

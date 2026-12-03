@@ -24,7 +24,7 @@ import dev.peanuts.mods.ModPort;
 import dev.peanuts.mods.PortInstall;
 
 /**
- * Mod kits (peanuts/docs/BUILD-KITS.md, "Mod kits"): the versioned conversion of a whole mod made for another version of a game, such as CTGP Deluxe's. A kit is
+ * Mod kits (peanuts/docs/BUILD-KITS.md, "Mod 套件"): the versioned conversion of a whole mod made for another version of a game, such as CTGP Deluxe's. A kit is
  * one recipe ({@link ModPort}), data only: no code, and nothing of the game or the mod. The APK brings the list (modkits.tsv: every version with its notes, and how
  * a mod is known) and, a bundled one, each port's newest kit (assets/kits/mods/); the kits release has the kits and newer lists, so a fix of a conversion needs no app
  * release. A mod that is added gets its kit then (dev.peanuts.ui.ModKitGet). Fetching, the releases'
@@ -91,14 +91,14 @@ public final class ModKits {
         for (String l : text.substring(HEAD.length() + 1).split("\n")) {
             String[] c = l.split("\t", -1);
             if (c.length < 4 || !c[0].matches("[a-z]{1,16}") || !c[1].matches("[0-9A-F]{16}") || !c[2].matches("[a-z0-9-]{1,32}") || c[3].isEmpty()) return null;
-            if (c[0].equals("mod") && c.length == 4) { b.mods.add(new Mod(c[1], c[2], c[3])); continue; }
+            if (c[0].equals("个 Mod") && c.length == 4) { b.mods.add(new Mod(c[1], c[2], c[3])); continue; }
             if (c[0].equals("match") && c.length == 4) {
                 Mod m = b.mods.isEmpty() ? null : b.mods.get(b.mods.size() - 1);
                 if (m == null || !m.titleId.equals(c[1]) || !m.port.equals(c[2]) || c[3].startsWith("/") || c[3].contains("..")) return null;   // a match row belongs to the mod row above it
                 m.match.add(c[3]);
                 continue;
             }
-            if (!Arrays.asList("kit", "note", "mod", "match").contains(c[0])) continue;
+            if (!Arrays.asList("kit", "note", "个 Mod", "match").contains(c[0])) continue;
             if (!KitNotes.VERSION.matcher(c[3]).matches()) return null;
             if (c[0].equals("kit") && c.length == 9) {
                 if (!c[4].matches("\\d{4}-\\d{2}-\\d{2}") || !c[5].matches("[1-9]\\d?") || !c[8].matches("[0-9a-f]{64}") || !c[7].matches("[1-9]\\d{0,6}") || Integer.parseInt(c[7]) > MAX_KIT
@@ -209,7 +209,7 @@ public final class ModKits {
         for (Kit k : l) {
             if (bytes(c, k) == null) continue;
             try { ModPort p = port(c, k); keep(c, k, log); return p; }
-            catch (IOException e) { log.line("mod kit " + k + ": " + e.getMessage()); }
+            catch (IOException e) { log.line("mod kit " + k + " 里选「" + e.getMessage()); }
         }
         return null;
     }
@@ -281,7 +281,7 @@ public final class ModKits {
             Kit newest = newest(c, k.titleId, k.port, false);
             if (newest == null || !newest.sha256.equals(k.sha256) || bytes(c, k) != null) continue;
             try { download(c, k); log.line("mod kits: " + k + " downloaded"); }
-            catch (IOException e) { log.line("mod kits: " + k + ": " + e.getMessage()); }
+            catch (IOException e) { log.line("mod kits: " + k + " 里选「" + e.getMessage()); }
         }
         return true;
     }
@@ -294,7 +294,7 @@ public final class ModKits {
 
     /** Bytes that came from somewhere into the cache, when they are kit k's and hold what it says */
     static void take(Context c, Kit k, byte[] b) throws IOException {
-        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " does not match its checksum");
+        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " 与其校验和不符");
         recipe(b, k);
         Kits.replace(cached(c, k), b);
         changes++;
@@ -313,11 +313,11 @@ public final class ModKits {
         if (r != null) keep(c, find(c, r.titleId, r.port, r.version), log);
         if (!here(c, k)) {
             try { download(c, k); }
-            catch (IOException e) { throw new IOException("Version " + k.version + " could not be downloaded (" + e.getMessage() + ").", e); }
+            catch (IOException e) { throw new IOException("版本 " + k.version + " could not be downloaded (" + e.getMessage() + ").", e); }
         }
         ModPort p;
         try { p = port(c, k); }
-        catch (IOException e) { throw new IOException("Version " + k.version + " cannot be used (" + e.getMessage() + ").", e); }
+        catch (IOException e) { throw new IOException("版本 " + k.version + " cannot be used (" + e.getMessage() + ").", e); }
         keep(c, k, log);
         PortInstall.update(mod, p, game, gameRuns);
     }
@@ -326,7 +326,7 @@ public final class ModKits {
     static Kit importBytes(Context c, byte[] b) throws IOException {
         String s = sha(b);
         for (Kit k : book(c).kits) if (k.sha256.equals(s)) {
-            if (!k.runs()) throw new IOException("Version " + k.version + " of this mod kit needs a newer Peanuts Native.");
+            if (!k.runs()) throw new IOException("版本 " + k.version + " of this mod kit needs a newer Peanuts Native.");
             take(c, k, b);
             return k;
         }

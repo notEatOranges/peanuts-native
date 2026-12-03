@@ -30,7 +30,7 @@ import dev.peanuts.ui.PUi;
 /**
  * The launcher's side of a files mod's shaders (dev.peanuts.mods.ModShaders): before a game starts (MainActivity.launch, after the shader upgrade) and after a
  * mod's install (ModsSection), the mods whose files the packer has not looked at for this app's shader version are sent to it (PackService MSG_MOD_SHADERS)
- * behind a wait dialog with the progress, "Translating mod shaders", and then the game starts (play) or nothing more happens. "Play without them" / "Not now"
+ * behind a wait dialog with the progress, "Translating mod shaders", and then the game starts (play) or nothing more happens. "Play without them" / "暂不"
  * stops the packer's tool: the game then starts without the mods' new shaders (their models' draws are left out, as before), and the next start asks again.
  * A tool that failed is not asked again in this process (its log says why); the packer busy with a build or a check: the start goes on, and asks next time.
  */
@@ -70,7 +70,7 @@ public final class ModShadersUi {
         bar.setMax(1000);
         PUi.add(box, bar, 14, PUi.fill());
         AlertDialog wait = PUi.sheet(a, "Translating mod shaders", box).setCancelable(false)
-                .setNegativeButton(play ? "Play without them" : "Not now", (d, w) -> {
+                .setNegativeButton(play ? "Play without them" : "暂不", (d, w) -> {
                     try { if (service[0] != null) service[0].send(Message.obtain(null, 8)); } catch (RemoteException e) { /* the packer is gone: its answer ends the wait */ }   // PackService.MSG_MOD_SHADERS_STOP
                 }).create();
 
@@ -82,7 +82,7 @@ public final class ModShadersUi {
             ui.removeCallbacksAndMessages(null);
             try { wait.dismiss(); } catch (RuntimeException e) { /* its activity is gone */ }
             try { if (conn[0] != null) app.unbindService(conn[0]); } catch (RuntimeException e) { /* not bound */ }
-            if (code == ModShaders.DONE) Log.i(TAG, "mod shaders: " + titleId + ": " + line);
+            if (code == ModShaders.DONE) Log.i(TAG, "mod shaders: " + titleId + " 里选「" + line);
             else Log.w(TAG, "mod shaders: " + titleId + ": not translated (" + (code == ModShaders.BUSY ? "the packer is busy" : code == ModShaders.STOPPED ? "stopped" : "error, code " + code)
                     + "): " + line + "; the game goes on without them (log " + log + ")");
             if (code != ModShaders.DONE && code != ModShaders.BUSY && code != ModShaders.STOPPED) failed.addAll(ask);
@@ -123,7 +123,7 @@ public final class ModShadersUi {
                 if (ended.get()) return;
                 if (System.currentTimeMillis() - t0 > WAIT_MS) {   // a tool that never answers: stopped, and the start goes on
                     try { if (service[0] != null) service[0].send(Message.obtain(null, 8)); } catch (RemoteException e) { /* gone */ }
-                    end.accept(ModShaders.STOPPED, "no answer within " + WAIT_MS / 60_000 + " min");
+                    end.accept(ModShaders.STOPPED, "no answer within " + WAIT_MS / 60_000 + " 分钟");
                     return;
                 }
                 String t = log.lastModified() >= t0 - 1000 ? ShaderUpgrade.read(log) : null;

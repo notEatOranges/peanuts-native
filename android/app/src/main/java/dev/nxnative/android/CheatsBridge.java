@@ -137,7 +137,7 @@ public final class CheatsBridge {
             Profile p = Profile.of(titleId);
             if (!CheatSources.appKnown(folder) && (master || p != null && p.cheats)) CheatSources.appEnabled(folder, master);   // only a game that has had the switch writes a state
             List<CheatSources.Source> moved = CheatSources.migrate(folder, System.currentTimeMillis());
-            if (!moved.isEmpty()) android.util.Log.i("peanuts", "cheats: " + titleId + ": " + moved.size() + " imported file(s) are sources now");
+            if (!moved.isEmpty()) android.util.Log.i("peanuts", "cheats: " + titleId + " 里选「" + moved.size() + " imported file(s) are sources now");
         } catch (IOException | RuntimeException e) {
             android.util.Log.w("peanuts", "cheats: " + titleId + ": the earlier state could not be moved: " + e);
             return master;
@@ -182,7 +182,7 @@ public final class CheatsBridge {
         String value = own ? (n == 0 ? "游戏自带" : "游戏自带，外加已导入 " + n + " 项") : n == 0 ? "尚未导入任何金手指" : "已导入 " + n + " 项";
         Ui.Setting row = new Ui.Setting(a, "", a.getString(R.string.cheats_files_title), v -> sheet(a, g, again)).value(value)
                 .note("Atmosphère、Eden 或 Ryujinx 格式的金手指：.txt、.zip 或文件夹").chevron(a).sub();
-        dev.peanuts.ui.Icons.tile(row.tile, "folder");   // after sub(): the icon fits the smaller tile
+        dev.peanuts.ui.Icons.tile(row.tile, "文件夹");   // after sub(): the icon fits the smaller tile
         return row;
     }
 
@@ -306,7 +306,7 @@ public final class CheatsBridge {
             if (!f.otherVersion.isEmpty()) {
                 List<String> theirs = new ArrayList<>();
                 for (CheatImport.Hit h : f.otherVersion) if (!theirs.contains(h.bid)) theirs.add(h.bid);
-                why = "它对应构建 " + String.join(", ", theirs) + "；此游戏为构建 " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
+                why = "它对应构建 " + String.join("，本步骤已完成 ", theirs) + "；此游戏为构建 " + String.join("，本步骤已完成 ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
             } else if (!f.otherGame.isEmpty()) why = "它属于另一个游戏 (" + f.otherGame.get(0).tid + "），而非 " + g.titleId + ".";
             else if (!f.noBuild.isEmpty()) why = "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\". This game is build " + build + ".";
             else why = "There is no cheat file in it ([Name] followed by code lines).";
@@ -327,7 +327,7 @@ public final class CheatsBridge {
             a.error(a.getString(R.string.cheats_refused, "无法保存到应用存储空间。请释放空间后重新导入。"));
             return;
         }
-        if (added.isEmpty()) { Toast.makeText(a, "已导入过：" + String.join(", ", same) + ".", Toast.LENGTH_LONG).show(); return; }
-        Toast.makeText(a, a.getString(R.string.cheats_imported, String.join(", ", added)), Toast.LENGTH_LONG).show();
+        if (added.isEmpty()) { Toast.makeText(a, "已导入过：" + String.join("，本步骤已完成 ", same) + ".", Toast.LENGTH_LONG).show(); return; }
+        Toast.makeText(a, a.getString(R.string.cheats_imported, String.join("，本步骤已完成 ", added)), Toast.LENGTH_LONG).show();
     }
 }

@@ -28,7 +28,7 @@ final class Readiness {
             this.required = required;
             this.fact = fact;
             this.min = min;
-            int c = what.indexOf(": ");
+            int c = what.indexOf(" 里选「");
             this.title = c > 0 ? what.substring(0, c) : what;
             this.why = c > 0 ? what.substring(c + 2) : "";
         }
@@ -49,7 +49,7 @@ final class Readiness {
             this.fix = fix;
         }
 
-        @Override public String toString() { return "[" + status + "] " + title + ": " + message; }
+        @Override public String toString() { return "[" + status + "] " + title + " 里选「" + message; }
     }
 
     /** What the host needs whatever the game: vka_dev.c stops without the first ones (Vulkan 1.3, the queue, timeline semaphores, dynamic rendering), and without
@@ -306,14 +306,14 @@ final class Readiness {
 
     /** The log's one line ("[readiness] ..."): every player's log says what the device has and what the check decided */
     static String summary(String titleId, Map<String, String> f, List<Check> l) {
-        StringBuilder s = new StringBuilder("[readiness] ").append(titleId).append(": ");
+        StringBuilder s = new StringBuilder("[readiness] ").append(titleId).append(" 里选「");
         s.append(any(l, Status.FAIL) ? "失败" : any(l, Status.WARNING) ? "WARN" : "通过");
         s.append("; ").append(gpu(f)).append("; RAM ").append(f.get("ram_gib")).append(" GiB, Android SDK ").append(f.get("android.sdk"));
         for (Status st : new Status[] {Status.FAIL, Status.WARNING}) {
             List<Check> m = of(l, st);
             if (m.isEmpty()) continue;
             s.append("; ").append(st == Status.FAIL ? "missing (required): " : "missing (degraded): ");
-            for (int i = 0; i < m.size(); i++) s.append(i == 0 ? "" : ", ").append(m.get(i).title);
+            for (int i = 0; i < m.size(); i++) s.append(i == 0 ? "" : "，本步骤已完成 ").append(m.get(i).title);
         }
         return s.toString();
     }

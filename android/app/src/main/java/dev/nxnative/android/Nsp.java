@@ -125,7 +125,7 @@ final class Nsp {
             } else if (ht == 3 && fs == 0) {   // RomFS, IVFC: the data level is the last
                 need(h[fh + 8] == 'I' && h[fh + 9] == 'V' && h[fh + 10] == 'F' && h[fh + 11] == 'C', n.name + "：段 " + i + "：没有 IVFC 头");
                 long lv = u32(h, fh + 0x14);
-                need(lv >= 3 && lv <= 7, n.name + "：段 " + i + ": " + lv + " 层 IVFC");
+                need(lv >= 3 && lv <= 7, n.name + "：段 " + i + " 里选「" + lv + " 层 IVFC");
                 int at = fh + 0x18 + 24 * (int) (lv - 2);
                 long o = u64(h, at), z = u64(h, at + 8);
                 need(o >= 0 && z >= 0 && o <= span && z <= span - o, n.name + "：段 " + i + "：RomFS 超出该区域范围");
@@ -229,7 +229,7 @@ final class Nsp {
         } catch (Refused e) {
             throw e;
         } catch (java.io.EOFException | RuntimeException e) {
-            throw new Refused(CUT_OFF, name + ": " + e, e);
+            throw new Refused(CUT_OFF, name + " 里选「" + e, e);
         } catch (IOException e) {   // the checks above (need): the tables do not fit the file
             throw new Refused(CUT_OFF, e.getMessage(), e);
         }

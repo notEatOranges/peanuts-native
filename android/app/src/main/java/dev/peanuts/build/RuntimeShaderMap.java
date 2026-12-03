@@ -123,7 +123,7 @@ public final class RuntimeShaderMap {
                 for (String line; (line = r.readLine()) != null; ) {
                     String[] cols = line.split("\t");
                     if (cols.length > 1 && cols[0].equals("package")) primary = cols[1];
-                    if (cols.length > 3 && cols[0].equals("build")) builds.put(cols[1], cols);
+                    if (cols.length > 3 && cols[0].equals("构建")) builds.put(cols[1], cols);
                 }
                 break;
             }

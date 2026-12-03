@@ -49,7 +49,7 @@ public final class GameScreen extends Presentation {
         if (shown == null) {
             Motion.refresh(game);
             try { shown = new GameScreen(game, d); shown.show(); }
-            catch (RuntimeException e) { Log.w("peanuts", "game screen not shown on display " + d.getDisplayId() + ": " + e); shown = null; return; }
+            catch (RuntimeException e) { Log.w("peanuts", "game screen not shown on display " + d.getDisplayId() + " 里选「" + e); shown = null; return; }
             BackgroundFlow.field(game.getDisplay(), d);
             if (icon == null) loadIcon(game, titleId);
         }

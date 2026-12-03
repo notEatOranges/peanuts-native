@@ -85,7 +85,7 @@ public final class BuildLogUi {
                     text.setText(fm == null ? "无法生成构建日志：" + sentence(fe) : "尚无 " + shown + "。下次构建起会写入日志。");
                     share.setVisibility(View.GONE);
                     save.setVisibility(View.GONE);
-                    d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("OK");
+                    d.getButton(AlertDialog.BUTTON_NEGATIVE).setText("确定");
                     return;
                 }
                 text.setText(contents(fm));

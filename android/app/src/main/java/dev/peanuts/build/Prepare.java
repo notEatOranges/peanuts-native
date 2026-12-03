@@ -52,9 +52,9 @@ final class Prepare {
 
     static final String TAG = "peanuts.build";
     private static final String[] STEPS = {"identify", "rewrite", "split", "shaders", "pack"};
-    private static final String[] STEP_TEXT = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
+    private static final String[] STEP_TEXT = {"正在检查游戏文件", "正在转换游戏代码", "正在查找着色器", "正在为本机生成着色器", "收尾中"};
     /** What to do after a stop with no known cause (PrepareText.RETRY_SHARE's words) */
-    static final String RETRY_SHARE = "Tap Retry. If it stops again, share the build log with a bug report.";
+    static final String RETRY_SHARE = "点按“重试”。若再次停止，请附上构建日志并反馈问题。";
     /** Where a build with mods is started again (it has no card of its own) */
     private static final String MODS_AGAIN = "Try again from the game's Mods section: hold the cover, then open the Game tab.";
     /** A game version none of the app's list for the game names: the card's first line (the checker's own words go to Details) */
@@ -105,7 +105,7 @@ final class Prepare {
 
     /**
      * Runs the whole step; returns the pack folder of the ready game. Throws with a user-readable message when it cannot. consent: the player's explicit
-     * "Build anyway" on the sheet's Version row for THIS build (P1) — without it, a dump whose version is not one of the profile's
+     * "仍然构建" on the sheet's Version row for THIS build (P1) — without it, a dump whose version is not one of the profile's
      * builds stops and asks instead of being retried untested on its own (the old behaviour: see the otherBuild branch in run0)
      */
     File run(File dump, String titleId, File destination, boolean consent, Progress p) throws IOException {
@@ -148,9 +148,9 @@ final class Prepare {
             try { reimported = PackNote.stale(Upstream.jobPack(existing)); } catch (ReflectiveOperationException | RuntimeException e) { /* no pack named: not stale */ }
             if (reimported) { anyBuild = false; log("prepare: " + dump.getName() + " was imported again since its pack was made: the shaders and the pack are made again"); }
         }
-        // 2. the dump. A version this app's profile does not list (otherBuild) used to be retried silently here ("Try anyway" done for the player without asking:
+        // 2. the dump. A version this app's profile does not list (otherBuild) used to be retried silently here ("仍然尝试" done for the player without asking:
         // found in review, the DQ3 HD-2D case — ~10 minutes lost on a build the sheet never warned about). Now it only goes on when the sheet's own
-        // Version row got the player's explicit "Build anyway" for this request (consent); a resumed job that was already marked tryAnyway (anyBuild from the
+        // Version row got the player's explicit "仍然构建" for this request (consent); a resumed job that was already marked tryAnyway (anyBuild from the
         // existing job.json) still resumes as it was, since that choice was already made once
         Object r = Upstream.dumpCheck(dump, fresh, anyBuild);
         String error = (String) Upstream.get(r, "error");
@@ -173,13 +173,13 @@ final class Prepare {
             String flat = other ? null : VersionFolder.why(dump);   // one version's folder: where its files go, not "pick the folder above it" (GitHub issue #370)
             // the card's first line in the player's words; the checker's own sentence (file names, folders, title IDs) goes to Details. A version's folder
             // (VersionFolder) is the exception: its sentence is the fix, so it is the first line
-            String head = flat != null ? flat : other ? "This game version is untested." : "Checking the game files stopped. The app cannot use these game files as they are.";
+            String head = flat != null ? flat : other ? "此游戏版本未经测试。" : "Checking the game files stopped. The app cannot use these game files as they are.";
             throw new BuildListener.Failure(head + (flat != null ? "" : "\n" + error) + (detail.isEmpty() ? "" : "\n" + detail),
                     other ? BuildListener.WRONG_VERSION : BuildListener.INVALID_DUMP);
         }
         String rid = Upstream.str(Upstream.get(r, "titleId"));
         if (!rid.isEmpty()) id = rid;
-        File dumpR = (File) Upstream.get(r, "dump");
+        File dumpR = (File) Upstream.get(r, "转储");
         long version = ((Number) Upstream.get(r, "version")).longValue();
         Object job = null;
         if (reimported) existing = null;   // the job of the old game file: step 3 takes its pack over with the shaders to make again
@@ -312,7 +312,7 @@ final class Prepare {
             }
             if (state.equals("failed")) {
                 String err = o.optString("error");
-                log("prepare: the job failed at " + step + ": " + err + (o.optString("error_detail").isEmpty() ? "" : " (" + o.optString("error_detail").replace('\n', ' ') + ")"));
+                log("prepare: the job failed at " + step + " 里选「" + err + (o.optString("error_detail").isEmpty() ? "" : " (" + o.optString("error_detail").replace('\n', ' ') + ")"));
                 String fix = o.optString("fix"), cause = o.optString("cause");
                 // a game file the split found damaged (issue #561): the same file stops the same way again, so the card offers the game's sheet, not Retry
                 if (dev.nxnative.android.PrepareText.CAUSE_DAMAGED.equals(cause)) throw new BuildListener.Failure(err, BuildListener.FILE_DAMAGED);
@@ -344,7 +344,7 @@ final class Prepare {
                     lastJson = null;
                     lastChange = SystemClock.elapsedRealtime();
                     w.changed(SystemClock.uptimeMillis());
-                    p.on(percent.hold(SystemClock.elapsedRealtime()), "Trying anyway: " + STEP_TEXT[si]);
+                    p.on(percent.hold(SystemClock.elapsedRealtime()), "仍然尝试：" + STEP_TEXT[si]);
                     try { c.startForegroundService(Upstream.packStart(c, file)); } catch (RuntimeException e) { throw new BuildListener.Failure("Android did not let the build start again. Nothing is lost. Open " + appName() + " and tap Resume on the game's card.", BuildListener.CANCELLED); }
                     continue;
                 }
@@ -625,7 +625,7 @@ final class Prepare {
 
     /** A pause that ends the build, as the card's first sentence: "You paused the build.", "Paused: the app was updated, so the shaders are made again." */
     private static String pausedText(String r) {
-        return r.equals("user") ? "You paused the build." : "Paused: " + reasonText(r) + ".";
+        return r.equals("user") ? "You paused the build." : "已暂停：" + reasonText(r) + ".";
     }
 
     /** From this many heat pauses in one run of the job (job.json "heat_pauses", PackService) the card puts Go on anyway first: PackPolicy.HOT_AGAIN_AT (#803) */
@@ -638,7 +638,7 @@ final class Prepare {
 
     /** A pause the build waits out, as the card's first sentence(s): a heat pause offers Go on anyway (the card's button), and says why once it keeps coming back */
     static String pausedLine(String reason, JSONObject o) {
-        String s = "Paused: " + reasonText(reason) + ".";
+        String s = "已暂停：" + reasonText(reason) + ".";
         if (!goOn("paused", reason, o)) return s;
         return s + (o.optInt("heat_pauses") >= HOT_AGAIN_AT ? " " + HOT_AGAIN : " If the phone does not feel hot, tap Go on anyway.");
     }

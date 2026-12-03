@@ -86,7 +86,7 @@ public final class ArrangeScreens extends Dialog {
         dismiss();
     }
 
-    private void log(String what) { android.util.Log.i(Companion.TAG, "Arrange screens " + what + ": " + java.util.Arrays.toString(l) + " in " + w + "x" + h); }
+    private void log(String what) { android.util.Log.i(Companion.TAG, "Arrange screens " + what + " 里选「" + java.util.Arrays.toString(l) + " in " + w + "x" + h); }
 
     /** B leaves as Back does: a controller has no Back key */
     @Override public boolean onKeyUp(int keyCode, KeyEvent e) {
@@ -139,7 +139,7 @@ public final class ArrangeScreens extends Dialog {
 
         @Override protected void onDraw(Canvas c) {
             c.drawColor(0x99000000);
-            box(c, 0, "Game", Look.ROW);
+            box(c, 0, "游戏", Look.ROW);
             box(c, 4, "双屏伴侣", Look.PEANUT);
         }
 

@@ -522,9 +522,9 @@ final class Nup {
                 if (out.length != f.size) throw new IOException(f.name + "：解压后为 " + out.length + " 字节，而目录表记录为 " + f.size);
             }
         } catch (IOException e) {
-            throw new IOException(file.getName() + ": " + f.name + ": " + e.getMessage(), e);
+            throw new IOException(file.getName() + " 里选「" + f.name + " 里选「" + e.getMessage(), e);
         }
-        if (synth == null && !Arrays.equals(sha256().digest(out), f.sha256)) throw new IOException(file.getName() + ": " + f.name + " does not match its SHA-256: the file is damaged");
+        if (synth == null && !Arrays.equals(sha256().digest(out), f.sha256)) throw new IOException(file.getName() + " 里选「" + f.name + " does not match its SHA-256: the file is damaged");
         return out;
     }
 
@@ -568,9 +568,9 @@ final class Nup {
                 if (n[0] != f.size) throw new IOException(f.name + "：解压后为 " + n[0] + " 字节，而目录表记录为 " + f.size);
             }
         } catch (IOException e) {
-            throw new IOException(file.getName() + ": " + f.name + ": " + e.getMessage(), e);
+            throw new IOException(file.getName() + " 里选「" + f.name + " 里选「" + e.getMessage(), e);
         }
-        if (synth == null && !Arrays.equals(own.digest(), f.sha256)) throw new IOException(file.getName() + ": " + f.name + " does not match its SHA-256: the file is damaged");
+        if (synth == null && !Arrays.equals(own.digest(), f.sha256)) throw new IOException(file.getName() + " 里选「" + f.name + " does not match its SHA-256: the file is damaged");
     }
 
     // ---- Little-endian fields ----

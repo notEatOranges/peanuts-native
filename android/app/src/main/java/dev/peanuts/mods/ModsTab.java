@@ -158,9 +158,9 @@ public final class ModsTab {
         Map<String, Group> byHeading = new LinkedHashMap<>();
         for (CheatSources.Block b : blocks) {
             for (CheatFile.Cheat ch : b.parsed.cheats) {
-                String heading = blocks.size() > 1 ? (ch.group.isEmpty() ? b.name : b.name + ": " + ch.group) : ch.group;
+                String heading = blocks.size() > 1 ? (ch.group.isEmpty() ? b.name : b.name + " 里选「" + ch.group) : ch.group;
                 if (!heading.isEmpty()) {   // "源名: 组名" 只译组名，源名保持原样
-                    int sep = heading.indexOf(": ");
+                    int sep = heading.indexOf(" 里选「");
                     heading = sep > 0 ? heading.substring(0, sep + 2) + CheatNames.zh(c, heading.substring(sep + 2)) : CheatNames.zh(c, heading);
                 }
                 Group g = byHeading.computeIfAbsent(heading, Group::new);
@@ -633,7 +633,7 @@ public final class ModsTab {
                     }
                 }
             } catch (IOException e) {
-                android.util.Log.w("peanuts", "mods tab: the number of " + key + ": " + e);
+                android.util.Log.w("peanuts", "mods tab: the number of " + key + " 里选「" + e);
             }
             int got = r;
             android.util.Log.i("peanuts", "mods tab: " + key + " writes " + v + (got >= 0 ? " (the host read the cheats again: " + got + " entries)" : " from the next start (" + got + ")"));
@@ -795,17 +795,20 @@ public final class ModsTab {
         r.addView(sw, sl);
         String id = s.titleId;
         boolean[] reverting = {false};   // the switch set back after a failed write: not a flip of the user's to write again (that failed too: a loop)
-        sw.setOnCheckedChangeListener((v, on) -> { if (!reverting[0]) new Thread(() -> {
+        sw.setOnCheckedChangeListener((v, on) -> { if (reverting[0]) return;
+            v.setEnabled(false);   // until this write lands: a quick second flip wrote beside it, and whichever landed last won, maybe not the last flip
+            new Thread(() -> {
             String err = null;
             try { ModStore.setEnabled(modsRoot(c, id, gameDir, packDir), id, m.dir.getName(), on); } catch (IOException | RuntimeException e) { err = String.valueOf(e.getMessage()); }
             String ferr = err;
             UI.post(() -> {
-                if (ferr != null) { android.util.Log.w("peanuts", "mods tab: " + m.name + ": " + ferr); reverting[0] = true; v.setChecked(!on); reverting[0] = false; return; }
+                v.setEnabled(true);
+                if (ferr != null) { android.util.Log.w("peanuts", "mods tab: " + m.name + " 里选「" + ferr); reverting[0] = true; v.setChecked(!on); reverting[0] = false; return; }
                 modsChanged = true;
                 if (shown == s) s.restart.setVisibility(View.VISIBLE);
             });
         }, "peanuts-mod-switch").start(); });
-        r.setOnClickListener(v -> sw.toggle());
+        r.setOnClickListener(v -> { if (sw.isEnabled()) sw.toggle(); });
         return r;
     }
 

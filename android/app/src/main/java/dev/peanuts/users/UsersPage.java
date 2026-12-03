@@ -312,7 +312,7 @@ public final class UsersPage {
      * refused. Returned unshown
      */
     public static AlertDialog nameDialog(Activity a, String title, String initial, java.util.function.Consumer<String> done) {
-        return nameDialog(a, title, initial, null, "OK", done);
+        return nameDialog(a, title, initial, null, "确定", done);
     }
 
     /**

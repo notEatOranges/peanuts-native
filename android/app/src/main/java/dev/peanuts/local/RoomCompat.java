@@ -42,13 +42,13 @@ public enum RoomCompat {
             String want = version.startsWith("v") ? version : "v" + version;
             for (String l : gameTsvLines) {
                 String[] c = l.split("\t");
-                if (c.length > 2 && c[0].equals("build") && c[1].equals(want)) return c[2].matches(RoomTxt.DISPLAY) ? c[2] : null;
+                if (c.length > 2 && c[0].equals("构建") && c[1].equals(want)) return c[2].matches(RoomTxt.DISPLAY) ? c[2] : null;
             }
             return null;
         }
 
         /**
-         * main's build from a pack's pack.tsv lines, as the host reports it to the module: the pack's "build" row for main (pack_android.py, the NSO
+         * main's build from a pack's pack.tsv lines, as the host reports it to the module: the pack's "构建" row for main (pack_android.py, the NSO
          * header's build ID), or its "mod_build" row when a code mod replaced main (the rewritten main is then the mod's, and dm_main_build() is its ID);
          * the first 16 hex digits, lower case (cldn_ident). Null when the pack names none.
          */

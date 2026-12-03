@@ -96,8 +96,8 @@ public final class ShaderUpgradeUi {
             try { wait.dismiss(); } catch (RuntimeException e) { /* its activity is gone */ }
             try { if (conn[0] != null) app.unbindService(conn[0]); } catch (RuntimeException e) { /* not bound */ }
             String from = r[0], line = r[1];
-            if (code == ShaderUpgrade.UPGRADED) Log.i(TAG, "shader upgrade: " + titleId + ": " + line + " (from " + from + ")");
-            else Log.w(TAG, "shader upgrade: " + titleId + ": not upgraded (" + (code == ShaderUpgrade.NO_PATH ? "no path" : code == ShaderUpgrade.BUSY ? "the packer is busy"
+            if (code == ShaderUpgrade.UPGRADED) Log.i(TAG, "shader upgrade: " + titleId + " 里选「" + line + " (from " + from + ")");
+            else Log.w(TAG, "shader upgrade: " + titleId + ": not upgraded (" + (code == ShaderUpgrade.NO_PATH ? "无路径" : code == ShaderUpgrade.BUSY ? "the packer is busy"
                     : "error, code " + code) + "): " + line + "; the game goes on as before (log " + log + ")");
             if (code == ShaderUpgrade.NO_PATH) {   // asked again only for another library or another app version
                 for (File l : ask) refused.add(ShaderUpgrade.refusedKey(l, current));
@@ -141,7 +141,7 @@ public final class ShaderUpgradeUi {
         Runnable poll = new Runnable() {
             @Override public void run() {
                 if (ended.get()) return;
-                if (System.currentTimeMillis() - t0 > WAIT_MS) { end.accept(ShaderUpgrade.BUSY, new String[] {"", "no answer within " + WAIT_MS / 1000 + " s"}); return; }
+                if (System.currentTimeMillis() - t0 > WAIT_MS) { end.accept(ShaderUpgrade.BUSY, new String[] {"", "no answer within " + WAIT_MS / 1000 + " 秒"}); return; }
                 long[] p = ShaderUpgrade.progress(ShaderUpgrade.read(log));
                 if (p != null && p[1] > 0 && log.lastModified() >= t0 - 1000) {
                     bar.setIndeterminate(false);

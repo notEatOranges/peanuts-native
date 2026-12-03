@@ -183,7 +183,7 @@ public final class PlayersTab extends LinearLayout {
         } else {
             int r;
             try { r = Bridge.localKick(w.node.index); } catch (UnsatisfiedLinkError e) { r = -1; }
-            android.util.Log.i("peanuts", "local: remove node " + w.node.index + ": " + (r == 0 ? "done" : "result " + r));
+            android.util.Log.i("peanuts", "local: remove node " + w.node.index + " 里选「" + (r == 0 ? "done" : "result " + r));
             result = r == 0 ? PlayersList.removed(w) : PlayersList.notRemoved(w);
             resultBad = r != 0;
         }
@@ -296,7 +296,7 @@ public final class PlayersTab extends LinearLayout {
         StringBuilder desc = new StringBuilder(w.name());
         if (w.node.isHost()) desc.append(", host");
         if (w.self) desc.append(", this device");
-        else if (joined != null) desc.append(", ").append(joined.toLowerCase(Locale.ROOT));
+        else if (joined != null) desc.append("，本步骤已完成 ").append(joined.toLowerCase(Locale.ROOT));
         if (w.removable) {
             TextView rm = text(c, "移除", 13, Look.TEXT, true);   // the row itself is the button (a tap, or the controller's A on the row)
             rm.setGravity(Gravity.CENTER);

@@ -215,9 +215,9 @@ public final class ThemePage extends Activity {
 
         LinearLayout card = PUi.add(content, PUi.listCard(c), 6);
         card.setPadding(PUi.dp(c, 14), PUi.dp(c, 12), PUi.dp(c, 14), PUi.dp(c, 14));
-        card.addView(label(c, "Background"));
+        card.addView(label(c, "背景"));
         PUi.Segmented[] kind = new PUi.Segmented[1];
-        kind[0] = PUi.add(card, new PUi.Segmented(c, new String[] {"图片", "Colour"}, picture ? 0 : 1, i -> {
+        kind[0] = PUi.add(card, new PUi.Segmented(c, new String[] {"图片", "发色与肤色"}, picture ? 0 : 1, i -> {
             if (i == 0 && CustomTheme.picture(c) == null) {   // a picture taken makes it the background (CustomTheme.setPicture); until then Colour stays chosen
                 kind[0].select(1);
                 choosePicture();
@@ -366,7 +366,7 @@ public final class ThemePage extends Activity {
                             : ok ? null : request == REQ_PICTURE ? "该文件不是这台手机能读取的图片。" : "这个文件不是 Peanuts Native 的主题。";
                 }
             } catch (java.io.IOException | SecurityException e) {
-                Log.w(TAG, "Custom " + request + ": " + e);
+                Log.w(TAG, "Custom " + request + " 里选「" + e);
                 ok = false;
                 done = request == REQ_EXPORT ? "无法把自定义主题写到那里。" : "无法读取这个文件。";
             }

@@ -398,7 +398,7 @@ final class Profile {
         String r = scalePick(choice);
         if (r == null) return null;
         int eq = r.indexOf('='), sl = r.indexOf('/');
-        try { return new int[] {Integer.parseInt(r.substring(eq + 1, sl)), r.substring(sl + 1).equals("handheld") ? 0 : 1}; } catch (NumberFormatException e) { return null; }
+        try { return new int[] {Integer.parseInt(r.substring(eq + 1, sl)), r.substring(sl + 1).equals("掌机") ? 0 : 1}; } catch (NumberFormatException e) { return null; }
     }
 
     /**
@@ -428,7 +428,7 @@ final class Profile {
             int eq = r.indexOf('='), sl = r.indexOf('/');
             if (eq <= 0 || sl < eq || size(r.substring(0, eq)) == null) return null;
             String mode = r.substring(sl + 1);
-            int k = mode.equals("console") ? 0 : mode.equals("handheld") ? 1 : -1;
+            int k = mode.equals("console") ? 0 : mode.equals("掌机") ? 1 : -1;
             if (k < 0 || m[k] != null) return null;
             m[k] = r.substring(0, eq);
         }
@@ -789,7 +789,7 @@ final class Profile {
     String supported() {
         List<String> all = new ArrayList<>();
         for (Long v : buildMap().keySet()) all.add(buildName(v));
-        return "本应用仅支持 " + name + " (" + titleId + ") " + String.join(" 或 ", all) + " only.";
+        return "本应用仅支持 " + name + " (" + titleId + ") " + String.join(" 或 ", all) + " 有效。";
     }
 
     /** The builds this APK supports, in the player's words only ("1.8.0", "update 458752 or the base game"), for a refusal's main text (supported() has the build IDs) */
@@ -803,7 +803,7 @@ final class Profile {
     String buildName(long v) {
         String d = display(v), main = buildMap().getOrDefault(v, Map.of()).get("main");
         String ids = main == null ? "" : "main " + main.substring(0, Math.min(16, main.length())) + "…";
-        if (d != null) return d + " (" + (v == 0 ? "游戏本体，版本 0" : "更新 " + v) + (ids.isEmpty() ? "" : ", " + ids) + ")";
+        if (d != null) return d + " (" + (v == 0 ? "游戏本体，版本 0" : "更新 " + v) + (ids.isEmpty() ? "" : "，本步骤已完成 " + ids) + ")";
         return versionName(v) + (ids.isEmpty() ? "" : " (" + ids + ")");
     }
 

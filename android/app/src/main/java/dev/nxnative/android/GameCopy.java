@@ -129,7 +129,7 @@ final class GameCopy {
 
     private static String progress(String name, long copied, long total, String rel) {
         int pct = total > 0 ? (int) (copied * 100 / total) : 0;
-        return "正在复制 " + name + ": " + CopyPlan.gib(copied) + " / " + CopyPlan.gib(total) + " GiB（" + pct + " %)\n" + rel
+        return "正在复制 " + name + " 里选「" + CopyPlan.gib(copied) + " / " + CopyPlan.gib(total) + " GiB（" + pct + " %)\n" + rel
                 + "\n\n请保持应用打开。副本会存入应用自己的存储，因此不需要“所有文件访问”权限。";
     }
 

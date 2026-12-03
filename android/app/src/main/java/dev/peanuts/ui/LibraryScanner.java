@@ -333,7 +333,7 @@ final class LibraryScanner {
                 if (v > info.recommended) info.recommended = v;
             }
         } catch (Throwable t) {
-            Log.w("peanuts", "profile builds " + titleId + ": " + t);
+            Log.w("peanuts", "profile builds " + titleId + " 里选「" + t);
         }
         return info;
     }
@@ -376,7 +376,7 @@ final class LibraryScanner {
             @SuppressWarnings("unchecked") Map<Long, Map<String, String>> bm = (Map<Long, Map<String, String>>) buildMap.invoke(p);
             return bm;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            Log.w("peanuts", "profile builds " + titleId + ": " + e);
+            Log.w("peanuts", "profile builds " + titleId + " 里选「" + e);
             return null;
         }
     }
@@ -410,8 +410,8 @@ final class LibraryScanner {
         if (a == null && importer.available() && ImporterPort.ensureKeys(ctx)) {
             String json = importer.probe(f.getPath());
             if (json != null) {
-                try { a = new JSONArray(json); cache.put(key, a); cacheDirty = true; } catch (org.json.JSONException e) { Log.w("peanuts", "probe " + f + ": " + e); }
-            } else Log.w("peanuts", "probe " + f + ": " + importer.lastError());
+                try { a = new JSONArray(json); cache.put(key, a); cacheDirty = true; } catch (org.json.JSONException e) { Log.w("peanuts", "probe " + f + " 里选「" + e); }
+            } else Log.w("peanuts", "probe " + f + " 里选「" + importer.lastError());
         }
         List<Source> out = new ArrayList<>();
         if (a != null) {
@@ -473,7 +473,7 @@ final class LibraryScanner {
         if (t.base != null && t.base.isNup()) nups.add(t.base.file);
         for (Source s : t.updates) if (s.isNup()) nups.add(s.file);
         for (File f : nups) {
-            try { if (NupIcon.copyPng(NupIcon.beside(f), out)) return out; } catch (IOException | RuntimeException e) { Log.w("peanuts", "icon beside " + f.getName() + ": " + e); }
+            try { if (NupIcon.copyPng(NupIcon.beside(f), out)) return out; } catch (IOException | RuntimeException e) { Log.w("peanuts", "icon beside " + f.getName() + " 里选「" + e); }
         }
         for (File f : nups) if (fromInside(f, out)) return out;
         ImporterPort imp = ImporterPort.get();
@@ -498,7 +498,7 @@ final class LibraryScanner {
                     if (imp.icon(f.getPath(), t.titleId, out.getPath()) == 0 && out.isFile() && out.length() > 0) return out;
                     out.delete();
                 }
-            } catch (IOException | RuntimeException e) { Log.w("peanuts", "icon direct " + t.base.file + ": " + e); }
+            } catch (IOException | RuntimeException e) { Log.w("peanuts", "icon direct " + t.base.file + " 里选「" + e); }
         }
         return null;
     }
@@ -506,16 +506,16 @@ final class LibraryScanner {
     /** The icon inside a .nup (NupIcon.inside: a JPEG or a PNG) as a PNG at out; false when it carries none, or one the decoder does not read */
     private static boolean fromInside(File nup, File out) {
         byte[] b;
-        try { b = NupIcon.inside(nup); } catch (IOException | RuntimeException e) { Log.w("peanuts", "icon inside " + nup.getName() + ": " + e); return false; }
+        try { b = NupIcon.inside(nup); } catch (IOException | RuntimeException e) { Log.w("peanuts", "icon inside " + nup.getName() + " 里选「" + e); return false; }
         if (b == null) return false;
         Bitmap bm;
         try {
             BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(b, 0, b.length, o);
-            if (o.outWidth > 2048 || o.outHeight > 2048) { Log.w("peanuts", "icon inside " + nup.getName() + ": " + o.outWidth + "x" + o.outHeight + " is too large, skipped"); return false; }
+            if (o.outWidth > 2048 || o.outHeight > 2048) { Log.w("peanuts", "icon inside " + nup.getName() + " 里选「" + o.outWidth + "x" + o.outHeight + " is too large, skipped"); return false; }
             bm = BitmapFactory.decodeByteArray(b, 0, b.length);
         } catch (OutOfMemoryError e) { Log.w("peanuts", "icon inside " + nup.getName() + ": out of memory decoding it"); return false; }
-        if (bm == null) { Log.w("peanuts", "icon inside " + nup.getName() + ": " + b.length + " bytes the decoder does not read"); return false; }
+        if (bm == null) { Log.w("peanuts", "icon inside " + nup.getName() + " 里选「" + b.length + " bytes the decoder does not read"); return false; }
         File tmp = null;
         try {
             File dir = out.getParentFile();
@@ -526,7 +526,7 @@ final class LibraryScanner {
             tmp = null;
             return true;
         } catch (IOException | RuntimeException e) {
-            Log.w("peanuts", "icon inside " + nup.getName() + ": " + e);
+            Log.w("peanuts", "icon inside " + nup.getName() + " 里选「" + e);
             return false;
         } finally {
             if (tmp != null) tmp.delete();
@@ -541,7 +541,7 @@ final class LibraryScanner {
     static void keep(Context c, Title t) {
         if (t.base == null || !t.base.isNup()) return;
         try { if (NupIcon.keep(t.base.file, GamePictures.gameIcon(c, t.titleId))) Log.i("peanuts", "icon: kept beside " + t.base.file.getName() + " (it carries none)"); }
-        catch (IOException | RuntimeException e) { Log.w("peanuts", "icon beside " + t.base.file.getName() + ": " + e); }
+        catch (IOException | RuntimeException e) { Log.w("peanuts", "icon beside " + t.base.file.getName() + " 里选「" + e); }
     }
 
     // ---- The probe cache ----

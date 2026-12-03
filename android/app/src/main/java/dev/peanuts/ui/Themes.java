@@ -122,7 +122,7 @@ public final class Themes {
      */
     static String style(String k) {
         switch (known(k)) {
-            case BLACK: return "Black";
+            case BLACK: return "黑色";
             case AURORA: return "Aurora";
             case CONTOURS: return "Contours";
             case HORIZON: return "Horizon";
@@ -132,8 +132,8 @@ public final class Themes {
             case IRIDESCENT: return "Iridescent";
             case GAMEART: return "GameArt";
             case WINTER: return "Winter";
-            case CLASSIC: return "Classic";
-            default: return "Classic";   // Custom goes through CustomTheme's ground and accent, never here
+            case CLASSIC: return "经典";
+            default: return "经典";   // Custom goes through CustomTheme's ground and accent, never here
         }
     }
 

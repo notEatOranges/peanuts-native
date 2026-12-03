@@ -114,20 +114,20 @@ public final class Companions {
     /** Never refuses for a running game (no Context) - the build pipeline's own install, where the title being built can't be the one playing */
     public static void install(Item item, File root, File cacheDir, Progress progress) throws IOException { install(item, root, cacheDir, progress, null); }
 
-    /** As above, plus ctx (nullable): refuses with "close the game first" if this app's own game process is running (Installer.gameRunning) -
+    /** As above, plus ctx (nullable): refuses with "先关闭游戏" if this app's own game process is running (Installer.gameRunning) -
      * CompanionSection's Install/Update can run while a different companion's game session is live, same hazard as CompanionVersions' Switch to. */
     public static void install(Item item, File root, File cacheDir, Progress progress, Context ctx) throws IOException {
         try {
             Class<?> inst = Class.forName(INSTALLER);
             Class<?> pi = Class.forName(INSTALLER + "$Progress");
             Object proxy = Proxy.newProxyInstance(inst.getClassLoader(), new Class<?>[] {pi}, (p, m, args) -> {
-                if (m.getName().equals("on") && args != null && args.length == 3) { if (progress != null) progress.on(String.valueOf(args[0]), ((Number) args[1]).longValue(), ((Number) args[2]).longValue()); return null; }
+                if (m.getName().equals("开") && args != null && args.length == 3) { if (progress != null) progress.on(String.valueOf(args[0]), ((Number) args[1]).longValue(), ((Number) args[2]).longValue()); return null; }
                 if (m.getName().equals("toString")) return "Companions.Progress";
                 if (m.getName().equals("hashCode")) return System.identityHashCode(p);
                 if (m.getName().equals("equals")) return p == args[0];
                 return null;
             });
-            call(inst, "install", new Class<?>[] {Class.forName(CATALOG + "$Item"), File.class, File.class, pi, String.class, Context.class}, item.raw, root, cacheDir, proxy, null, ctx);
+            call(inst, "导入", new Class<?>[] {Class.forName(CATALOG + "$Item"), File.class, File.class, pi, String.class, Context.class}, item.raw, root, cacheDir, proxy, null, ctx);
         } catch (ReflectiveOperationException e) {
             Throwable c = e.getCause();
             if (c instanceof IOException) throw (IOException) c;
@@ -139,7 +139,7 @@ public final class Companions {
     /** Never refuses for a running game (no Context) */
     public static void remove(File root, String packageName) throws IOException { remove(root, packageName, null); }
 
-    /** As above, plus ctx (nullable): refuses ("close the game first") while the game is running - see install()'s overload */
+    /** As above, plus ctx (nullable): refuses ("先关闭游戏") while the game is running - see install()'s overload */
     public static void remove(File root, String packageName, Context ctx) throws IOException {
         try {
             call(Class.forName(INSTALLER), "remove", new Class<?>[] {File.class, String.class, Context.class}, root, packageName, ctx);
@@ -164,7 +164,7 @@ public final class Companions {
         } catch (InvocationTargetException e) {
             Throwable c = e.getCause();
             if (c instanceof RuntimeException) throw (RuntimeException) c;
-            throw new ReflectiveOperationException(name + ": " + c, c);
+            throw new ReflectiveOperationException(name + " 里选「" + c, c);
         }
     }
 

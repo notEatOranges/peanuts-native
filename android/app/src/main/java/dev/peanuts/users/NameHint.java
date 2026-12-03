@@ -19,7 +19,7 @@ public final class NameHint {
     }
 
     /** The counter under the field: "5 of 10" ("12 of 10" for a longer one) */
-    public static String count(String name) { return chars(name) + " of " + GAME_CHARS; }
+    public static String count(String name) { return chars(name) + " / 共 " + GAME_CHARS; }
 
     /** Whether a game may cut the name: the counter shows it in the warning colour */
     public static boolean over(String name) { return chars(name) > GAME_CHARS; }

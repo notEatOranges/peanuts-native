@@ -25,13 +25,13 @@ public final class CheatStatus {
             this.reason = reason;
         }
 
-        public boolean on() { return state.equals("on"); }
+        public boolean on() { return state.equals("开"); }
 
         /** Turned off by the host or never run by it: the row has no switch */
         public boolean bad() { return CheatStatus.bad(state); }
 
         /** A state a switch shows (refused is off) */
-        public boolean switchState() { return state.equals("on") || state.equals("off") || state.equals("refused"); }
+        public boolean switchState() { return state.equals("开") || state.equals("off") || state.equals("refused"); }
 
         public boolean flag(String f) {
             for (String x : flags.split(",")) if (x.trim().equals(f)) return true;

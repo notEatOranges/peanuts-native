@@ -57,7 +57,7 @@ public final class VariantMerge {
             String what = "[nxlaunch] mods: " + rel + " (the " + variant + " variant's game data)";
             File orig = originals == null ? null : new File(originals, rel);
             if (orig == null || !orig.isFile()) {
-                notes.add(what + ": " + names(theirs) + "'s copy is hidden: this pack has no original to merge it against (prepare the game again)");
+                notes.add(what + " 里选「" + names(theirs) + "'s copy is hidden: this pack has no original to merge it against (prepare the game again)");
                 continue;
             }
             try {
@@ -66,9 +66,9 @@ public final class VariantMerge {
                 for (int i = theirs.size() - 1; i >= 0; i--) {   // the last in the list first, so the first one's values are written last and win
                     Merger mg = new Merger(base, ours, out);
                     mg.merge(Files.readAllBytes(new File(theirs.get(i), rel).toPath()));
-                    parts.add(0, mod(theirs.get(i)) + ": " + mg.summary());
+                    parts.add(0, mod(theirs.get(i)) + " 里选「" + mg.summary());
                 }
-                notes.add(what + ": " + String.join("; ", parts));
+                notes.add(what + " 里选「" + String.join("; ", parts));
                 if (!Arrays.equals(out, ours)) {
                     File dst = new File(stage, rel);
                     File parent = dst.getParentFile();
@@ -80,7 +80,7 @@ public final class VariantMerge {
                 }
             } catch (IOException | RuntimeException e) {   // a file that cannot be read or parsed: the variant's file as it is, never a half-merged one
                 new File(stage, rel).delete();
-                notes.add(what + ": " + names(theirs) + "'s copy is hidden: not merged (" + e + ")");
+                notes.add(what + " 里选「" + names(theirs) + "'s copy is hidden: not merged (" + e + ")");
             }
         }
         return new Result(wrote ? stage : null, notes);
@@ -102,8 +102,8 @@ public final class VariantMerge {
         String summary() {
             if (ported == 0 && clashes == 0 && unmerged == 0) return "no change against the original";
             String s = ported + " value" + (ported == 1 ? "" : "s") + " merged";
-            if (clashes > 0) s += ", " + clashes + " kept as the variant has them (it changes them too)";
-            if (unmerged > 0) s += ", " + unmerged + " not merged (" + String.join(", ", why) + (unmerged > why.size() ? ", ..." : "") + ")";
+            if (clashes > 0) s += "，本步骤已完成 " + clashes + " kept as the variant has them (it changes them too)";
+            if (unmerged > 0) s += "，本步骤已完成 " + unmerged + " not merged (" + String.join("，本步骤已完成 ", why) + (unmerged > why.size() ? ", ..." : "") + ")";
             return s;
         }
 
@@ -175,7 +175,11 @@ public final class VariantMerge {
         int u16(int i) { return at(i) | at(i + 1) << 8; }
         int u32(int i) { return u16(i) | u16(i + 2) << 16; }
         int u24(int i) { return at(i) | at(i + 1) << 8 | at(i + 2) << 16; }
-        boolean equalTo(Span s) { return Arrays.equals(a, off, off + len, s.a, s.off, s.off + s.len); }
+        boolean equalTo(Span s) {   // not the ranged Arrays.equals: API 33, and the app runs from 31
+            if (len != s.len) return false;
+            for (int i = 0; i < len; i++) if (a[off + i] != s.a[s.off + i]) return false;
+            return true;
+        }
         String cstr(int i) {
             int e = i;
             while (e < len && a[off + e] != 0) e++;
@@ -294,7 +298,7 @@ public final class VariantMerge {
     private static String names(List<File> fs) {
         List<String> out = new ArrayList<>();
         for (File f : fs) out.add(mod(f));
-        return String.join(", ", out);
+        return String.join("，本步骤已完成 ", out);
     }
 
     private static void deleteTree(File f) {

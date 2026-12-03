@@ -162,7 +162,7 @@ final class BuildCheck {
         String gv = p.gameVersion(game);   // the dump's version with the pack's build IDs (the same code under another version number plays as it is), else the pack's
         for (Map.Entry<String, String> e : want.entrySet()) {
             Mod nso = mod(game, gv, e.getKey());
-            if (nso.error != null) return new Result(Kind.UNREADABLE, nso.error, nso.label + ": " + nso.error);
+            if (nso.error != null) return new Result(Kind.UNREADABLE, nso.error, nso.label + " 里选「" + nso.error);
             if (!nso.exists())
                 return new Result(Kind.MISSING, "该游戏包对应的是 " + name + " " + Profile.versionName(parse(p.version)) + "，但游戏 " + (nso.nup != null ? ".nup" : "文件夹")
                         + " 没有 " + nso.label + "。请选择包含该更新的转储，或基于当前转储再次准备。", "no " + nso.label + " (游戏包版本 " + p.version + ")");
@@ -170,7 +170,7 @@ final class BuildCheck {
             try {
                 id = nsoBuildId(nso.head(0x60), nso.label);
             } catch (IOException ex) {
-                return new Result(Kind.UNREADABLE, nso.label + " 无法读取：" + ex.getMessage(), nso.label + ": " + ex.getMessage());
+                return new Result(Kind.UNREADABLE, nso.label + " 无法读取：" + ex.getMessage(), nso.label + " 里选「" + ex.getMessage());
             }
             if (!id.startsWith(e.getValue())) {
                 diff.append(diff.length() == 0 ? "" : "; ").append(e.getKey()).append("：游戏包 ").append(shortId(e.getValue())).append("，游戏 ").append(shortId(id))
@@ -197,7 +197,7 @@ final class BuildCheck {
                         bad.append(bad.length() == 0 ? "" : "; ").append(e.getKey()).append("：游戏包 ").append(shortId(have)).append("，应用 ").append(shortId(e.getValue()));
                 }
                 StringBuilder s = new StringBuilder();
-                for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : ", ").append(v);
+                for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : "，本步骤已完成 ").append(v);
                 // a pack made with Try anyway (or elsewhere) for a build the profile does not list: Play anyway can start it, after a warning (MainActivity.launch)
                 return new Result(Kind.UNSUPPORTED, "该游戏包对应的是 " + name + " (" + Profile.versionName(parse(p.version)) + "），本应用尚未适配该版本 (已支持 "
                         + prof.supportedShort() + ").", (row == null ? "游戏包版本 " + p.version + "，应用支持 " + s : bad.toString()) + "\n" + prof.supported());

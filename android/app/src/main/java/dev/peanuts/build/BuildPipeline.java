@@ -390,7 +390,7 @@ public final class BuildPipeline {
     static void started(int id, String titleId, String gameName) {
         synchronized (CLOCK) { if (clockId != id) clockStart(id); }
         running = id;
-        lastStep = "import"; lastPercent = 0; lastDetail = "Starting";
+        lastStep = "导入"; lastPercent = 0; lastDetail = "正在启动";
         title = titleId == null ? "" : titleId; name = gameName == null ? "" : gameName; startedAt = System.currentTimeMillis(); endOk = null;
         changed();
     }
@@ -501,7 +501,7 @@ public final class BuildPipeline {
     public static int start(Context ctx, BuildRequest req, BuildListener l) { return start(ctx, req, false, l); }
 
     /**
-     * Same, with buildAnyway: the player's explicit "Build anyway" on the sheet's Version row (P1) for a dump whose version is not
+     * Same, with buildAnyway: the player's explicit "仍然构建" on the sheet's Version row (P1) for a dump whose version is not
      * one of the profile's builds. Without it, a job that turns out to need that relaxation stops and asks instead of trying it on its own (Prepare.run).
      * While another game builds or waits, this one goes into the queue ({@link #queued} says its place): its listener hears it when it starts
      */
@@ -540,7 +540,7 @@ public final class BuildPipeline {
             BuildQueue.Item it = items.get(j);
             if (it == null) {   // this very game builds now
                 String nm = req.name == null || req.name.isEmpty() ? req.titleId : req.name;
-                if (l != null) MAIN.post(() -> l.done(false, nm + " is being built now. Wait for it to finish.", BuildListener.OTHER));
+                if (l != null) MAIN.post(() -> l.done(false, nm + " 正在构建中。请等待其完成。", BuildListener.OTHER));
                 continue;
             }
             ids[at.get(j)] = it.id;
@@ -550,7 +550,7 @@ public final class BuildPipeline {
             if (q.running() == null && running == 0 && waitReason == null && next != null && next.id == it.id) {   // nothing before it: it starts now, as before the queue
                 running = it.id;
                 clockStart(it.id);
-                lastStep = "import"; lastPercent = 0; lastDetail = "Starting";
+                lastStep = "导入"; lastPercent = 0; lastDetail = "正在启动";
                 title = req.titleId; name = req.name == null ? "" : req.name; startedAt = System.currentTimeMillis(); endOk = null;
             }
         }
@@ -621,7 +621,7 @@ public final class BuildPipeline {
     static void progress(int id, String step, int percent, String detail) {
         if (id == running) {
             lastStep = step; lastPercent = percent; lastDetail = detail; dev.peanuts.ctl.Ctl.progress();
-            if ("import".equals(step)) clockStage(BuildHistory.IMPORT, 0, 0);
+            if ("导入".equals(step)) clockStage(BuildHistory.IMPORT, 0, 0);
             else if ("prepare".equals(step)) { synchronized (CLOCK) { if (stage < BuildHistory.CODE) clockStage(BuildHistory.CODE, 0, 0); } }
             else if ("companion".equals(step)) clockStage(BuildHistory.COMPANION, 0, 0);
             told();

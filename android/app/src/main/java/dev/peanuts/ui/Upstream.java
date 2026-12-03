@@ -75,7 +75,7 @@ final class Upstream {
             m.setAccessible(true);
             Object o = m.invoke(null, game);
             return o == null ? null : o.toString().toUpperCase(Locale.ROOT);
-        } catch (Throwable t) { Log.w("peanuts", "titleIdOf " + game + ": " + cause(t)); return null; }
+        } catch (Throwable t) { Log.w("peanuts", "titleIdOf " + game + " 里选「" + cause(t)); return null; }
     }
 
     /** One package of a .nup: kind (0 base, 1 update, 2 add-on), its title ID (16 upper-case hex digits) and version */
@@ -103,7 +103,7 @@ final class Upstream {
             Class<?> pkg = Class.forName(P + "Nup$Pkg");
             Field kind = field(pkg, "kind"), title = field(pkg, "titleId"), ver = field(pkg, "version"), flags = field(pkg, "flags");
             for (Object p : (List<?>) pk.get(n)) out.add(new NupPkg(kind.getInt(p), String.format(Locale.ROOT, "%016X", title.getLong(p)), ver.getLong(p), flags.getInt(p)));
-        } catch (Throwable t) { Log.w("peanuts", "nup " + nup + ": " + cause(t)); }
+        } catch (Throwable t) { Log.w("peanuts", "nup " + nup + " 里选「" + cause(t)); }
         return out;
     }
 
@@ -118,7 +118,7 @@ final class Upstream {
             m.setAccessible(true);
             Object o = m.invoke(null, u);
             return o == null ? null : o.toString();
-        } catch (Throwable t) { Log.w("peanuts", method + ": " + cause(t)); return null; }
+        } catch (Throwable t) { Log.w("peanuts", method + " 里选「" + cause(t)); return null; }
     }
 
     /** An entry of upstream's game list (Game): where the game and its pack are, and whether it starts as it is (Game.ready) */
@@ -141,21 +141,21 @@ final class Upstream {
     /** A scanned game that is ready (a dump or .nup with its pack) into upstream's list (Game.put), so Home shows it as one of Banana's own cards; false when it could not be added */
     static boolean addToList(Context c, File game, File pack, String titleId, String name) {
         try {
-            Class<?> k = Class.forName(P + "Game");
+            Class<?> k = Class.forName(P + "游戏");
             java.lang.reflect.Constructor<?> ctor = k.getDeclaredConstructor(String.class, String.class, String.class, String.class);
             ctor.setAccessible(true);
             Object g = ctor.newInstance(titleId, name, game.getPath(), pack.getPath());
             Method put = k.getDeclaredMethod("put", Context.class, k); put.setAccessible(true);
             put.invoke(null, c, g);
             return true;
-        } catch (Throwable t) { Log.w("peanuts", "add to list " + game + ": " + cause(t)); return false; }
+        } catch (Throwable t) { Log.w("peanuts", "add to list " + game + " 里选「" + cause(t)); return false; }
     }
 
     /** Upstream's game list with each entry's readiness (reads packs: off the main thread) */
     static List<Entry> games(Context c) {
         List<Entry> out = new ArrayList<>();
         try {
-            Class<?> game = Class.forName(P + "Game");
+            Class<?> game = Class.forName(P + "游戏");
             Method load = game.getDeclaredMethod("load", Context.class); load.setAccessible(true);
             Method ready = game.getDeclaredMethod("ready", game); ready.setAccessible(true);
             Field titleId = field(game, "titleId"), name = field(game, "name"), gameDir = field(game, "gameDir"), packDir = field(game, "packDir");
@@ -170,7 +170,7 @@ final class Upstream {
     /** Banana's Play for a listed game (MainActivity.launch(Game): the pack search, the save and shader checks, its dialogs); false when it could not be called */
     static boolean launch(android.app.Activity a, Object g) {
         try {
-            Method m = Class.forName(P + "MainActivity").getDeclaredMethod("launch", Class.forName(P + "Game"));
+            Method m = Class.forName(P + "MainActivity").getDeclaredMethod("launch", Class.forName(P + "游戏"));
             m.setAccessible(true);
             m.invoke(a, g);
             return true;

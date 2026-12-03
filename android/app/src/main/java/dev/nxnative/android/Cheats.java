@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream;
  * <li>The rule: with the game's Game settings › Cheats off, nothing is passed to the host (no DM_CHEATS) and the in-game panel lists no cheat ({@link #env}, {@link #panel}).</li>
  * <li>The files: the profile's file, which Prepare copies into the pack (pack_android.py place_cheats: &lt;pack&gt;/cheats/&lt;build&gt;.txt), and the player's
  *     imported files, kept in the app's own folder of the game (&lt;files&gt;/cheats/&lt;title ID&gt;/imported/, each starting with a "build &lt;ID&gt;" line). An import is
- *     taken only when its file name (&lt;build ID&gt;.txt, as Atmosphère names them) or its "build" line names the game's main build ({@link #checkImport}).</li>
+ *     taken only when its file name (&lt;build ID&gt;.txt, as Atmosphère names them) or its "构建" line names the game's main build ({@link #checkImport}).</li>
  * <li>Each start builds one merged file, the profile's cheats first and then each imported file's under a section "Imported: &lt;file&gt;", an imported name that clashes
  *     getting "（导入）" ({@link #merge}), as &lt;files&gt;/cheats/&lt;title ID&gt;/&lt;build&gt;.txt, with &lt;build&gt;.enabled from the player's toggles; the launcher passes
  *     that folder as DM_CHEATS. The host parses the merged file as any cheat file ({@link #install}).</li>
@@ -149,7 +149,7 @@ final class Cheats {
         String b = buildOf(text, fileName);
         if (b == null) return "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\".";
         if (builds.isEmpty()) return "尚不知道此游戏的构建 ID：请先准备游戏。";
-        if (!builds.contains(b)) return "它对应构建 " + b + "；此游戏为构建 " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
+        if (!builds.contains(b)) return "它对应构建 " + b + "；此游戏为构建 " + String.join("，本步骤已完成 ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
         int n = 0;
         for (Entry e : parse(text)) if (e.toggles()) n++;
         if (n == 0) return "It holds no cheat ([Name] followed by code lines).";
@@ -343,7 +343,7 @@ final class Cheats {
         return sb.append('"').toString();
     }
 
-    /** The zip: cheats/&lt;name&gt;.txt for each imported file, and toggles.json {"title_id", "build", "cheats" (the switch), "开" (the keys)} */
+    /** The zip: cheats/&lt;name&gt;.txt for each imported file, and toggles.json {"title_id", "构建", "cheats" (the switch), "开" (the keys)} */
     static void exportZip(OutputStream os, String titleId, String build, File folder, boolean master, Set<String> on) throws IOException {
         try (ZipOutputStream z = new ZipOutputStream(os)) {
             for (File f : importedFiles(folder)) {
@@ -354,7 +354,7 @@ final class Cheats {
             StringBuilder j = new StringBuilder("{\"title_id\": ").append(jsonStr(titleId)).append(", \"build\": ").append(jsonStr(build == null ? "" : build))
                     .append(", \"cheats\": ").append(master).append(", \"on\": [");
             int k = 0;
-            for (String key : on) j.append(k++ == 0 ? "" : ", ").append(jsonStr(key));
+            for (String key : on) j.append(k++ == 0 ? "" : "，本步骤已完成 ").append(jsonStr(key));
             j.append("]}\n");
             z.putNextEntry(new ZipEntry("toggles.json"));
             z.write(j.toString().getBytes(StandardCharsets.UTF_8));
@@ -386,12 +386,12 @@ final class Cheats {
                     if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("它是另一个游戏的导出 (" + Json.str(m, "title_id") + "），而非 " + titleId + ".");
                     c.master = Json.bool(m, "cheats");
                     c.on = new LinkedHashSet<>();
-                    Object l = m.get("on");
+                    Object l = m.get("开");
                     if (l instanceof List) for (Object k : (List<?>) l) if (k instanceof String && !((String) k).isEmpty()) c.on.add((String) k);
                 } else if (n.startsWith("cheats/") && n.indexOf('/', 7) < 0 && n.length() > 7) {
                     if (c.files.size() >= MAX_ZIP_FILES) throw new IOException("其中包含超过 " + MAX_ZIP_FILES + " 个金手指文件。");
                     String why = checkImport(b, null, builds);
-                    if (why != null) throw new IOException(n.substring(7) + ": " + why);
+                    if (why != null) throw new IOException(n.substring(7) + " 里选「" + why);
                     c.files.put(n.substring(7), b);
                 } else throw new IOException("不是金手指导出文件：其中含有 " + n);
             }

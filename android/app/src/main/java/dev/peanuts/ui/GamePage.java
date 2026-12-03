@@ -966,7 +966,7 @@ public final class GamePage {
                 }
                 if (v instanceof Button) { remove = v; continue; }
                 if ("游戏文件".equalsIgnoreCase(heading) && v instanceof LinearLayout && gameFiles.size() == 1) { gameFiles.add(v); filesIcons((LinearLayout) v); continue; }
-                if (v.getClass().getSimpleName().equals("Details")) { details = v; continue; }
+                if (v.getClass().getSimpleName().equals("详情")) { details = v; continue; }
                 if (!(v instanceof LinearLayout) || ((LinearLayout) v).getOrientation() != LinearLayout.VERTICAL) continue;
                 View last = null;
                 for (View k : children((LinearLayout) v)) {
@@ -1198,7 +1198,7 @@ public final class GamePage {
         if (f == null || g == null) return;
         BottomScreen.Explain e = start("play", "play", "游玩", f.name, f.edition ? "按此页面的设置启动游戏的 Switch 2 版本。" : "按此页面的设置启动游戏。");
         e.rows = new ArrayList<>();
-        if (shown.contains(GameAreas.GRAPHICS)) e.rows.add(new CharSequence[] {"Graphics", g.line(GameAreas.GRAPHICS)});
+        if (shown.contains(GameAreas.GRAPHICS)) e.rows.add(new CharSequence[] {"画面", g.line(GameAreas.GRAPHICS)});
         if (shown.contains(GameAreas.MODS)) e.rows.add(new CharSequence[] {"Mod 与金手指", g.line(GameAreas.MODS)});
         CharSequence played = dev.peanuts.launch.PlayTime.line(owner, f.titleId);
         if (played != null) e.rows.add(new CharSequence[] {"游玩时长", played});
@@ -1215,7 +1215,7 @@ public final class GamePage {
         android.widget.Switch sw = toggle(row);
         String icon = GameAreas.icon(GameAreas.place(title, null, tileText(row)), title, v == null ? null : v.getText(), sw == null ? null : sw.isChecked());
         String help = GameHelp.of(title);
-        BottomScreen.Explain e = start(row, icon != null ? icon : ar != null ? ar.icon : "game", title, (ar != null ? ar.label + ", " : "") + f.name, help != null ? help : "");
+        BottomScreen.Explain e = start(row, icon != null ? icon : ar != null ? ar.icon : "game", title, (ar != null ? ar.label + "，本步骤已完成 " : "") + f.name, help != null ? help : "");
         if (sw != null) {
             e.on = sw.isChecked();
             e.flip = () -> { if (sw.isEnabled()) { sw.toggle(); explainRow(row, title, areaKey); } };

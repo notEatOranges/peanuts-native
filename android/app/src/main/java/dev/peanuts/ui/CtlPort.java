@@ -89,7 +89,7 @@ public final class CtlPort {
         return m;
     }
 
-    /** Whether Build would ask "Build anyway?" for this title (its version is not one of the profile's builds) */
+    /** Whether Build would ask "仍然构建？" for this title (its version is not one of the profile's builds) */
     public static boolean wouldAsk(Activity a, String titleId) {
         Library l = Library.of(a);
         LibraryScanner.Title t = l == null ? null : l.title(titleId);
@@ -98,7 +98,7 @@ public final class CtlPort {
 
     /**
      * The sheet's Build for a title with no sheet open: the base, the update chosen earlier or none (else the newest found), the DLC found and not left out, the companion
-     * as its switch stands (GameSheet.resumeState, what the build card's Resume uses). anyway is the answer to "Build anyway?"; without it a title that
+     * as its switch stands (GameSheet.resumeState, what the build card's Resume uses). anyway is the answer to "仍然构建？"; without it a title that
      * would be asked is refused. A game that is built already is refused: this is the first build, not Rebuild.
      * Returns null when the build was handed to the pipeline (a refusal of the pipeline itself then comes through dev.peanuts.ctl.Ctl.buildRefused), else
      * {code, sentence}.
@@ -216,7 +216,7 @@ public final class CtlPort {
         for (Upstream.Entry e : Upstream.games(c)) {
             Row r = new Row();
             r.titleId = e.titleId; r.name = e.name; r.game = e.gameDir; r.pack = e.packDir.isEmpty() ? null : e.packDir; r.listed = true;
-            r.state = !Upstream.hasProfile(e.titleId) ? "not_in_app" : e.ready ? "ready" : "build";
+            r.state = !Upstream.hasProfile(e.titleId) ? "not_in_app" : e.ready ? "ready" : "构建";
             for (LibraryScanner.Title t : titles) if (t.launch != null && new File(e.gameDir).equals(t.launch)) { taken.add(t); if (!t.name.isEmpty()) r.name = t.name; break; }
             File pack = r.pack == null ? null : new File(r.pack).getParentFile();
             r.companionRoot = pack == null ? null : new File(pack, "peanuts");
@@ -228,7 +228,7 @@ public final class CtlPort {
             r.titleId = t.titleId; r.name = t.name;
             r.game = t.launch != null ? t.launch.getPath() : t.base != null ? t.base.file.getPath() : null;
             r.pack = t.packDir == null ? null : t.packDir.getPath();
-            r.state = t.status == LibraryScanner.Status.READY ? "ready" : t.status == LibraryScanner.Status.BUILD ? "build" : "not_in_app";
+            r.state = t.status == LibraryScanner.Status.READY ? "ready" : t.status == LibraryScanner.Status.BUILD ? "构建" : "not_in_app";
             r.companionRoot = t.companionRoot();
             out.add(r);
         }

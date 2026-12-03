@@ -31,7 +31,7 @@ public interface ImporterPort {
         java.io.File k = dev.peanuts.PeanutsPrefs.keysFile(c);
         if (!k.isFile() || !get().available()) return false;
         if (get().keys(k.getPath()) == 0) { Holder.KEYS_OK = true; return true; }
-        android.util.Log.w("peanuts", "keys: " + get().lastError());
+        android.util.Log.w("peanuts", "密钥：" + get().lastError());
         return false;
     }
 
@@ -87,7 +87,7 @@ public interface ImporterPort {
         private int callInt(Method m, Object... a) { Object o = call(m, a); return o instanceof Integer ? (Integer) o : -1; }
         private Object call(Method m, Object... a) {
             try { err = ""; return m.invoke(null, a); }
-            catch (Throwable t) { Throwable c = t.getCause() != null ? t.getCause() : t; err = c.toString(); Log.w("peanuts", "importer " + m.getName() + ": " + c); return null; }
+            catch (Throwable t) { Throwable c = t.getCause() != null ? t.getCause() : t; err = c.toString(); Log.w("peanuts", "importer " + m.getName() + " 里选「" + c); return null; }
         }
     }
 }

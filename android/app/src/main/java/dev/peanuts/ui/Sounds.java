@@ -98,7 +98,7 @@ public final class Sounds {
                     .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.length * 2).build();
             track.write(pcm, 0, pcm.length);
         } catch (RuntimeException e) {
-            android.util.Log.w("peanuts", "sound " + t + ": " + e);
+            android.util.Log.w("peanuts", "sound " + t + " 里选「" + e);
             return null;
         }
         tracks.put(t, track);

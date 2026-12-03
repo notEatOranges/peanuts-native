@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * Settings > Advanced and a game's Advanced page: a full page (MainActivity.openAdvanced puts it in place of the page it was opened from; Back returns). Every row is the
  * same shape: its name, one line "Try this if ...", one line "Auto: ...", and a row of chips (Auto, then its values), one tap to set. A toggle, a short choice and a number with
- * presets are chips; any other number, and the developer rows' text, open a small dialog. The list shows the rows a player may set that are measured; "Experimental" adds the
+ * presets are chips; any other number, and the developer rows' text, open a small dialog. The list shows the rows a player may set that are measured; "实验性" adds the
  * rest, "Dev" the rows a launcher control owns and the developer rows by area. A search shows at most AdvancedTable.SEARCH_MAX rows.
  */
 final class AdvancedPage {
@@ -93,7 +93,7 @@ final class AdvancedPage {
         return t;
     }
 
-    /** The rows a player may set: friendly then advanced, the measured ones; "Experimental" adds the others; no area headers, no developer rows, no row a launcher control owns */
+    /** The rows a player may set: friendly then advanced, the measured ones; "实验性" adds the others; no area headers, no developer rows, no row a launcher control owns */
     private static void common(MainActivity a, LinearLayout list, List<AdvancedTable.Row> rows, String titleId) {
         int n = 0;
         for (String tier : new String[] {"friendly", "advanced"})
@@ -218,7 +218,7 @@ final class AdvancedPage {
     private static View tapRow(MainActivity a, AdvancedTable.Row r, String titleId) {
         String own = AdvancedSettings.own(a, r.name, titleId), glob = titleId == null ? null : AdvancedSettings.own(a, r.name, null);
         Ui.Setting s = new Ui.Setting(a, r.developer() ? "🛠" : "⚙", r.developer() ? r.name : r.title(), null);
-        String shown = own != null ? r.optionLabel(own) : glob != null ? r.optionLabel(glob) + "（来自设置）" : "自动" + (r.deflt.isEmpty() ? "" : ": " + r.deflt);
+        String shown = own != null ? r.optionLabel(own) : glob != null ? r.optionLabel(glob) + "（来自设置）" : "自动" + (r.deflt.isEmpty() ? "" : " 里选「" + r.deflt);
         if (r.owned()) {
             s.value("设置于" + r.owner + ".");
             s.view.setOnClickListener(v -> new PadFocus.Builder(a).setTitle(r.title()).setMessage("此项有专门的设置界面：" + r.owner + ".").setPositiveButton("确定", null).show());
@@ -249,7 +249,7 @@ final class AdvancedPage {
         Ui.add(box, t, 8);
         Runnable after = () -> {
             String own = AdvancedSettings.own(a, r.name, titleId);
-            s.value(own != null ? r.optionLabel(own) : "自动" + (r.deflt.isEmpty() ? "" : ": " + r.deflt));
+            s.value(own != null ? r.optionLabel(own) : "自动" + (r.deflt.isEmpty() ? "" : " 里选「" + r.deflt));
             s.tag(a, own != null ? "已更改" : null, false);
         };
         Ui.sheet(a, r.developer() ? r.name : r.title(), box).setPositiveButton("保存", (x, w) -> {

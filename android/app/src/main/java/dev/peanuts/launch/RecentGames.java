@@ -83,7 +83,7 @@ public final class RecentGames {
                 JSONObject o = a.getJSONObject(i);
                 out.add(new Entry(o.getString("title_id"), o.optString("name", o.getString("title_id"))));
             }
-        } catch (Exception e) { android.util.Log.w("peanuts", "RecentGames: load " + f + ": " + e); }
+        } catch (Exception e) { android.util.Log.w("peanuts", "RecentGames: load " + f + " 里选「" + e); }
         return out;
     }
 

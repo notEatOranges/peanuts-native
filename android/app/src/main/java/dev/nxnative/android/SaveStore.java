@@ -52,7 +52,7 @@ import java.util.TreeMap;
 final class SaveStore {
     static final String MANIFEST = ".manifest.tsv", PARTIAL = ".partial-", BEFORE_RESTORE = "-before-restore", RESTORE_SUFFIX = ".restore", DEVICE_SUFFIX = "_device",
             SET_SUFFIX = ".restore-set", LOCK_SUFFIX = ".lock";
-    static final String MAIN = "main", DEVICE = "device";
+    static final String MAIN = "main", DEVICE = "双屏设备";
     /** b's siblings a marker may name (plat_android.c swap_marker_ok) */
     static final String[] SWAP_SOURCES = {".new", ".re", RESTORE_SUFFIX};
     /** The working folders beside a save (the host's transaction, the journal, the launcher's copy): never a source to restore from */
@@ -677,7 +677,7 @@ final class SaveStore {
                 pa.delete();
             } else {
                 if (db) deleteTree(pb);
-                if (!pa.renameTo(pb)) throw new IOException("无法移动 " + pa + " to " + pb);
+                if (!pa.renameTo(pb)) throw new IOException("无法移动 " + pa + " 至 " + pb);
             }
         }
     }

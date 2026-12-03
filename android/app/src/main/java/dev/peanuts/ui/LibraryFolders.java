@@ -92,7 +92,7 @@ final class LibraryFolders {
         if (l.size() == 1) return l.get(0);
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < l.size(); i++) {
-            if (i > 0) s.append(i == l.size() - 1 ? (l.size() > 2 ? ", or " : " 或 ") : ", ");
+            if (i > 0) s.append(i == l.size() - 1 ? (l.size() > 2 ? ", or " : " 或 ") : "，本步骤已完成 ");
             s.append(l.get(i));
         }
         return s.toString();
