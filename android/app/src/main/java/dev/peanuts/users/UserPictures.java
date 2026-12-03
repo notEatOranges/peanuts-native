@@ -18,7 +18,7 @@ public final class UserPictures {
 
     /** The backgrounds a picture can have, darker tones that sit on the app's brown */
     public static final int[] BACKGROUNDS = {0x2E4A6B, 0x2F4228, 0x5A2A37, 0x5A4016, 0x3B3550, 0x3A2D17, 0x1F4A4A, 0x4A2F20};
-    public static final String[] BACKGROUND_NAMES = {"Blue", "Green", "Rose", "Amber", "Violet", "Brown", "Teal", "Rust"};
+    public static final String[] BACKGROUND_NAMES = {"蓝色", "绿色", "玫瑰色", "Amber", "Violet", "棕色", "青色", "Rust"};
 
     public static final class Picture {
         public final String source; public final int background;
@@ -102,7 +102,7 @@ public final class UserPictures {
 
     private static void store(File filesDir, Map<String, Picture> m) throws IOException {
         File f = file(filesDir), d = f.getParentFile();
-        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot create " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), format(m).getBytes(StandardCharsets.UTF_8));
         Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

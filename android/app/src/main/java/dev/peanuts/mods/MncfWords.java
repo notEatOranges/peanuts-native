@@ -27,19 +27,19 @@ public final class MncfWords {
             case "region-unknown": return "It writes a part of the game's memory Peanuts does not know.";
             case "invalid": return "It does nothing: it has no change to make.";
             case "runtime": return runtime(detail);
-            default: return "It cannot run in this version of the game.";
+            default: return "无法在此游戏版本中运行。";
         }
     }
 
     /** The runtime's reasons: runtime:rewritten (section 11.3), and Peanuts' own (MncfBuild.runtimeReason) */
     static String runtime(String why) {
         switch (why.toLowerCase(Locale.ROOT)) {
-            case "rewritten": return "Peanuts rewrote this place of the game's code while building it, so this cheat cannot change it.";
+            case "rewritten": return "构建时 Peanuts 重写了游戏代码的这一位置，因此该金手指无法改动它。";
             case "module": return "It changes a part of the game other than its main code, which Peanuts cannot do yet.";
             case "region": return "It writes a part of the game's memory Peanuts cannot reach yet.";
             case "address": return "It writes a fixed address, which the Switch does not have.";
             case "too-long": return "Its code is longer than Peanuts can run yet.";
-            default: return "It cannot run in this version of the game.";
+            default: return "无法在此游戏版本中运行。";
         }
     }
 }

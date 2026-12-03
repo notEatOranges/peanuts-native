@@ -15,7 +15,7 @@ public final class GameFilesBridge {
     /** A whole RomFS file of the game the pack in packDir was built from (game: its dump folder or .nup); null when the game has no such file */
     public static byte[] romfsFile(File game, File packDir, String path) throws IOException {
         String romfs = Pack.read(packDir).romfsPath(game);
-        if (romfs == null) throw new IOException("the game's RomFS is not there");
+        if (romfs == null) throw new IOException("找不到游戏的 RomFS");
         Nup.Ref r = Nup.parse(romfs);
         if (r == null) {
             File f = new File(romfs, path);
@@ -23,7 +23,7 @@ public final class GameFilesBridge {
         }
         Nup nup = Nup.open(new File(r.path));
         Nup.Pkg p = r.selector == null ? nup.newest() : nup.find(r.selector);
-        if (p == null) throw new IOException(romfs + ": no such package");
+        if (p == null) throw new IOException(romfs + "：没有这样的包");
         Nup.Node x = nup.lookup(p, (r.sub.isEmpty() ? "romfs" : r.sub) + "/" + path);
         return x == null || x.dir ? null : nup.read(x, -1);
     }

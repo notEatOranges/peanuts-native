@@ -15,7 +15,7 @@ public final class SmoothItems {
     private SmoothItems() {}
 
     /** The setting's name, the one place the Smooth classes take it from (SettingsSections, SettingsHelp and LibrarySettings spell it too; the test holds them to it) */
-    public static final String NAME = "Smooth Experience";
+    public static final String NAME = "流畅体验";
 
     // The items' keys (PeanutsPrefs: "smooth_<key>")
     public static final String START_LOG = "start_log", WARM = "warm", SKIP = "skip";
@@ -27,9 +27,9 @@ public final class SmoothItems {
     }
 
     public static final List<Item> ALL = Collections.unmodifiableList(java.util.Arrays.asList(
-            new Item(START_LOG, "Start screen", "The game's cover and a peanut instead of log lines, until the game shows."),
-            new Item(WARM, "Preparing graphics notice", "No notice while the game makes graphics in the background. On a first run parts of the picture may be missing for a moment."),
-            new Item(SKIP, "Graphics driver notice", "No notice when the graphics driver left out parts of the picture.")));
+            new Item(START_LOG, "启动画面", "在游戏显示画面之前，用游戏封面和小花生代替日志行。"),
+            new Item(WARM, "图形准备提示", "游戏在后台生成图形时不显示提示。首次运行时画面可能会短暂缺失部分内容。"),
+            new Item(SKIP, "图形驱动提示", "图形驱动缺失部分画面时不显示提示。")));
 
     public static Item of(String key) {
         for (Item it : ALL) if (it.key.equals(key)) return it;
@@ -38,9 +38,9 @@ public final class SmoothItems {
 
     /** The settings row's line: off, or on with how many of the switches under it are on */
     public static String rowLine(boolean on, int picked) {
-        if (!on) return "Off. Turn it on for a start and play without logs and notices.";
-        if (picked == ALL.size()) return "On. A calm start and no notices over the game. Pick each part below.";
-        if (picked == 0) return "On, but nothing below is picked.";
-        return "On. " + picked + " of " + ALL.size() + " parts below picked.";
+        if (!on) return "关。开启后启动和游玩都不显示日志与提示。";
+        if (picked == ALL.size()) return "开。安静启动，游戏上无提示。各子项在下方逐个选取。";
+        if (picked == 0) return "开，但下方未选任何子项。";
+        return "开。下方已选 " + picked + " / " + ALL.size() + " 个子项。";
     }
 }

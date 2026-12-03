@@ -37,7 +37,7 @@ public final class TvPicture {
             if (size == null) v.getHolder().setSizeFromLayout();
             else v.getHolder().setFixedSize(size[0], size[1]);
             if (tv || was != null) Log.i(Companion.TAG, "the game's picture: " + (size == null ? "the window's size, " + b.width() + "x" + b.height() : now + " in a " + b.width() + "x" + b.height() + " window")
-                    + (tv ? ", the TV's game mode asked" + (a.getDisplay() != null && a.getDisplay().isMinimalPostProcessingSupported() ? "" : " (it has none)") : ""));
+                    + (tv ? "，电视的游戏模式" + (a.getDisplay() != null && a.getDisplay().isMinimalPostProcessingSupported() ? "" : "（无）") : ""));
         } catch (RuntimeException e) {
             Log.w(Companion.TAG, "the game's picture was not fitted to its display: " + e);
         }

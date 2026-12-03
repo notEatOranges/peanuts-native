@@ -33,8 +33,8 @@ import dev.peanuts.mods.ModsTab;
 final class ModsPanel {
     private ModsPanel() {}
 
-    static final String MODS = "Mods", CHEATS = "Cheats", PLAYERS = "Players";
-    private static final String[] BASE = {"Performance", "Display", "Controls", "General"};
+    static final String MODS = "Mod", CHEATS = "金手指", PLAYERS = "玩家";
+    private static final String[] BASE = {"Performance", "显示", "控制", "常规"};
     private static boolean shows, opened;   // shows: the Cheats tab shows (General's cheat switches go there)
 
     /** SidePanel.open: the tabs (SidePanel.TAB_NAMES, TAB_GENERAL) and the tab to open on; tab: the one the panel has now */
@@ -45,15 +45,15 @@ final class ModsPanel {
         String g = a.getIntent().getStringExtra("game"), pk = a.getIntent().getStringExtra("pack");
         shows = ModsTab.wanted(a, titleId, g, pk, ModsTab.CHEATS);
         boolean mods = ModsTab.wanted(a, titleId, g, pk, ModsTab.MODS);
-        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList("Performance", "Display"));
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList("性能", "显示"));
         if (shows) names.add(CHEATS);
         if (mods) names.add(MODS);
         if (dev.peanuts.amiibo.AmiiboTab.wanted(a, titleId)) names.add(dev.peanuts.amiibo.AmiiboTab.NAME);   // PEANUTS: the amiibo tab for a game that uses amiibo (#582)
         if (dev.peanuts.Bridge.localRoomSafe().present) names.add(PLAYERS);   // Peanuts Local: who is in the room (dev.peanuts.ingame.PlayersTab)
-        names.add("Controls");
-        names.add("General");
+        names.add("控制");
+        names.add("常规");
         SidePanel.TAB_NAMES = names.toArray(new String[0]);
-        SidePanel.TAB_CONTROLS = names.indexOf("Controls");
+        SidePanel.TAB_CONTROLS = names.indexOf("控制");
         SidePanel.TAB_GENERAL = SidePanel.TAB_NAMES.length - 1;
         String want = dev.peanuts.amiibo.AmiiboTab.openOn(opened ? was : ModsTab.lastTab(a));   // the first opening of this run: the tab shown last, in this run or an earlier one; PEANUTS: the amiibo card's Choose opens on the amiibo tab
         opened = true;
@@ -72,6 +72,7 @@ final class ModsPanel {
             @Override public void close() { p.close(); }
             @Override public void style(View v) { ModsPanel.style(a, v); }
             @Override public void action(String key, String label, Runnable run) { InGamePanel.action(p, key, label, run); }
+            @Override public boolean footer(View v) { return InGamePanel.footer(p, v); }
         }, CHEATS.equals(name) ? ModsTab.CHEATS : ModsTab.MODS);
         return true;
     }
@@ -125,7 +126,7 @@ final class ModsPanel {
      */
     private static void widths(LinearLayout bar) {
         android.graphics.Paint p = new android.graphics.Paint();
-        p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        p.setTypeface(dev.peanuts.ui.UiFont.face(bar.getContext(), 700));
         p.setTextSize(16 * bar.getResources().getDisplayMetrics().scaledDensity);
         for (int i = 0; i < bar.getChildCount(); i++) {
             View c = bar.getChildAt(i);

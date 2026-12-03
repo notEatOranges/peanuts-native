@@ -16,7 +16,7 @@ final class Native {
     /** Loads the host of a game this APK runs (Profile). Throws IllegalStateException with a sentence for the user when it has none, or another game's is loaded */
     static synchronized void load(String titleId) {
         if (titleId.equals(loaded)) return;
-        if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + ", not " + titleId);
+        if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + "，而非 " + titleId);
         String why = Profile.missing(titleId, null);
         if (why != null) throw new IllegalStateException(why);
         try {
@@ -25,7 +25,7 @@ final class Native {
             if (BuildConfig.NX_GENERIC_HOST) { System.loadLibrary("nxhost"); System.loadLibrary("nxlaunch"); }
             else { System.loadLibrary("nxhost_" + titleId); System.loadLibrary("nxlaunch_" + titleId); }
         } catch (UnsatisfiedLinkError e) {
-            throw new IllegalStateException("The host of " + titleId + " cannot be loaded: " + e.getMessage());
+            throw new IllegalStateException("宿主程序 " + titleId + " 无法加载：" + e.getMessage());
         }
         loaded = titleId;
     }
@@ -199,6 +199,6 @@ final class Native {
     static native String skipStatus();
     static native long prewarmProgress();   // PEANUTS: startup shader progress
     static native void prewarmSkip();       // PEANUTS: Play anyway: the preparing step stops where it is
-    /** PEANUTS: the "Preparing graphics" notice (vka_exec.c nxhost_warm_status; dev.peanuts.ui.WarmNotice): pipelines still being made while draws are skipped for them, 0 = none, -1 = this host cannot say */
+    /** PEANUTS: the "正在准备图形" notice (vka_exec.c nxhost_warm_status; dev.peanuts.ui.WarmNotice): pipelines still being made while draws are skipped for them, 0 = none, -1 = this host cannot say */
     static native int warmStatus();
 }

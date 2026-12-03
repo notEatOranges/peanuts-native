@@ -73,5 +73,5 @@ final class Edition {
     }
 
     /** Program 1's name on the card: the game's with the edition */
-    static String name(Game g) { return g.name + " - Nintendo Switch 2 Edition"; }
+    static String name(Game g) { return g.name + " - Nintendo Switch 2 版"; }
 }

@@ -35,7 +35,7 @@ final class MemText {
     private static String gib(long bytes) { return String.format(Locale.ROOT, "%.1f", bytes / GIB); }
 
     /** The overlay's game line: "App 4.3 GiB" (the game process's resident set) */
-    static String app(long rssBytes) { return rssBytes < 0 ? "App ? GiB" : "App " + gib(rssBytes) + " GiB"; }
+    static String app(long rssBytes) { return rssBytes < 0 ? "App ? GiB" : "游戏 " + gib(rssBytes) + " GiB"; }
 
     /** The overlay's phone line: "RAM 9.8/14.7 GiB" (in use / total); the caller marks lowMemory */
     static String system(long totalBytes, long availBytes) {

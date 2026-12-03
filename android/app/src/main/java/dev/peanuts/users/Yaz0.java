@@ -14,7 +14,7 @@ final class Yaz0 {
     static byte[] decode(byte[] in, int max) throws IOException {
         if (in.length < 16 || in[0] != 'Y' || in[1] != 'a' || in[2] != 'z' || in[3] != '0') throw new IOException("not Yaz0");
         long size = (in[4] & 0xffL) << 24 | (in[5] & 0xff) << 16 | (in[6] & 0xff) << 8 | (in[7] & 0xff);
-        if (size > max) throw new IOException("Yaz0 of " + size + " bytes, more than " + max);
+        if (size > max) throw new IOException("Yaz0 of " + size + " 字节，超过 " + max);
         byte[] out = new byte[(int) size];
         int s = 16, d = 0;
         try {
@@ -26,11 +26,11 @@ final class Yaz0 {
                     int dist = ((b1 & 0x0f) << 8 | b2) + 1, n = b1 >> 4;
                     n = n == 0 ? (in[s++] & 0xff) + 0x12 : n + 2;
                     int from = d - dist;
-                    if (from < 0) throw new IOException("Yaz0 reference before the start");
+                    if (from < 0) throw new IOException("Yaz0 引用在起始位置之前");
                     for (int k = 0; k < n && d < out.length; k++) out[d++] = out[from + k];
                 }
             }
-        } catch (ArrayIndexOutOfBoundsException e) { throw new IOException("Yaz0 ends early"); }
+        } catch (ArrayIndexOutOfBoundsException e) { throw new IOException("Yaz0 数据提前结束"); }
         return out;
     }
 }

@@ -55,7 +55,7 @@ public final class CheatPick {
                 List<CheatImport.In> in;
                 if (folder) {
                     String path = path("treeToPath", u);
-                    if (path == null || !new File(path).isDirectory()) throw new IOException("That folder is not on the phone's storage (a cloud provider, say). Pick one on the phone or its SD card.");
+                    if (path == null || !new File(path).isDirectory()) throw new IOException("该文件夹不在手机存储上（例如云存储空间）。请选择手机或其 SD 卡上的文件夹。");
                     File dir = new File(path);
                     r.name = dir.getName();
                     r.from = CheatSources.FROM_FOLDER;
@@ -66,7 +66,7 @@ public final class CheatPick {
                 } else {
                     byte[] b;
                     try (InputStream s = open(a, u)) { b = readMax(s, CheatImport.MAX_FILE + 1); }
-                    if (b.length > CheatImport.MAX_FILE) throw new IOException("It is larger than " + CheatImport.MAX_FILE / 1024 + " KB: not a cheat file.");
+                    if (b.length > CheatImport.MAX_FILE) throw new IOException("文件超过 " + CheatImport.MAX_FILE / 1024 + " KB：不是金手指文件。");
                     String n = display != null ? display : "cheats.txt";
                     in = new ArrayList<>();
                     in.add(new CheatImport.In(n, b));
@@ -74,7 +74,7 @@ public final class CheatPick {
                 }
                 r.found = CheatImport.read(in, paths, titleId, builds, r.name);
             } catch (IOException | RuntimeException e) {
-                r.error = e instanceof IOException && e.getMessage() != null && e.getMessage().endsWith(".") ? e.getMessage() : "It could not be read. Nothing was added.";
+                r.error = e instanceof IOException && e.getMessage() != null && e.getMessage().endsWith(".") ? e.getMessage() : "无法读取。未添加任何内容。";
                 android.util.Log.w("peanuts", "cheats: reading a pick: " + e);
             }
             UI.post(() -> {
@@ -86,7 +86,7 @@ public final class CheatPick {
 
     private static InputStream open(Context c, Uri u) throws IOException {
         InputStream in = c.getContentResolver().openInputStream(u);
-        if (in == null) throw new IOException("the pick cannot be opened");
+        if (in == null) throw new IOException("无法打开所选内容");
         return in;
     }
 

@@ -159,16 +159,16 @@ public final class GameRows extends LinearLayout {
         ask.setOrientation(VERTICAL);
         ask.setPadding(Look.dp(c, 8), Look.dp(c, 2), Look.dp(c, 8), 0);
         TextView q = text(c, 15, Look.TEXT, true);
-        q.setText("Stop the game?");
+        q.setText("停止游戏？");
         ask.addView(q);
         TextView w = text(c, 13, Look.QUIET, false);
-        w.setText("Unsaved progress is lost. The log stays for Share log.");
+        w.setText("未保存的进度将丢失。日志可通过“分享日志”保留。");
         w.setPadding(0, Look.dp(c, 4), 0, Look.dp(c, 8));
         ask.addView(w);
         LinearLayout b = new LinearLayout(c);
         b.setOrientation(HORIZONTAL);
-        TextView keep = button(c, "Keep playing", v -> { bottom.removeAllViews(); bottom.addView(stopRow); stopRow.requestFocus(); });
-        TextView now = button(c, "Stop", v -> stop.run());
+        TextView keep = button(c, "继续游戏", v -> { bottom.removeAllViews(); bottom.addView(stopRow); stopRow.requestFocus(); });
+        TextView now = button(c, "停止", v -> stop.run());
         now.setTextColor(Look.BAD);
         LayoutParams sl = new LayoutParams(0, rowPx, 1);
         sl.leftMargin = Look.dp(c, 8);
@@ -195,8 +195,8 @@ public final class GameRows extends LinearLayout {
     private String played() {
         if (startedAt <= 0) return "";
         long min = (android.os.SystemClock.elapsedRealtime() - startedAt) / 60000;
-        if (min < 1) return "Just started";
-        if (min < 60) return "Playing for " + min + " min";
-        return "Playing for " + (min / 60) + " h" + (min % 60 > 0 ? " " + (min % 60) + " min" : "");
+        if (min < 1) return "刚开始玩";
+        if (min < 60) return "已玩 " + min + " 分钟";
+        return "已玩 " + (min / 60) + " 小时" + (min % 60 > 0 ? " " + (min % 60) + " 分钟" : "");
     }
 }

@@ -173,7 +173,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) downX[0] = -1;
             return true;
         });
-        handle.setContentDescription("Open the in-game panel");
+        handle.setContentDescription("打开游戏内面板");
         handle.setOnClickListener(v -> panel.open());   // TalkBack's double tap
         root.addView(handle, root.indexOfChild(panel), new FrameLayout.LayoutParams(Math.round(20 * dp), Math.round(140 * dp), Gravity.END | Gravity.TOP));
         // Auto with a gamepad connected, or Off: the handle goes with the controls (Back or a gamepad's Home button opens the panel)
@@ -184,7 +184,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // Paused (pause(): the in-game panel's Pause, or the screen coming back with pause-on-return on): the game is suspended until a tap, or A / Start on a gamepad.
         // Under the panel and its handle, so Stop stays reachable
         pausedView = new TextView(this);
-        pausedView.setText("Paused\n\nTap to continue  (A or Start on a gamepad)");
+        pausedView.setText("已暂停\n\n点按继续（手柄上按 A 或 Start）");
         pausedView.setTextColor(Color.WHITE);
         pausedView.setTextSize(22);
         pausedView.setGravity(Gravity.CENTER);
@@ -212,7 +212,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         else if (saved == null) start();
         else {
             String why = ExitWatch.restoredCause(this);   // what Android said about the end, told here once (the launcher does not tell it again)
-            fail("The game was stopped while it was in the background (Android ended its process)." + (why != null ? " " + why : "") + " Unsaved progress is lost; start it again from the launcher.");
+            fail("游戏在后台时被停止（Android 结束了它的进程）。" + (why != null ? " " + why : "") + " 未保存的进度已丢失；请从启动器重新启动游戏。");
         }
     }
 
@@ -381,7 +381,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Boolean shown = dev.peanuts.Companion.toggleScreen(this);
         if (shown == null) return;
         if (rootView != null) rootView.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM);
-        dev.peanuts.ui.Popups.info(this, shown ? "Second screen back. Four-finger tap to hide it." : "Second screen hidden. Four-finger tap to show it.", "second-screen");   // PEANUTS: a pop-up over the game, not a toast
+        dev.peanuts.ui.Popups.info(this, shown ? "副屏已恢复。四指点按即可隐藏。" : "副屏已隐藏。四指点按即可重新显示。", "second-screen");   // PEANUTS: a pop-up over the game, not a toast
     }
 
     /**
@@ -402,14 +402,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
     private void skipStart() {
         ui.removeCallbacks(skipRun);
-        warmStart();   // PEANUTS: the "Preparing graphics" notice, started and stopped with this one
+        warmStart();   // PEANUTS: the "正在准备图形" notice, started and stopped with this one
         if (!skipShown) ui.postDelayed(skipRun, 30000);
     }
     private void skipShow(int pct) {
         if (dev.peanuts.smooth.Smooth.hides(this, dev.peanuts.smooth.SmoothItems.SKIP)) { Native.note("skipped work: " + pct + " % of draws; the notice is off (Smooth Experience)"); return; }   // PEANUTS
         GpuDriver.Info drv = GpuDriver.selected(this, titleId());
         String st = Native.skipStatus();
-        Native.note("skipped work: notice shown (" + pct + " % of draws; driver: " + (drv == null ? "system" : drv.label()) + ")");
+        Native.note("skipped work: notice shown (" + pct + "% 的绘制；驱动：" + (drv == null ? "system" : drv.label()) + ")");
         TextView h = new TextView(this);
         h.setText(SkipNotice.noMesh(st) ? SkipNotice.textNoMesh(pct) : SkipNotice.text(pct, drv == null ? null : drv.label()));
         h.setTextColor(Color.WHITE);
@@ -431,7 +431,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         h.postDelayed(gone, 20000);
     }
 
-    // PEANUTS begin: the "Preparing graphics" notice (dev.peanuts.ui.WarmNotice; vka_warmnote.h). Every second, ask the host how many pipelines its background threads
+    // PEANUTS begin: the "正在准备图形" notice (dev.peanuts.ui.WarmNotice; vka_warmnote.h). Every second, ask the host how many pipelines its background threads
     // still make while draws are skipped for them (Native.warmStatus): shown, small, at the top, while that is above 0, with the count; gone when it is 0. A host without
     // the entry point (-1) is not asked again. Without it a first run looked broken: EA SPORTS FC 27's pitch was black for a minute with no word why on screen
     private TextView warmView;
@@ -485,7 +485,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      * views show them only while the present does not (not yet drawn, DM_VK_OVERLAY=0, a failure), the top-right one set again only when its text changed
      */
     private void fpsTick() {
-        dev.peanuts.launch.PlayTime.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: total play time (only while the game runs, not behind "Preparing shaders")
+        dev.peanuts.launch.PlayTime.tick(this, titleId(), started && resumedNow && !stopped && !paused && prewarmCover == null);   // PEANUTS: total play time (only while the game runs, not behind "正在准备着色器")
         // PEANUTS: Stable 30 uses a window-local 60 Hz mode; requested FG and the running cap are authoritative.
         if (started && resumedNow && !stopped && !paused) runningDisplayMode.update(this, Native.fpsCapStatus(), Native.frameGenEnabled());
         else runningDisplayMode.clear(this);
@@ -525,10 +525,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (SaveStore.recoverLocked(dir)) saveNote = "a save restore or swap that was stopped was finished first";
             { String users = UserSaveDirs.recoverUsers(dir); if (users != null) saveNote = users; }   // PEANUTS: each user's save (UserSaveDirs; one that cannot be finished stops no start)
         } catch (IOException e) {
-            throw new IOException("The save folder has an unfinished restore that cannot be finished: " + e.getMessage());
+            throw new IOException("存档文件夹中有一个未能完成的恢复操作：" + e.getMessage());
         }
         if (testSave != null) {   // a test run's own save folder (env.txt, test app only): used as it is
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create the test save folder " + dir);
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建测试存档文件夹 " + dir);
             saveHow = "DM_SAVE from env-" + id + ".txt (test app)";
             return dir;
         }
@@ -536,7 +536,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             File root = game.getAbsoluteFile().getParentFile();
             for (String x : new String[] {".old", ".pend1", ".pend2"})   // a commit was interrupted: the host finishes it at mount (plat_swap_recover), before anything is migrated or seeded
                 if (new File(dir.getPath() + x).exists()) { saveHow = "recovering"; return dir; }
-            if (!dir.isDirectory() && !dir.mkdirs() || !dir.canWrite()) throw new IOException("cannot create " + dir);
+            if (!dir.isDirectory() && !dir.mkdirs() || !dir.canWrite()) throw new IOException("无法创建 " + dir);
             if (chosen != null) { saveHow = isEmpty(dir) ? "chosen, new" : "chosen"; return dir; }
             if (!isEmpty(dir)) { saveHow = "existing"; return dir; }
             if (!isEmpty(priv)) { copyTree(priv, dir); saveHow = "migrated"; return dir; }
@@ -562,12 +562,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         switch (r.state) {
             case COPIED:
                 Prefs.migratedFrom(this, id, old.getPath());
-                saveNote = "copied once from " + old + " (" + r.copied.files + " files, " + SaveStore.size(r.copied.bytes) + ", checked); that folder is kept as it was";
-                Toast.makeText(this, "Your save was copied into the app's storage (" + app + "). The old folder " + old + " is kept as it was.", Toast.LENGTH_LONG).show();
+                saveNote = "已从 " + old + " (" + r.copied.files + " 个文件，" + SaveStore.size(r.copied.bytes) + ", checked); that folder is kept as it was";
+                Toast.makeText(this, "你的存档已复制到应用存储（" + app + "）。原文件夹 " + old + " 保持原样。", Toast.LENGTH_LONG).show();
                 return app;
             case FAILED:
                 saveNote = "not copied into the app's storage (" + r.message + "): this start plays the save in " + old + "; the next start tries again";
-                Toast.makeText(this, "Your save could not be copied into the app's storage (" + r.message + "). This start plays it where it is, " + old + ".", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "你的存档未能复制到应用存储（" + r.message + "）。本次将在原位置使用该存档：" + old + ".", Toast.LENGTH_LONG).show();
                 return old;
             default:   // the app has a save already, or there is none to copy
                 return app;
@@ -596,10 +596,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             String why = e.getMessage() != null ? e.getMessage() : e.toString();
             // the game's own pack while code mods are on (Play without mods): the start #514 lost saves to, so it does not go on without the copy (start's catch: fail)
             if (!dev.peanuts.build.ModdedBuild.isVariantPack(packDir))
-                throw new IOException("Your save could not be backed up (" + why + "), so the game does not start without its code mods: it could write over the save you made with them. "
-                        + "Back up saves on the game's Saves tab, or wait for the build with mods.");
+                throw new IOException("无法备份存档（" + why + "），因此游戏不会在没有代码 Mod 的情况下启动：否则可能覆盖你带着 Mod 做出的存档。 "
+                        + "可在游戏页面的「存档」标签页备份存档，或等待带 Mod 的构建完成。");
             note = "not backed up before the first start after an update or a pack change (" + why + ")";
-            Toast.makeText(this, "Your save could not be backed up before the first start after an update or a pack change: " + why, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "更新或更换游戏包后的首次启动前无法备份存档：" + why, Toast.LENGTH_LONG).show();
         }
         saveNote = saveNote == null ? note : saveNote + "; " + note;
     }
@@ -607,13 +607,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private static void copyTree(File from, File to) throws IOException {
         if (from.isDirectory()) {
-            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("cannot create " + to);
+            if (!to.isDirectory() && !to.mkdirs()) throw new IOException("无法创建 " + to);
             File[] l = from.listFiles();
             if (l != null) for (File f : l) copyTree(f, new File(to, f.getName()));
         } else Files.copy(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
     }
 
-    // ---- The readiness check before the host starts (Readiness.java, android/README.md "Readiness check"): the Vulkan facts of the driver this game starts with, against the
+    // ---- The readiness check before the host starts (Readiness.java, android/README.md "就绪检查"): the Vulkan facts of the driver this game starts with, against the
     // host's needs and the game's readiness.tsv. Required items missing: a dialog names them with the GPU and driver, and the player goes back or tries anyway; degraded
     // ones: a notice the player can turn off for this phone and driver. Its one line goes into the game's log after the start ([readiness] ...) ----
     private boolean readinessDone, triedAnyway;
@@ -820,7 +820,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String[] denv = Readiness.gameEnv(genv, PROTECTED);
         readinessEnv = denv.length;
         probedChoice = probedChoice(denv, id);
-        overlay.setText(getIntent().getStringExtra("name") + ": checking this phone's GPU…");
+        overlay.setText(getIntent().getStringExtra("name") + "：正在检查本机的 GPU…");
         final boolean[] answered = {false};
         Runnable decide = () -> {   // on the UI thread, once: with the facts, or without them after READINESS_WAIT_MS
             if (answered[0] || isFinishing()) return;
@@ -828,7 +828,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             readinessDecide(id, probeFacts);
         };
         new Thread(() -> { probeFacts = Native.readiness(denv); probeDone = true; ui.post(decide); }, "nxreadiness").start();
-        ui.postDelayed(() -> { if (!probeDone) probeFacts = "unchecked=the GPU check did not answer in " + READINESS_WAIT_MS / 1000 + " s"; decide.run(); }, READINESS_WAIT_MS);
+        ui.postDelayed(() -> { if (!probeDone) probeFacts = "unchecked=GPU 检查无响应，已等待 " + READINESS_WAIT_MS / 1000 + " s"; decide.run(); }, READINESS_WAIT_MS);
         return true;
     }
     private volatile String probeFacts;
@@ -866,15 +866,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         KnownDrivers.Bad bad = ownPick ? KnownDrivers.find(f, null, picked.name, picked.description, picked.version) : KnownDrivers.find(f, null);
         badDriverLine = bad == null ? null : KnownDrivers.logLine(bad, ownPick ? picked.label() : null);
         // PEANUTS end
-        String report = Readiness.report(ReadinessActivity.header(this, (p != null ? p.name + " " : "") + id + " (start-up check)"), f, l);
+        String report = Readiness.report(ReadinessActivity.header(this, (p != null ? p.zh() + " " : "") + id + " （启动检查）"), f, l);   // PEANUTS: the official Chinese name
         try { Files.write(new File(getExternalFilesDir(null), "readiness-" + id + ".txt").toPath(), report.getBytes(StandardCharsets.UTF_8)); } catch (IOException ignored) { /* the screen's report leaves it out */ }
         readinessDone = true;
         List<Readiness.Check> fails = Readiness.of(l, Readiness.Status.FAIL), warns = Readiness.of(l, Readiness.Status.WARNING);
-        String gpu = "GPU: " + Readiness.gpu(f) + "\nMemory: " + f.get("ram_gib") + " GiB as Android reports it.";
+        String gpu = "GPU：" + Readiness.gpu(f) + "\n内存：" + f.get("ram_gib") + " GiB（按 Android 报告的数值）。";
         // The notice is short (what is missing, by name); Details has each item's sentence, the GPU and Copy report
         if (!fails.isEmpty()) {
             if (dev.peanuts.build.ShaderCapture.active(this)) { fail(readinessLine); return; }   // PEANUTS: report preparation failure to Build, no Play prompt
-            StringBuilder m = new StringBuilder("Missing: ");
+            StringBuilder m = new StringBuilder("缺少：");
             for (Readiness.Check c : fails) m.append(c.title).append(", ");
             m.setLength(m.length() - 2);
             // Without placed memory maps the GPU sees none of the game's memory: draws are off (vka_draw.c), so the result is certain, not "may"
@@ -886,24 +886,24 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             boolean android12 = Build.VERSION.SDK_INT < 33 && Readiness.failed(fails, "android.sdk");
             if (android12) m.append(android12Note(custom));   // PEANUTS
             else if (placed && dev.peanuts.ui.MaliDriver.arm(f)) m.append(dev.peanuts.ui.MaliDriver.advice(drv == null ? null : drv.label(), f));   // PEANUTS: on Mali a PanVK build with placed maps, never System (#262)
-            else if (placed && drv == null && !custom) m.append(".\n\nThis GPU's own driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. "
-                    + "The custom drivers the app can install are for Adreno GPUs only, so this phone cannot draw the game yet.");
-            else if (placed) m.append(".\n\nWith this GPU driver (").append(drv == null ? "System" : drv.label()).append(") nothing is drawn: the screen stays black while the game runs. ")
-                    .append(drv == null ? "Pick a custom driver that has placed memory maps" : "Pick System (the phone's own driver)")
-                    .append(" in Settings › GPU driver, or in this game's Game settings.");
-            else m.append(custom ? ".\n\nThe game may stop or draw wrongly. A custom GPU driver (Settings › GPU driver) may help." : ".\n\nThe game may stop or draw wrongly.");
-            readinessDialog("Not ready for this game", m.toString(), details(fails, warns, gpu), report, placed ? "Start anyway (black screen)" : "Try anyway", true);
-        } else {   // warnings only ("Ready, with limits"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details
+            else if (placed && drv == null && !custom) m.append("。\n\n该 GPU 自带的驱动没有放置式内存映射，因此什么都不会绘制：游戏运行时屏幕保持黑屏。 "
+                    + "应用可安装的自定义驱动仅支持 Adreno GPU，这台手机目前还无法渲染此游戏。");
+            else if (placed) m.append("。\n\n使用此 GPU 驱动（").append(drv == null ? "系统" : drv.label()).append("）时画面无法渲染：游戏运行时屏幕全黑。 ")
+                    .append(drv == null ? "请选择一个带放置式内存映射的自定义驱动" : "请选择“系统”（手机自带驱动）")
+                    .append("，在“设置 › GPU 驱动”或此游戏的“游戏设置”中进行。");
+            else m.append(custom ? "。\n\n游戏可能停止或绘制异常。改用自定义 GPU 驱动（设置 › GPU 驱动）可能有帮助。" : "。\n\n游戏可能停止或绘制异常。");
+            readinessDialog("本游戏尚未就绪", m.toString(), details(fails, warns, gpu), report, placed ? "仍要启动（黑屏）" : "仍然尝试", true);
+        } else {   // warnings only ("就绪，但有限制"): no notice at the start, it stopped every start; the log has the line (readinessLine) and Settings › Readiness check the details
             start();
         }
     }
 
     // PEANUTS begin: Android 12's start-up notice (readinessDecide), after the "Missing: ..." list
     static String android12Note(boolean adreno) {
-        return "\n\nAndroid 12: games need Android 13 or newer"
-                + (adreno ? ", or a Snapdragon GPU driver that provides Vulkan 1.3 (Settings › GPU driver). Without one the game may stop at start or draw nothing."
-                          : ". The custom GPU drivers are for Snapdragon (Adreno) GPUs only, so they cannot help on this phone.")
-                + "\n\nThe rest of the app works on Android 12: library, settings, imports and saves.";
+        return "\n\nAndroid 12：游戏需要 Android 13 或更新版本"
+                + (adreno ? "，或提供 Vulkan 1.3 的骁龙（Snapdragon）GPU 驱动（“设置 › GPU 驱动”）。没有的话，游戏可能在启动时停止或画面全黑。"
+                          : "。自定义 GPU 驱动仅适用于骁龙（Adreno）GPU，在这台手机上帮不上忙。")
+                + "\n\n应用的其他功能在 Android 12 上仍可使用：游戏库、设置、导入和存档。";
     }
     // PEANUTS end
 
@@ -915,7 +915,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         return m.append(gpu).toString();
     }
 
-    /** What the notice was about (the warnings, the GPU and driver): "Don't show again" holds until one of them changes */
+    /** What the notice was about (the warnings, the GPU and driver): "不再显示" holds until one of them changes */
     private static String warnKey(Map<String, String> f, List<Readiness.Check> warns) {
         StringBuilder s = new StringBuilder(Readiness.gpu(f));
         for (Readiness.Check c : warns) s.append('|').append(c.title);
@@ -923,13 +923,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
     /**
-     * The start-up notice. Required items missing: Try anyway, Back, Details. Only degraded items: Continue (one tap), with "Don't show this again" (until the GPU,
+     * The start-up notice. Required items missing: Try anyway, Back, Details. Only degraded items: Continue (one tap), with "不再显示" (until the GPU,
      * the driver or the warnings change), Back and Details; Settings › Readiness check shows the details again at any time.
      */
     private void readinessDialog(String title, String msg, String details, String report, String go, boolean required) {
         String id = titleId();
         android.widget.CheckBox again = required ? null : new android.widget.CheckBox(this);
-        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setNeutralButton("Details", null);
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(title).setCancelable(false).setNeutralButton("详情", null);
         if (again == null) b.setMessage(msg);
         else {
             int p = Math.round(20 * getResources().getDisplayMetrics().density);
@@ -937,10 +937,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             box.setOrientation(android.widget.LinearLayout.VERTICAL);
             box.setPadding(p, p / 2, p, 0);
             TextView t = new TextView(this);
-            t.setText(msg + "\n\nDetails are also in Settings › Readiness check.");
+            t.setText(msg + "\n\n详情也可在“设置 › 就绪检查”中查看。");
             t.setTextSize(15);
             box.addView(t);
-            again.setText("Don't show this again");
+            again.setText("不再显示");
             box.addView(again);
             android.widget.ScrollView sv = new android.widget.ScrollView(this);   // a short screen with several warnings still reaches the box
             sv.addView(box);
@@ -952,11 +952,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             triedAnyway = required;
             start();
         });
-        b.setNegativeButton("Back", (d, w) -> end());
+        b.setNegativeButton("返回", (d, w) -> end());
         AlertDialog d = b.create();
         // Details opens over the notice and keeps it open; Copy report there keeps Details open
         d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-            AlertDialog dd = new AlertDialog.Builder(this).setTitle("Readiness check").setMessage(details).setPositiveButton("Close", null).setNeutralButton("Copy report", null).create();
+            AlertDialog dd = new AlertDialog.Builder(this).setTitle("就绪检查").setMessage(details).setPositiveButton("关闭", null).setNeutralButton("复制报告", null).create();
             dd.setOnShowListener(y -> dd.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(u -> ReadinessActivity.copy(this, report)));
             dd.show();
         }));
@@ -1011,7 +1011,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         try {
             Pack pack = Pack.read(packDir);
             String romfs = pack.romfsPath(game);   // a folder's RomFS folder, or <file>.nup:<selector>/romfs (NUP.md)
-            if (romfs == null) throw new IOException(Nup.isNup(game) ? game.getName() + " has no " + pack.romfsSelector() + " with a RomFS" : "no RomFS in " + game);
+            if (romfs == null) throw new IOException(Nup.isNup(game) ? game.getName() + " 没有 " + pack.romfsSelector() + " （其中没有 RomFS）" : "以下位置没有 RomFS：" + game);
             if (readinessHold(id, pack)) return;   // after the pack's own checks (a missing pack says so first), before the save is locked or anything is written (PEANUTS: pack build)
             if (dev.peanuts.local.LocalStart.hold(this, id, overlay, this::start)) return;   // PEANUTS: a Local start reads its mods' files first, off this thread; then start() again (LocalStart)
             // A .nup used where it is (PickedNup): the host gets a descriptor of it, fd:<n>/<name>, wherever it would get the file's path (DM_ROMFS, the add-on links);
@@ -1019,10 +1019,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             int nupFd = PickedNup.is(this, game.getPath()) ? PickedNup.detachedFd(this, game) : -1;
             if (nupFd >= 0) romfs = PickedPath.forHost(romfs, game, nupFd);
             // The user's lines, read first: the paths the launcher sets cannot be changed by them (guard), but the test app's env-<id>.txt may name a test save folder (one game's file only: a global DM_SAVE would point every game at one save)
-            List<String> user = new ArrayList<>(guard(AdvancedSettings.lines(this, id, PROTECTED), "Advanced", false));   // Settings > Advanced and the game's Advanced switches: before env.txt, so its lines and the game's own win
+            List<String> user = new ArrayList<>(guard(AdvancedSettings.lines(this, id, PROTECTED), "高级", false));   // Settings > Advanced and the game's Advanced switches: before env.txt, so its lines and the game's own win
             List<String> envTxt = guard(userEnv(new File(files, "env.txt")), "env.txt", false);
             user.addAll(envTxt);   // diagnostic switches (every game: never DM_SAVE) (DM_SVC=1, DM_FS=1, ...), as the iPhone's Documents/env.txt
-            user.addAll(guard(dev.peanuts.local.LocalStart.lines(this, id, LinkPlay.env(this, id)), "Link Play", false));   // Game settings › Link Play (before the typed lines, which win)   // PEANUTS: a Local start's lines in place of Link Play's (dev.peanuts.local.LocalStart, Play together)
+            user.addAll(guard(dev.peanuts.local.LocalStart.lines(this, id, LinkPlay.env(this, id)), "联机游玩", false));   // Game settings › Link Play (before the typed lines, which win)   // PEANUTS: a Local start's lines in place of Link Play's (dev.peanuts.local.LocalStart, Play together)
             List<String> extra = guard(envLines(Prefs.gameEnv(this, id)), "the game's settings", false);
             user.addAll(extra);   // the game's own lines (its Game settings): after env.txt, so they win for this game
             List<String[]> fromFiles = new ArrayList<>();   // for the log's [adv] lines
@@ -1056,7 +1056,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // PEANUTS begin: direct NSP/XCI runtime launch needs DM_NX_KEYS (prod.keys in app files)
             if (romfs.startsWith("nsp:") || dev.peanuts.build.NspDirect.isDirect(game)) {
                 File nxKeys = dev.peanuts.PeanutsPrefs.keysFile(this);
-                if (!nxKeys.isFile() || nxKeys.length() == 0) throw new IOException("prod.keys is missing: add your keys in Settings › Console before launching a direct NSP/XCI game.");
+                if (!nxKeys.isFile() || nxKeys.length() == 0) throw new IOException("缺少 prod.keys：启动直连 NSP/XCI 游戏前，请先在“设置 › 主机”中添加你的密钥。");
                 env.add("DM_NX_KEYS=" + nxKeys.getPath());
             }
             // PEANUTS end
@@ -1157,7 +1157,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             controls.setPicture(runStretch = stretch, runPictureSize = picSize);
             String[] args = {"nxhost", packDir.getPath()};
             int r = Native.start(args, env.toArray(new String[0]), log.getPath(), files.getPath());
-            if (r != 0) throw new IOException("the host did not start (" + r + (r == -1 ? ": a start was already tried in this process" : "") + ")");
+            if (r != 0) throw new IOException("宿主未能启动（" + r + (r == -1 ? "：此进程中已经尝试过启动" : "") + ")");
             // Rumble (Game settings, Settings) once the host has its environment and the log (Native.start): its DM_RUMBLE / DM_RUMBLE_GAIN are read then, and the
             // setup lines reach the game's log. Pads registered before get their vibrator now
             if (Prefs.rumble(this, id)) { rumble = new Rumble(this); if (!rumble.start()) rumble = null; else for (int p : pads) rumble.route(p); }
@@ -1175,7 +1175,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (cheatNote != null) Native.note(cheatNote);
             // PEANUTS: -PnxGenericHost=true loads libnxhost.so (one for every title), not libnxhost_<id>.so
             Native.note("nxnative " + BuildConfig.VERSION_NAME + " (" + BuildConfig.NX_COMMIT + "), host " + (BuildConfig.NX_GENERIC_HOST ? "libnxhost.so" : "libnxhost_" + id + ".so") + "; " + name + " " + id + " version " + pack.version);
-            Native.note("device " + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0]
+            Native.note("device " + Build.MANUFACTURER + " " + Build.MODEL + "，Android " + Build.VERSION.RELEASE + "（SDK " + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0]
                     + "; game " + game + "; pack " + packDir);
             if (envProblem != null) Native.note("[RED] env.txt: " + envProblem);
             if (aocLine != null) Native.note(aocLine);
@@ -1186,10 +1186,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             for (String n : quietNotes) Native.note(n);   // PEANUTS
             { String t = dev.peanuts.smooth.DevView.startToast(this, unknownNotes); if (t != null) android.widget.Toast.makeText(this, t.replace("[RED] ", ""), android.widget.Toast.LENGTH_LONG).show(); }   // PEANUTS: Developer view off: a switch nothing reads goes to the log only
             if (!refused.isEmpty()) {
-                String msg = "not taken: " + String.join(", ", refused) + ": the launcher sets the game's paths (DM_SAVE, DM_ROMFS, DM_TEMP, DM_ROOT, DM_AOC_DIR, HOME)"
-                        + (testApp() ? "; DM_SAVE is taken from env-<title ID>.txt only" : "");
+                String msg = "未采纳：" + String.join(", ", refused) + "：启动器会自行设定游戏的路径（DM_SAVE、DM_ROMFS、DM_TEMP、DM_ROOT、DM_AOC_DIR、HOME）"
+                        + (testApp() ? "；DM_SAVE 只从 env-<title ID>.txt 读取" : "");
                 Native.note("[RED] env: " + msg);
-                if (!dev.peanuts.smooth.DevView.plain(this)) android.widget.Toast.makeText(this, "Environment lines " + msg, android.widget.Toast.LENGTH_LONG).show();   // PEANUTS: Developer view off: the log only
+                if (!dev.peanuts.smooth.DevView.plain(this)) android.widget.Toast.makeText(this, "环境变量行 " + msg, android.widget.Toast.LENGTH_LONG).show();   // PEANUTS: Developer view off: the log only
             }
             if (testSave != null) Native.note("[nxlaunch] test app: DM_SAVE from env-" + id + ".txt: " + testSave);
             Native.note("frame generation: " + (Lsfg.on(this) ? "on" : "off") + "; " + Lsfg.note);
@@ -1203,7 +1203,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             input = Native.hasInput();
             started = true;
             hostSetup();
-            overlay.setText(name + ": starting. Log: " + log);
+            overlay.setText(name + "：正在启动。日志：" + log);
             ui.postDelayed(this::tail, 500);
             ui.postDelayed(this::fpsTick, 500);
         } catch (IOException | RuntimeException e) {
@@ -1313,8 +1313,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      */
     private void fail(String why) {
         if (dev.peanuts.build.ShaderCapture.active(this)) { dev.peanuts.build.ShaderCapture.failure(this, why); end(); return; }   // PEANUTS: Build owns preparation errors
-        new AlertDialog.Builder(this).setTitle("Cannot start " + getIntent().getStringExtra("name")).setMessage(why)
-                .setPositiveButton("OK", (d, w) -> end()).setCancelable(false).show();
+        new AlertDialog.Builder(this).setTitle("无法启动 " + getIntent().getStringExtra("name")).setMessage(why)
+                .setPositiveButton("确定", (d, w) -> end()).setCancelable(false).show();
     }
 
     private void end() {
@@ -1361,9 +1361,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         super.onNewIntent(i);
         String want = i.getStringExtra("title_id"), have = getIntent().getStringExtra("title_id");
         if (want == null || want.equals(have)) return;
-        new AlertDialog.Builder(this).setTitle(getIntent().getStringExtra("name") + " is running")
-                .setMessage("Stop it first (the in-game panel › Stop the game), then start " + i.getStringExtra("name") + ". One game runs at a time.")
-                .setPositiveButton("OK", null).show();
+        new AlertDialog.Builder(this).setTitle(getIntent().getStringExtra("name") + " 正在运行")
+                .setMessage("请先停止它（游戏内面板 › 停止游戏），然后再启动 " + i.getStringExtra("name") + "。同一时间只能运行一个游戏。")
+                .setPositiveButton("确定", null).show();
     }
 
     // ---- The save's lock (SaveStore.Lock on <save>.lock): taken before the save is recovered and kept while this process lives, so a backup or restore of this save
@@ -1375,7 +1375,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private static synchronized void holdLock(File save) throws IOException {
         if (saveLock != null && SaveStore.same(saveLocked, save)) return;   // this process holds it already (the game's screen opened again)
         SaveStore.Lock l = SaveStore.tryLock(save);
-        if (l == null) throw new IOException("The save " + save + " is in use: a backup or restore of it is working. Try again when it is done.");
+        if (l == null) throw new IOException("存档 " + save + " 正被占用：正在对它进行备份或恢复。请等它结束后再试。");
         if (saveLock != null) saveLock.close();
         saveLock = l;
         saveLocked = save;
@@ -1401,7 +1401,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static boolean testApp() { return !BuildConfig.NX_PLAY; }
 
     private static File mkdirs(File d) throws IOException {
-        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot create " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
         return d;
     }
 
@@ -1626,8 +1626,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             }
             @Override public int[] caps() { return Prefs.limited(titleId()) ? FrameRateCaps.menu() : FrameRateCaps.targetMenu(); }
             @Override public String capLabel(int v) {   // short, for a button: paceLabel without its "(experimental)", which capNote says once
-                if (Prefs.limited(titleId())) return v == FrameRateCaps.GAME_OWNED ? "Game owned" : (v <= 0 ? 60 : v) + " fps";
-                return v == 0 ? "Game owned" : v + " fps";
+                if (Prefs.limited(titleId())) return v == FrameRateCaps.GAME_OWNED ? "游戏自带" : (v <= 0 ? 60 : v) + " fps";
+                return v == 0 ? "游戏自带" : v + " fps";
             }
             // PEANUTS: the caps the in-game panel enables (Prefs.offeredCaps: the frame limits this display shows, else the rates the host holds now): every cap was
             // offered here before, 90 and 120 refused by the host and 45 and 40 read back as 30 (fps cap audit, 2026-11-24)
@@ -1672,12 +1672,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (!Prefs.limited(titleId())) return null;
                 int v = cap();
                 boolean pending = fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart();
-                String restart = pending ? "Restart the game to apply " + Prefs.paceLabel(v) + ". " : "";
-                // PEANUTS: "Above 60 fps is experimental" only where something above 60 is offered; the display's limit when it greys a cap or holds a stored one lower
-                String high = FrameRateCaps.above60(Prefs.paceOffered(act, titleId())) ? "Above 60 fps is experimental. " : "";
+                String restart = pending ? "重启游戏以应用 " + Prefs.paceLabel(v) + ". " : "";
+                // PEANUTS: "超过 60 帧为实验性功能" only where something above 60 is offered; the display's limit when it greys a cap or holds a stored one lower
+                String high = FrameRateCaps.above60(Prefs.paceOffered(act, titleId())) ? "超过 60 fps 属实验性功能。 " : "";
                 String runs = Prefs.screenRunsNote(act, titleId()), why = Prefs.screenNote(act, titleId());
                 if (fpsVariantMissing) restart = Prefs.FPS_VARIANT_MISSING + " " + restart;   // PEANUTS: the cap's variant is not in the build (Profile.fpsVariant)
-                return restart + (runs != null ? runs + " " : why != null ? why + " " : "") + high + "Switching to or from Game owned applies on the next start.";
+                return restart + (runs != null ? runs + " " : why != null ? why + " " : "") + high + "切换到或切离“游戏自带”将于下次启动时生效。";
             }
         };
     }
@@ -1690,7 +1690,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private void noteCapPick(int v) {
         String id = titleId();
         boolean limited = Prefs.limited(id), next = limited && (fpsRestartRequired(v) || (v == FrameRateCaps.GAME_OWNED) != gameOwnedAtStart());
-        String what = "frame rate cap: " + (limited ? Prefs.paceLabel(v) : v == 0 ? "Game owned" : v + " fps") + " picked while the game runs, "
+        String what = "frame rate cap: " + (limited ? Prefs.paceLabel(v) : v == 0 ? "游戏自带" : v + " fps") + " picked while the game runs, "
                 + (next ? "it applies at the next start" : "applied now");
         java.io.File f = new java.io.File(getDataDir(), "shared_prefs/launcher.xml");   // Prefs.of's file
         String key = Prefs.gameKey("fps_cap", id);
@@ -1712,10 +1712,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (Prefs.panelHinted(this)) return;
         Prefs.panelHinted(this, true);
         int how = Prefs.panelPad(this);
-        String pad = how == PadPanel.OPEN_OFF ? "" : how == PadPanel.OPEN_HOME ? "\nController: press Home" : how == PadPanel.OPEN_MINUS_PLUS ? "\nController: hold − and +"
-                : "\nController: press Home, or hold − and +";
+        String pad = how == PadPanel.OPEN_OFF ? "" : how == PadPanel.OPEN_HOME ? "\n手柄：按 Home 键" : how == PadPanel.OPEN_MINUS_PLUS ? "\n手柄：按住 − 和 +"
+                : "\n手柄：按 Home，或按住 − 和 +";
         TextView h = new TextView(this);
-        h.setText("Menu: swipe in from the right edge, or press Back" + pad);
+        h.setText("菜单：从屏幕右缘滑入，或按返回键" + pad);
         h.setTextColor(Color.WHITE);
         h.setTextSize(14);
         float dp = getResources().getDisplayMetrics().density;

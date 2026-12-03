@@ -12,6 +12,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Icon;
 import android.widget.Toast;
 
+import dev.peanuts.ui.UiFont;
+
 import java.util.Collections;
 import java.util.Locale;
 
@@ -41,7 +43,7 @@ final class Shortcuts {
     static void pin(Context c, Game g) {
         ShortcutManager sm = c.getSystemService(ShortcutManager.class);
         if (sm == null || !sm.isRequestPinShortcutSupported()) {
-            Toast.makeText(c, "This launcher cannot pin shortcuts.", Toast.LENGTH_LONG).show();
+            Toast.makeText(c, "当前桌面启动器不支持固定快捷方式。", Toast.LENGTH_LONG).show();
             return;
         }
         ShortcutInfo info = new ShortcutInfo.Builder(c, id(g))
@@ -51,11 +53,11 @@ final class Shortcuts {
                 .setIntent(intent(c, g))
                 .build();
         try {
-            if (!sm.requestPinShortcut(info, null)) Toast.makeText(c, "The launcher did not accept the shortcut.", Toast.LENGTH_LONG).show();
+            if (!sm.requestPinShortcut(info, null)) Toast.makeText(c, "桌面启动器未接受该快捷方式。", Toast.LENGTH_LONG).show();
             else sm.updateShortcuts(Collections.singletonList(info));   // already pinned: a renamed game's label follows
         } catch (RuntimeException e) {
             android.util.Log.w("nxnative", "Shortcuts: pin " + g.titleId + " failed: " + e);
-            Toast.makeText(c, "Could not add the shortcut: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(c, "无法添加快捷方式：" + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -69,7 +71,7 @@ final class Shortcuts {
         String letter = n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(c.getColor(R.color.bn_on_banana));
-        p.setTypeface(Typeface.create(Typeface.DEFAULT, 800, false));
+        p.setTypeface(UiFont.bold(c));
         p.setTextSize(size * 0.36f);
         p.setTextAlign(Paint.Align.CENTER);
         Rect r = new Rect();

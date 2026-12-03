@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * DESIGN-MODS.md's "Mods" section, the shared contract between the per-game Mods UI (play-time: romfs overlay + cheats, this package) and the build-time
+ * DESIGN-MODS.md's "Mod" section, the shared contract between the per-game Mods UI (play-time: romfs overlay + cheats, this package) and the build-time
  * code-mod pipeline (IPS/exefs, under {@code dev/peanuts/build/} and {@code dm/peanuts/}). A mod lives at
  * {@code <game home>/mods/<modName>/} (ModRuntime.modsRoot: the folder is the game's own, so it has no title ID level), with any of {@code romfs/}, {@code exefs/}, {@code exefs_patches/**}, {@code cheats/*.txt} and a
  * {@code mod.json} describing it: {@code {"name":..., "version":..., "enabled":bool, "order":int, "kind":"files"|"code"}}. "files": only romfs and/or
@@ -235,7 +235,7 @@ public final class ModStore {
     private static void deleteTree(File f, DeleteProgress progress, long[] n) throws IOException {
         File[] kids = f.listFiles();
         if (kids != null) for (File k : kids) deleteTree(k, progress, n);
-        if (!f.delete() && f.exists()) throw new IOException("could not delete " + f);
+        if (!f.delete() && f.exists()) throw new IOException("无法删除 " + f);
         if (progress != null && (++n[0] & 31) == 0) progress.on(n[0], n[1]);
     }
 
@@ -243,7 +243,7 @@ public final class ModStore {
         if (f == null || !f.exists()) return;
         File[] kids = f.listFiles();
         if (kids != null) for (File k : kids) deleteTree(k);
-        if (!f.delete() && f.exists()) throw new IOException("could not delete " + f);
+        if (!f.delete() && f.exists()) throw new IOException("无法删除 " + f);
     }
 
     /** True when at least one enabled mod is a code mod (its exefs/exefs_patches part needs a modded build, not play-time) */
@@ -367,7 +367,7 @@ public final class ModStore {
         return out;
     }
 
-    /** A free, unused folder name under {@code gameDir} for a new mod called {@code wanted} ("Name", "Name (2)", "Name (3)", …) */
+    /** A free, unused folder name under {@code gameDir} for a new mod called {@code wanted} ("名称", "Name (2)", "Name (3)", …) */
     public static String freeName(File modsRoot, String titleId, String wanted) {
         String base = sanitizeName(wanted);
         File dir = gameDir(modsRoot, titleId);

@@ -32,11 +32,11 @@ final class BuildCheck {
         /** The card's short state */
         String label() {
             switch (kind) {
-                case OTHER_BUILD: return "Pack is for another build";
-                case MISSING: return "Pack is for another update";
-                case UNREADABLE: return "Game file cannot be read";
-                case UNSUPPORTED: return "Untested game version";
-                case ROMFS: return "Game data of another version";
+                case OTHER_BUILD: return "游戏包属于另一构建版本";
+                case MISSING: return "游戏包对应另一更新版本";
+                case UNREADABLE: return "游戏文件无法读取";
+                case UNSUPPORTED: return "未测试的游戏版本";
+                case ROMFS: return "游戏数据属于另一版本";
                 default: return null;
             }
         }
@@ -111,7 +111,7 @@ final class BuildCheck {
             return new Mod(f, null, null, rel(game, f), null);
         }
         if (version.startsWith("program/"))   // a program pack: a .nup holds program 0 only
-            return new Mod(null, null, null, version + "/exefs/" + m, "a .nup holds program 0 only; this pack's " + version + " is read from a dump folder");
+            return new Mod(null, null, null, version + "/exefs/" + m, "a .nup holds program 0 only; this pack's " + version + " 从游戏转储文件夹读取");
         long v;
         try { v = Long.parseLong(version); } catch (NumberFormatException e) { v = -1; }
         String sel = v < 0 ? "update/" + version : DumpLayout.selector(game, v, false), label = sel + "/exefs/" + m;
@@ -131,7 +131,7 @@ final class BuildCheck {
 
     /** An NSO's build ID (64 hex digits, lower case) from its first 0x60 bytes */
     static String nsoBuildId(byte[] h, String name) throws IOException {
-        if (h.length < 0x60 || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new IOException(name + " is not an NSO");
+        if (h.length < 0x60 || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new IOException(name + " 不是 NSO");
         StringBuilder b = new StringBuilder();
         for (int i = 0x40; i < 0x60; i++) b.append(String.format(Locale.ROOT, "%02x", h[i] & 0xff));
         return b.toString();
@@ -164,24 +164,24 @@ final class BuildCheck {
             Mod nso = mod(game, gv, e.getKey());
             if (nso.error != null) return new Result(Kind.UNREADABLE, nso.error, nso.label + ": " + nso.error);
             if (!nso.exists())
-                return new Result(Kind.MISSING, "The pack is for " + name + " " + Profile.versionName(parse(p.version)) + ", but the game " + (nso.nup != null ? ".nup" : "folder")
-                        + " has no " + nso.label + ". Pick the dump that has that update, or Prepare again from this one.", "no " + nso.label + " (pack version " + p.version + ")");
+                return new Result(Kind.MISSING, "该游戏包对应的是 " + name + " " + Profile.versionName(parse(p.version)) + "，但游戏 " + (nso.nup != null ? ".nup" : "文件夹")
+                        + " 没有 " + nso.label + "。请选择包含该更新的转储，或基于当前转储再次准备。", "no " + nso.label + " (游戏包版本 " + p.version + ")");
             String id;
             try {
                 id = nsoBuildId(nso.head(0x60), nso.label);
             } catch (IOException ex) {
-                return new Result(Kind.UNREADABLE, nso.label + " cannot be read: " + ex.getMessage(), nso.label + ": " + ex.getMessage());
+                return new Result(Kind.UNREADABLE, nso.label + " 无法读取：" + ex.getMessage(), nso.label + ": " + ex.getMessage());
             }
             if (!id.startsWith(e.getValue())) {
-                diff.append(diff.length() == 0 ? "" : "; ").append(e.getKey()).append(": pack ").append(shortId(e.getValue())).append(", game ").append(shortId(id))
+                diff.append(diff.length() == 0 ? "" : "; ").append(e.getKey()).append("：游戏包 ").append(shortId(e.getValue())).append("，游戏 ").append(shortId(id))
                         .append(" (").append(nso.label).append(')');
                 if (firstMod == null) { firstMod = e.getKey(); firstWant = e.getValue(); firstHave = id; }
             }
         }
         if (firstMod != null)
-            return new Result(Kind.OTHER_BUILD, "The pack was made from another build of " + name + " (" + firstMod + " " + shortId(firstWant) + "…) than the one in the game "
-                    + (Nup.isNup(game) ? ".nup" : "folder") + " (" + shortId(firstHave) + "…, " + Profile.versionName(parse(p.version))
-                    + "). Its code would crash with this game: Prepare again rewrites the game's code from this dump (a few minutes; shaders are kept).\n\nBuild IDs that differ: " + diff, diff.toString());
+            return new Result(Kind.OTHER_BUILD, "该游戏包制作自 " + name + " (" + firstMod + " " + shortId(firstWant) + "…），不同于本游戏 "
+                    + (Nup.isNup(game) ? ".nup" : "文件夹") + " (" + shortId(firstHave) + "…, " + Profile.versionName(parse(p.version))
+                    + ")。其代码会导致本游戏崩溃：再次准备会基于此转储重写游戏代码（需几分钟；着色器会保留）。\n\n不同的构建 ID：" + diff, diff.toString());
         Profile prof = Profile.of(p.titleId);
         Map<Long, Map<String, String>> sup = prof == null ? Map.of() : prof.buildMap();
         if (!sup.isEmpty()) {
@@ -194,13 +194,13 @@ final class BuildCheck {
                 if (row != null) for (Map.Entry<String, String> e : row.entrySet()) {
                     String have = want.get(e.getKey());
                     if (have != null && !have.startsWith(e.getValue()) && !e.getValue().startsWith(have))
-                        bad.append(bad.length() == 0 ? "" : "; ").append(e.getKey()).append(": pack ").append(shortId(have)).append(", app ").append(shortId(e.getValue()));
+                        bad.append(bad.length() == 0 ? "" : "; ").append(e.getKey()).append("：游戏包 ").append(shortId(have)).append("，应用 ").append(shortId(e.getValue()));
                 }
                 StringBuilder s = new StringBuilder();
                 for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : ", ").append(v);
                 // a pack made with Try anyway (or elsewhere) for a build the profile does not list: Play anyway can start it, after a warning (MainActivity.launch)
-                return new Result(Kind.UNSUPPORTED, "The pack is for " + name + " (" + Profile.versionName(parse(p.version)) + "), a version this app has not been tested with (it supports "
-                        + prof.supportedShort() + ").", (row == null ? "pack version " + p.version + ", app supports " + s : bad.toString()) + "\n" + prof.supported());
+                return new Result(Kind.UNSUPPORTED, "该游戏包对应的是 " + name + " (" + Profile.versionName(parse(p.version)) + "），本应用尚未适配该版本 (已支持 "
+                        + prof.supportedShort() + ").", (row == null ? "游戏包版本 " + p.version + "，应用支持 " + s : bad.toString()) + "\n" + prof.supported());
             }
         }
         // its RomFS is the data of that version (RomfsCheck: game.tsv romfs_check), else the game takes another version's data and may crash

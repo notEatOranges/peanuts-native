@@ -88,7 +88,7 @@ public final class Ctl {
             Pending p;
             while ((p = QUEUE.poll()) != null) {
                 if (p.res.ok != null) continue;   // timed out meanwhile
-                if (a.isFinishing() || a.isDestroyed()) { done(p.res.fail("needs_ui", "The launcher's screen went away before the command ran.")); continue; }
+                if (a.isFinishing() || a.isDestroyed()) { done(p.res.fail("needs_ui", "命令运行前，启动器的屏幕已消失。")); continue; }
                 onScreen(a, p.r, p.res);
             }
         });
@@ -135,18 +135,18 @@ public final class Ctl {
             if (r.needsScreen()) {
                 if (gamePid() > 0 && !r.on("force")) {
                     // starting the launcher's activity from here can end a game's screen above it: only when the caller says so
-                    res.fail("game_running", "A game runs: the launcher's screen is not brought in front of it. Stop the game first (game, do=stop), or add -e force true.");
+                    res.fail("game_running", "有游戏正在运行：启动器屏幕不会出现在它前面。请先停止游戏（game, do=stop），或附加 -e force true。");
                 } else {
                     Pending p = new Pending(r, res);
                     QUEUE.add(p);
                     from.startActivity(Up.mainIntent(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));   // no extras: the command itself waits in QUEUE
-                    UI.postDelayed(() -> { if (QUEUE.remove(p)) done(res.fail("needs_ui", "The launcher's screen did not come to the front.")); }, QUEUE_MS);
+                    UI.postDelayed(() -> { if (QUEUE.remove(p)) done(res.fail("needs_ui", "启动器屏幕未能转到前台。")); }, QUEUE_MS);
                 }
             } else headless(r, res);
         } catch (Request.Bad e) {
             res.fail(e.code, e.getMessage());
         } catch (ReflectiveOperationException | RuntimeException e) {
-            res.fail("internal", "upstream changed, or the app refused: " + e);
+            res.fail("internal", "上游结构变化或应用拒绝：" + e);
         }
         done(res);
     }
@@ -258,7 +258,7 @@ public final class Ctl {
                 listQueued = true;   // the write that follows this result also writes library.json
                 break;
             case "set": set(r, res); break;
-            case "screens_off": ScreensOff.hide(); res.ok("The screens are back."); break;
+            case "screens_off": ScreensOff.hide(); res.ok("屏幕已恢复显示。"); break;
             case "job": pause(r, res); break;
             case "game": {
                 String a = r.action();
@@ -275,8 +275,8 @@ public final class Ctl {
                 new Thread(() -> {
                     try {
                         dev.peanuts.build.BuildLogShare.Made m = dev.peanuts.ui.BuildLogUi.forCtl(app, id);
-                        if (!m.anything) res.fail("no_build_log", "No build log of " + m.name + " yet, and no job folder was found.");
-                        else res.ok("The build log of " + m.name + " is in ctl/build-logs/" + m.zip.getName() + ".").put("file", "build-logs/" + m.zip.getName()).put("path", m.zip.getPath())
+                        if (!m.anything) res.fail("no_build_log", "尚无 " + m.name + " 尚无构建日志，也未找到任务文件夹。");
+                        else res.ok("构建日志：" + m.name + " 位于 ctl/build-logs/" + m.zip.getName() + ".").put("file", "build-logs/" + m.zip.getName()).put("path", m.zip.getPath())
                                 .put("bytes", m.bytes).put("files", m.files).put("jobs", m.jobs).put("mod_jobs", m.modJobs).put("cut", m.cut);
                     } catch (java.io.IOException | RuntimeException e) {
                         res.fail("failed", e.getMessage() == null ? e.toString() : e.getMessage());
@@ -300,7 +300,7 @@ public final class Ctl {
     private static void set(Request r, Result res) throws Request.Bad, ReflectiveOperationException {
         String id = r.titleId(false);
         boolean own = id != null;
-        if (own && !Up.hasProfile(id)) throw new Request.Bad("unknown_title", "This app has no game " + id + ".");
+        if (own && !Up.hasProfile(id)) throw new Request.Bad("unknown_title", "本应用没有游戏 " + id + ".");
         boolean paced = own && Up.prefsBool("limited", id);
         boolean drivers = "gpu_driver".equalsIgnoreCase(r.need("key"));   // the installed drivers are read only for the key that names one
         // PEANUTS: the caps the game's Frame rate cap row enables (Prefs.offeredCaps: the frame limits this display shows, else the rates the host held last run)
@@ -314,9 +314,9 @@ public final class Ctl {
             throw e;
         }
         String missing = own ? Up.rowMissing(app, ch.key, id) : null;
-        if (missing != null) throw new Request.Bad("not_for_this_game", "The game's settings have no such row: " + missing + ".");
+        if (missing != null) throw new Request.Bad("not_for_this_game", "该游戏的设置中没有此项：" + missing + ".");
         boolean fill = ch.key.equals("display") && Integer.valueOf(2).equals(ch.value);
-        if (fill && !Up.fillable(app, id)) throw new Request.Bad("not_for_this_game", "This game has no Fill. Display offers Fit and Stretch.");
+        if (fill && !Up.fillable(app, id)) throw new Request.Bad("not_for_this_game", "该游戏没有「填充」模式。显示设置提供「适应」和「拉伸」。");
         Up.apply(app, ch, id);
         res.ok(null).put("key", ch.key).put("stored", ch.value == null ? "default" : ch.key.equals("display") ? Settings.DISPLAYS.get((Integer) ch.value) : ch.value).put("effective", ch.effective);
         if (own) res.put("title_id", id);
@@ -324,9 +324,9 @@ public final class Ctl {
         if (now != null) res.put("resolved", now);   // what the game (every game, without title_id) starts with, the default worked out
         if (ch.key.equals("display")) {
             res.put("label", Up.displayLabel(app, id));
-            if (fill && Up.fillUntested(id)) res.ok("Fill is untested on this game. It may look wrong or not start. Set display to fit to go back.").put("untested", true);
+            if (fill && Up.fillUntested(id)) res.ok("「填充」在此游戏上未经测试，画面可能显示异常或无法启动。将显示模式设回「适应」即可还原。").put("untested", true);
         }
-        if (ch.key.equals("bottom_screen_games") && !PeanutsPrefs.bottomScreen(app)) res.ok("Stored, but the bottom screen is off in Settings › Library, so games do not use it until it is on.");
+        if (ch.key.equals("bottom_screen_games") && !PeanutsPrefs.bottomScreen(app)) res.ok("已保存，但「设置 › 游戏库」中的下屏开关尚未开启，开启前游戏不会使用下屏。");
     }
 
     /**
@@ -337,19 +337,19 @@ public final class Ctl {
         String id = r.titleId(false);
         Map<String, Object> b = BuildPipeline.snapshot();
         boolean builds = b != null && Boolean.TRUE.equals(b.get("running"));
-        if (builds && id != null && !id.equalsIgnoreCase(String.valueOf(b.get("title_id")))) throw new Request.Bad("no_job", "The build that runs is " + b.get("title_id") + "'s.");
+        if (builds && id != null && !id.equalsIgnoreCase(String.valueOf(b.get("title_id")))) throw new Request.Bad("no_job", "正在构建的是 " + b.get("title_id") + "'s.");
         Object job = Up.job(app);
         boolean prepares = job != null && "running".equals(Up.jobText(job, "state")) && (id == null || id.equalsIgnoreCase(Up.jobText(job, "titleId")));
         // the build queue (issue #348): stop stops this game and the queue goes on with the next; pause pauses the queue, and do=resume goes on with this game
         boolean stop = r.stopAsked();
         if (builds && (stop || !(prepares && "prepare".equals(b.get("step"))))) {
             if (stop) BuildPipeline.cancel(app); else BuildPipeline.pause(app);
-            res.ok(stop ? "The build was asked to stop (the build card's Stop): what is written so far stays; the build queue goes on with its next game."
-                    : "The build was asked to pause: the build queue keeps its games, and job with do=resume goes on with this one.").put("what", "build");
+            res.ok(stop ? "已请求停止构建（构建卡片上的「停止」）：已写入的内容会保留，构建队列将继续处理下一个游戏。"
+                    : "已请求暂停构建：构建队列会保留其中的游戏，使用 do=resume 的 job 命令可继续处理这一个。").put("what", "build");
         } else if (prepares) {
             Up.pausePack(app);
-            res.ok("The Prepare job was asked to pause (its card's Pause)." + (builds ? " The build queue pauses with it; job with do=resume goes on with this game." : "")).put("what", "prepare");
-        } else throw new Request.Bad("no_job", "No build or Prepare job runs" + (id == null ? "." : " for " + id + "."));
+            res.ok("已请求暂停准备任务（其卡片上的「暂停」）。" + (builds ? "构建队列随之暂停；使用 do=resume 的 job 命令可继续处理该游戏。" : "")).put("what", "prepare");
+        } else throw new Request.Bad("no_job", "当前没有正在运行的构建或准备任务" + (id == null ? "." : " 适用于 " + id + "."));
     }
 
     /** The pid of the running game as its own record names it, -1 when none runs */
@@ -366,16 +366,16 @@ public final class Ctl {
     private static void stopGame(Result res) throws Request.Bad {
         int pid = gamePid();
         if (pid < 0) {
-            if (GameReturn.processAlive(app, ":game", -1)) throw new Request.Bad("no_record", "A game process runs but its run record does not name it, so it is not ended from here. Stop it in the game's own panel.");
-            throw new Request.Bad("not_running", "No game runs.");
+            if (GameReturn.processAlive(app, ":game", -1)) throw new Request.Bad("no_record", "有游戏进程正在运行，但运行记录中没有它的名称，因此无法从这里结束它。请在游戏自身的面板中停止。");
+            throw new Request.Bad("not_running", "没有正在运行的游戏。");
         }
         try {
             Files.write(new File(app.getFilesDir(), "last-exit.txt").toPath(), "state=stopped\n".getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
         } catch (IOException e) {
-            throw new Request.Bad("unwritable", "The run's record could not be marked as stopped, so the game is left running: " + e.getMessage());
+            throw new Request.Bad("unwritable", "无法把运行记录标记为已停止，游戏将继续运行：" + e.getMessage());
         }
         android.os.Process.killProcess(pid);
-        res.ok("The game was stopped as its panel's Stop does: marked as stopped by the player, then its process ended. Unsaved progress is lost.").put("pid", pid);
+        res.ok("游戏已按其面板「停止」的方式停止：先标记为玩家停止，再结束其进程。未保存的进度会丢失。").put("pid", pid);
     }
 
     /**
@@ -385,16 +385,16 @@ public final class Ctl {
      * came within GameLive.ANSWER_MS (or the game's screen has no receiver: the broadcast then ends with its first result code).
      */
     private static void gameLive(Request r, Result res) throws Request.Bad {
-        if (gamePid() < 0) throw new Request.Bad("not_running", "No game runs.");
+        if (gamePid() < 0) throw new Request.Bad("not_running", "没有正在运行的游戏。");
         String want = r.titleId(false), have = Status.record(app).get("title");
-        if (want != null && have != null && !want.equalsIgnoreCase(have)) throw new Request.Bad("other_game", "The game that runs is " + have + ", not " + want + ".");
+        if (want != null && have != null && !want.equalsIgnoreCase(have)) throw new Request.Bad("other_game", "当前运行的游戏是 " + have + "，而非 " + want + ".");
         Intent i = new Intent(GameLive.ACTION).setPackage(app.getPackageName()).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
         for (Map.Entry<String, String> e : GameLive.args(r).entrySet()) i.putExtra(e.getKey(), e.getValue());
         boolean[] over = {false};
         Runnable late = () -> {
             if (over[0]) return;
             over[0] = true;
-            done(res.fail("no_answer", "The game did not answer in " + GameLive.ANSWER_MS / 1000 + " s."));
+            done(res.fail("no_answer", "游戏未响应，已等待 " + GameLive.ANSWER_MS / 1000 + " s."));
         };
         app.sendOrderedBroadcast(i, null, new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent x) {
@@ -411,23 +411,23 @@ public final class Ctl {
 
     /** game, do=ctl: one line into the file the running game reads its live control lines from (DM_CTL: the launcher sets it to ctl.txt at every start) */
     private static void gameCtl(Request r, Result res) throws Request.Bad, ReflectiveOperationException {
-        if (gamePid() < 0) throw new Request.Bad("not_running", "No game runs.");
+        if (gamePid() < 0) throw new Request.Bad("not_running", "没有正在运行的游戏。");
         Map<String, String> rec = Status.record(app);
         String id = rec.get("title");
         File ext = app.getExternalFilesDir(null);
-        if (ext == null) throw new Request.Bad("unwritable", "The app's shared storage is not there now.");
+        if (ext == null) throw new Request.Bad("unwritable", "应用的共享存储当前不可用。");
         // the game's environment may have turned the file off or moved it: env.txt, the game's own lines, env-<title ID>.txt, the last line wins
         String ctl = new File(ext, "ctl.txt").getPath();
         List<String> lines = new ArrayList<>(envLines(new File(ext, "env.txt")));
         if (id != null) { for (String l : Up.gameEnv(app, id).split("\n")) lines.add(l.trim()); lines.addAll(envLines(new File(ext, "env-" + id + ".txt"))); }
         for (String l : lines) if (l.startsWith("DM_CTL=")) ctl = l.substring(7).trim();
-        if (ctl.isEmpty()) throw new Request.Bad("ctl_off", "This game was started with live control off (a DM_CTL= line in its environment).");
+        if (ctl.isEmpty()) throw new Request.Bad("ctl_off", "该游戏启动时关闭了实时控制（其环境变量中含有 DM_CTL= 行）。");
         try (FileWriter w = new FileWriter(ctl, true)) {
             w.write(r.need("line") + "\n");
         } catch (IOException e) {
-            throw new Request.Bad("unwritable", "The control file cannot be written (" + e.getMessage() + "). A ctl.txt that adb made belongs to the shell: remove it, or chmod 666 it.");
+            throw new Request.Bad("unwritable", "无法写入控制文件（" + e.getMessage() + "）。adb 创建的 ctl.txt 属于 shell：请删除它，或执行 chmod 666。");
         }
-        res.ok("The line is in the game's control file. Its answer, if it has one, is in the run's log.").put("log", rec.get("log"));
+        res.ok("该行已写入游戏的控制文件。如有响应，可在运行日志中查看。").put("log", rec.get("log"));
     }
 
     private static List<String> envLines(File f) {
@@ -456,7 +456,7 @@ public final class Ctl {
         } catch (Request.Bad e) {
             res.fail(e.code, e.getMessage());
         } catch (ReflectiveOperationException | RuntimeException e) {
-            res.fail("internal", "upstream changed, or the app refused: " + e);
+            res.fail("internal", "上游结构变化或应用拒绝：" + e);
         }
         done(res);
     }
@@ -464,7 +464,7 @@ public final class Ctl {
     private static void home(Activity a) throws ReflectiveOperationException, Request.Bad {
         CtlPort.closeBuilds(a);   // the Builds page shows in Home's place: Home itself
         if (!Up.pageOf(a).equals("home")) Up.page(a, false);
-        if (!CtlPort.hasHome(a)) throw new Request.Bad("no_home", "Home could not be drawn.");
+        if (!CtlPort.hasHome(a)) throw new Request.Bad("no_home", "无法绘制主界面。");
     }
 
     private static void nav(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
@@ -474,7 +474,7 @@ public final class Ctl {
             String filter = r.word("filter", Request.FILTERS), find = r.str("find"), homeView = r.word("view", Request.VIEWS);
             if (r.on("find_clear")) find = "";
             String now = CtlPort.view(a, filter, find, homeView);
-            if (filter != null && !filter.equals(now)) throw new Request.Bad("filter_unavailable", "Home has no " + filter + " filter now (it shows only while something builds). It shows " + now + ".");
+            if (filter != null && !filter.equals(now)) throw new Request.Bad("filter_unavailable", "主界面当前没有 " + filter + " 筛选器（仅在有构建进行时才会显示）。当前显示的是 " + now + ".");
             res.ok(null).put("page", "home").put("filter", now).put("view", CtlPort.homeView(a));
         } else if (to.equals("builds")) {
             String tab = r.word("tab", java.util.Arrays.asList("now", "history"));
@@ -484,7 +484,7 @@ public final class Ctl {
             Up.page(a, true);
             String section = r.str("section");
             if (section != null && !dev.peanuts.ui.SettingsPage.go(a, section))
-                throw new Request.Bad("no_section", "Settings is open, but it has no section \"" + section + "\". Its sections: " + String.join(", ", dev.peanuts.ui.SettingsSections.names()) + ".");
+                throw new Request.Bad("no_section", "设置页已打开，但没有名为 \"" + section + "\"。可用小节： " + String.join(", ", dev.peanuts.ui.SettingsSections.names()) + ".");
             res.ok(null).put("page", "settings").put("section", dev.peanuts.ui.SettingsPage.current());
         } else {
             String id = r.titleId(true), tab = r.word("tab", Request.TABS);
@@ -496,17 +496,17 @@ public final class Ctl {
             }
             if (g == null) throw new Request.Bad("not_listed", id + " has no page: the library does not list it and the scan did not find it.");
             if (tab != null && !Up.hasProfile(id) && (tab.equals("performance") || tab.equals("game")))
-                throw new Request.Bad("no_tab", "A game this app version does not include has only the Saves and Storage tabs.");
+                throw new Request.Bad("no_tab", "本应用此版本未收录的游戏只有「存档」和「存储」两个标签页。");
             Up.openGame(a, g.raw, tab);
             res.ok(null).put("page", "game").put("title_id", g.titleId).put("tab", Up.tab());
         }
     }
 
     private static void scan(Activity a, Result res) throws Request.Bad, ReflectiveOperationException {
-        if (PeanutsPrefs.gameDirs(a).isEmpty()) throw new Request.Bad("no_game_dir", "No game folder is set (Settings › Library).");
+        if (PeanutsPrefs.gameDirs(a).isEmpty()) throw new Request.Bad("no_game_dir", "未设置游戏文件夹（设置 › 游戏库）。");
         home(a);
         CtlPort.rescan(a);
-        res.ok("The folders are being read again (Settings › Library › Rescan). screen.home.scanning says when it has ended; the library follows.");
+        res.ok("正在重新读取文件夹（设置 › 游戏库 › 重新扫描）。读取结束时会发出 screen.home.scanning，游戏库随后更新。");
     }
 
     /** The library's build, with the files the sheet would choose. Its answer is the pipeline's: accepted (the build then shows under "build"), or refused */
@@ -514,14 +514,14 @@ public final class Ctl {
         home(a);
         Object job = Up.job(app);
         // upstream's own Prepare: the library's builds go into the build queue (issue #348), whose Prepare waits for the packer
-        if (!BuildPipeline.busy() && job != null && "running".equals(Up.jobText(job, "state")) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", Up.jobText(job, "name") + " is being prepared now.");
+        if (!BuildPipeline.busy() && job != null && "running".equals(Up.jobText(job, "state")) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", Up.jobText(job, "name") + " 正在准备中。");
         String[] no = CtlPort.build(a, id, anyway);
         if (no != null) throw new Request.Bad(no[0], no[1]);
-        if (CtlPort.building(a, id)) { res.ok("The build started. Its progress is under \"build\" and, while it prepares, under \"job\"."); return; }
+        if (CtlPort.building(a, id)) { res.ok("构建已开始。其进度可在 \"build\" 下查看，准备阶段则可在 \"job\" 下查看。"); return; }
         if (queuedAnswer(res, id)) return;
         // the pipeline refused: its sentence comes through buildRefused in a moment
         buildWait = res;
-        UI.postDelayed(() -> { if (buildWait == res) { buildWait = null; done(res.fail("refused", "The build did not start.")); } }, 1000);
+        UI.postDelayed(() -> { if (buildWait == res) { buildWait = null; done(res.fail("refused", "构建未能启动。")); } }, 1000);
     }
 
     /**
@@ -532,7 +532,7 @@ public final class Ctl {
         String id = r.titleId(true);
         home(a);
         Object job = Up.job(app);
-        if (!BuildPipeline.busy() && job != null && "running".equals(Up.jobText(job, "state")) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", Up.jobText(job, "name") + " is being prepared now.");
+        if (!BuildPipeline.busy() && job != null && "running".equals(Up.jobText(job, "state")) && GameReturn.processAlive(app, ":pack", -1)) throw new Request.Bad("busy", Up.jobText(job, "name") + " 正在准备中。");
         Map<String, Object> data = new LinkedHashMap<>();
         String[] no = CtlPort.reimport(a, id, r.on("confirm"), r.on("delete_first"), data);
         for (Map.Entry<String, Object> e : data.entrySet()) res.put(e.getKey(), e.getValue());
@@ -540,12 +540,12 @@ public final class Ctl {
         if (CtlPort.building(a, id)) { res.ok("The import started: the old .nup is replaced when the new one is complete, then the game is built. Its progress is under \"build\"."); return; }
         if (queuedAnswer(res, id)) return;
         buildWait = res;
-        UI.postDelayed(() -> { if (buildWait == res) { buildWait = null; done(res.fail("refused", "The import did not start.")); } }, 1000);
+        UI.postDelayed(() -> { if (buildWait == res) { buildWait = null; done(res.fail("refused", "导入未能启动。")); } }, 1000);
     }
 
     /**
      * The game sheet's Import pack… without the picker (GitHub issue #44): the pack (a .zip made by Export pack…, or a pack folder) for a game that is not built
-     * yet, with the same checks and dialogs. Pending while it is imported; then ok with what the "Pack imported" dialog says, or refused with its sentence
+     * yet, with the same checks and dialogs. Pending while it is imported; then ok with what the "游戏包已导入" dialog says, or refused with its sentence
      */
     private static void importPack(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
         String id = r.titleId(true);
@@ -564,7 +564,7 @@ public final class Ctl {
         dev.peanuts.build.BuildQueue q = BuildPipeline.queueNow();
         if (qi == null || q == null) return false;
         String p = q.placeText(qi);
-        res.ok("Another game builds now: this one is in the build queue" + (p.isEmpty() ? "" : ", " + p) + ". Its state is under \"queue\", and under \"build\" once it starts.")
+        res.ok("当前有其他游戏正在构建：本游戏已进入构建队列" + (p.isEmpty() ? "" : ", " + p) + "。其状态可在 \"queue\" 下查看，开始构建后则可在 \"build\" 下查看。")
                 .put("queue_place", q.place(qi)).put("queue_total", q.total());
         return true;
     }
@@ -604,8 +604,8 @@ public final class Ctl {
     private static void play(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
         String id = r.titleId(true);
         Up.Game g = Up.game(a, id);
-        if (g == null) throw new Request.Bad("not_listed", id + " is not a game Home can play: build it first.");
-        if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " is being built now.");
+        if (g == null) throw new Request.Bad("not_listed", id + " 不是主界面可运行的游戏：请先构建。");
+        if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " 正在构建中。");
         String fonts = CtlPort.fonts(a, id, g.name);
         if (fonts != null) throw new Request.Bad("fonts_needed", fonts);
         String local = r.str("local");   // Peanuts Local: arm the start as Play together does (dev.peanuts.local.LocalStart); a plain play clears an armed one
@@ -621,31 +621,31 @@ public final class Ctl {
         try { Up.launch(a, g.raw); } finally { d = watched(); }
         Launch l = launched;
         if (l != null && l.titleId.equalsIgnoreCase(id)) {
-            res.ok("The game was started.").put("title_id", l.titleId).put("game", l.game).put("pack", l.pack).put("mods_pack", dev.peanuts.build.ModdedBuild.isVariantPack(new File(l.pack)));
+            res.ok("游戏已启动。").put("title_id", l.titleId).put("game", l.game).put("pack", l.pack).put("mods_pack", dev.peanuts.build.ModdedBuild.isVariantPack(new File(l.pack)));
             return;
         }
         if (d != null) throw refusal(d);
-        throw new Request.Bad("not_started", "Play did not start the game and showed no dialog.");
+        throw new Request.Bad("not_started", "「运行」未能启动游戏，也未弹出任何对话框。");
     }
 
     /** Storage › Prepare again without its question: the card checks the dump off the main thread, then starts the job or says why not in a dialog */
     private static void prepare(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
         String id = r.titleId(true);
         Up.Game g = Up.game(a, id);
-        if (g == null) throw new Request.Bad("not_listed", id + " is not in Home's list: build it first.");
-        if (!Up.hasProfile(id)) throw new Request.Bad("not_in_app", "This app version does not include " + g.name + ".");
+        if (g == null) throw new Request.Bad("not_listed", id + " 不在主界面列表中：请先构建。");
+        if (!Up.hasProfile(id)) throw new Request.Bad("not_in_app", "此应用版本不包含 " + g.name + ".");
         File dump = new File(g.gameDir);
-        if (!Up.isDump(dump)) throw new Request.Bad("not_a_dump", "Prepare again works from a dump or a .nup; " + dump.getName() + " is neither.");
+        if (!Up.isDump(dump)) throw new Request.Bad("not_a_dump", "重新准备只能基于转储文件夹或 .nup 进行：" + dump.getName() + " 两者都不是。");
         home(a);
         // while the library builds or its queue waits, Prepare again goes into the build queue (issue #348), as Storage › Prepare again does (Ondevice.prepare)
         if (BuildPipeline.busy()) {
-            if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " is being built now.");
-            if (!dev.peanuts.ui.Library.queuePrepare(a, dump)) throw new Request.Bad("refused", "Prepare again could not be added to the build queue.");
-            if (!queuedAnswer(res, id)) throw new Request.Bad("refused", "Prepare again could not be added to the build queue.");
+            if (CtlPort.building(a, id)) throw new Request.Bad("busy", g.name + " 正在构建中。");
+            if (!dev.peanuts.ui.Library.queuePrepare(a, dump)) throw new Request.Bad("refused", "“再次准备”未能加入构建队列。");
+            if (!queuedAnswer(res, id)) throw new Request.Bad("refused", "“再次准备”未能加入构建队列。");
             return;
         }
         Object panel = Up.panel(a);
-        if (panel == null) throw new Request.Bad("no_home", "Home's Prepare card is not there.");
+        if (panel == null) throw new Request.Bad("no_home", "主界面上没有「准备」卡片。");
         watch();
         try { Up.panelPrepareAgain(panel, dump); } catch (ReflectiveOperationException | RuntimeException e) { watched(); throw e; }
         long until = System.currentTimeMillis() + PREPARE_MS;
@@ -653,7 +653,7 @@ public final class Ctl {
             @Override public void run() {
                 if (dialog != null && dialog.isShowing()) {
                     String[] d = watched();
-                    if (d[0].equals("Ready to play")) done(res.ok(d[1]));   // the pack fits already: nothing to prepare
+                    if (d[0].equals("Ready to play") || d[0].equals("已可游玩")) done(res.ok(d[1]));   // the pack fits already: nothing to prepare (PEANUTS: the dialog's title is the player's words)
                     else done(res.fail("refused", (d[0].isEmpty() ? "" : d[0] + ": ") + d[1]));
                     return;
                 }
@@ -661,10 +661,10 @@ public final class Ctl {
                 try {
                     if (job != null && id.equalsIgnoreCase(Up.jobText(job, "titleId")) && ((Number) Up.call(job, "updated")).longValue() >= r.time - 2000) {
                         String s = Up.jobText(job, "state");
-                        if (s.equals("running") || s.equals("pending") || s.equals("paused")) { watched(); done(res.ok("Preparing started. Its progress is under \"job\".")); return; }
+                        if (s.equals("running") || s.equals("pending") || s.equals("paused")) { watched(); done(res.ok("准备已开始。其进度可在 \"job\" 下查看。")); return; }
                     }
                 } catch (ReflectiveOperationException | RuntimeException e) { /* the job does not read yet: asked again */ }
-                if (System.currentTimeMillis() > until) { watched(); done(res.fail("no_answer", "The Prepare card gave no answer in 30 s. \"job\" says how it stands.")); return; }
+                if (System.currentTimeMillis() > until) { watched(); done(res.fail("no_answer", "「准备」卡片 30 秒内没有响应。当前状态见 \"job\"。")); return; }
                 UI.postDelayed(this, 500);
             }
         }, 500);
@@ -679,7 +679,7 @@ public final class Ctl {
         dev.peanuts.build.BuildQueue.Item first = q == null ? null : q.next();
         if (act.equals("resume") && BuildPipeline.held() && first != null && (id == null || id.equalsIgnoreCase(first.titleId()))) {
             BuildPipeline.release(app);
-            res.ok("The build queue goes on with " + first.name() + " (the Up next card's Resume).").put("what", "queue");
+            res.ok("构建队列将继续处理 " + first.name() + " （来自「接下来」卡片的「继续」按钮）。").put("what", "queue");
             return;
         }
         Map<String, Object> card = CtlPort.buildCard();
@@ -692,33 +692,33 @@ public final class Ctl {
             return;
         }
         Object panel = Up.panel(a), job = panel == null ? null : Up.panelJob(panel);
-        if (job == null || id != null && !id.equalsIgnoreCase(Up.jobText(job, "titleId"))) throw new Request.Bad("no_job", "No stopped build or Prepare job" + (id == null ? "." : " of " + id + "."));
+        if (job == null || id != null && !id.equalsIgnoreCase(Up.jobText(job, "titleId"))) throw new Request.Bad("no_job", "没有已停止的构建或准备任务" + (id == null ? "." : " / " + id + "."));
         watch();
         boolean need;
         try { need = Up.needAccess(a, (File) Up.call(job, "dump")); } finally { watched(); }
-        if (need) throw new Request.Bad("need_access", "The app needs All files access to read the dump.");
+        if (need) throw new Request.Bad("need_access", "本应用需要「所有文件访问」权限才能读取游戏转储。");
         if (anyway) {
-            if (!Up.panelOffersAnyway(panel)) throw new Request.Bad("not_offered", "The Prepare card does not offer Try anyway now (it does after a failure that an untested version explains).");
+            if (!Up.panelOffersAnyway(panel)) throw new Request.Bad("not_offered", "「准备」卡片目前不提供「仍然尝试」（只有当失败原因与未测试版本有关时才会提供）。");
             Up.panelTryAnyway(panel, job);
-            res.ok("The job goes on with its checks relaxed (the card's Try anyway): the game may not start or may draw wrongly.");
+            res.ok("任务将在放宽检查的情况下继续（即卡片上的「仍然尝试」）：游戏可能无法启动或画面显示异常。");
             return;
         }
         String button = Up.panelButton(panel);
-        if (button.equals("Pause")) throw new Request.Bad("running", "The job runs already.");
-        if (button.isEmpty()) throw new Request.Bad("not_offered", "The Prepare card offers no Resume or Retry now: " + Up.jobText(job, "state") + ".");
+        if (button.equals("暂停")) throw new Request.Bad("running", "任务已在运行中。");
+        if (button.isEmpty()) throw new Request.Bad("not_offered", "「准备」卡片当前没有「继续」或「重试」可按：" + Up.jobText(job, "state") + ".");
         watch();
         String[] d;
         try { Up.panelGoOrPause(panel); } finally { d = watched(); }
         if (d != null) throw refusal(d);
-        res.ok("The card's " + button + " was pressed.").put("button", button);
+        res.ok("卡片上的 " + button + " 按钮已按下。").put("button", button);
     }
 
     private static void screensOff(Activity a, Result res) throws Request.Bad, ReflectiveOperationException {
         Object job = Up.job(app);
         boolean builds = BuildPipeline.busy() || job != null && "running".equals(Up.jobText(job, "state"));   // busy: a game builds, or the build queue waits to build the next (issue #348), as Home shows the button
-        if (!builds) throw new Request.Bad("nothing_builds", "Screens off is for a running build: nothing builds now.");
+        if (!builds) throw new Request.Bad("nothing_builds", "熄屏功能仅用于构建进行时：当前没有正在构建的任务。");
         ScreensOff.show(a);
-        if (!ScreensOff.on()) throw new Request.Bad("refused", "The screens could not be covered.");
-        res.ok("The screens are black while it builds. A tap, a pad button or screens_off with on=false brings them back.");
+        if (!ScreensOff.on()) throw new Request.Bad("refused", "无法遮盖屏幕。");
+        res.ok("构建期间屏幕将保持黑屏。轻点屏幕、按手柄按键，或使用带 on=false 的 screens_off 命令即可恢复。");
     }
 }

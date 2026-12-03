@@ -174,7 +174,7 @@ public final class Updates {
         Install.abandon(c);
         File old = new File(c.getCacheDir(), "updates");   // where 0.1.10 and older kept a download
         File[] l = old.listFiles();
-        if (l != null) { for (File f : l) if (!f.delete()) Log.w(TAG, "could not delete " + f); old.delete(); }
+        if (l != null) { for (File f : l) if (!f.delete()) Log.w(TAG, "无法删除 " + f); old.delete(); }
         ApkDownload.Want w = ApkDownload.kept(dir(c));
         if (w == null || w.tag.equals(prefs(c).getString("installing", null)) && BuildConfig.VERSION_NAME.equals(prefs(c).getString("installing_version", null))) ApkDownload.clear(dir(c));
     }
@@ -286,7 +286,7 @@ public final class Updates {
             Problem bad = null;
             File apk = ApkDownload.apk(dir(app));
             try {
-                if (!apk.isFile() || apk.length() != o.apk.size) throw new Problem(Problem.Why.MISMATCH, "the file is gone");   // Android may empty the cache
+                if (!apk.isFile() || apk.length() != o.apk.size) throw new Problem(Problem.Why.MISMATCH, "文件已丢失");   // Android may empty the cache
                 Install.check(app, apk);
                 Install.commit(app, apk, o.apk.sha256, TOLD);
             }
@@ -348,7 +348,7 @@ public final class Updates {
 
     private static void open(Activity a, Intent i) {
         try { a.startActivity(i); }
-        catch (RuntimeException e) { android.widget.Toast.makeText(a, "This device has no app for that.", android.widget.Toast.LENGTH_LONG).show(); }
+        catch (RuntimeException e) { android.widget.Toast.makeText(a, "这台设备上没有能打开它的应用。", android.widget.Toast.LENGTH_LONG).show(); }
     }
 
     // ---- What's new in the version in hand

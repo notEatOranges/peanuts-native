@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The part of dm/tools/log_digest.py the "The game stopped unexpectedly" notice needs (pure Java: dm/tools/tests/test_android_logdigest.py runs it on the JVM and checks
+ * The part of dm/tools/log_digest.py the "游戏意外停止" notice needs (pure Java: dm/tools/tests/test_android_logdigest.py runs it on the JVM and checks
  * its text against the Python tool's on the same logs). It reads the end of the run's log (the last TAIL_BYTES, line numbers counted from the start of the file) with the
  * tool's own tables, dm/tools/log_rules.tsv and dm/tools/log_noise.tsv, which build.gradle copies into the APK's assets (digest/), and gives the tool's verdict (its kind,
  * label, sentence and likely cause: the first rule of the verdict's kind that a line matched, with its doc link), the crash block and the [RED] / error line groups, as
@@ -201,7 +201,7 @@ final class LogDigest {
     boolean advSeen;
     static final Pattern ADV_RX = Pattern.compile("^(?:\\[nxlaunch\\] )*\\[adv\\] (.*)$");
     static final int MAX_ADV = 300;
-    static final String ADV_TITLE = "Settings changed from the defaults";
+    static final String ADV_TITLE = "与默认值不同的设置";
 
     LogDigest(List<Row> rules, List<Row> noise) { this.rules = rules; this.noise = noise; }
 
@@ -324,36 +324,36 @@ final class LogDigest {
         boolean crashed = crash != null || "native".equals(st) || reason == R_CRASH_NATIVE;
         Verdict v = new Verdict();
         int rule = -1;
-        if ("stopped".equals(st) || reason == 10 || reason == 11 || reason == 15 || reason == 16) set(v, "stopped", "stopped by the player", null);
-        else if (gpu >= 0) { set(v, "driver_lost", "driver lost", ExitNotice.GPU); rule = gpu; }
-        else if ("java".equals(st) || reason == R_CRASH || java != null) { set(v, "java_crash", "crashed (the app)", ExitNotice.JAVA); rule = firstRule("crash"); }
-        else if (crashed && hang >= 0 && crash != null && crash.sig != null && crash.sig == 14) { set(v, "hang", "hang (watchdog)", rules.get(hang).cause); rule = hang; }
+        if ("stopped".equals(st) || reason == 10 || reason == 11 || reason == 15 || reason == 16) set(v, "stopped", "玩家主动停止", null);
+        else if (gpu >= 0) { set(v, "driver_lost", "驱动丢失", ExitNotice.GPU); rule = gpu; }
+        else if ("java".equals(st) || reason == R_CRASH || java != null) { set(v, "java_crash", "应用崩溃", ExitNotice.JAVA); rule = firstRule("crash"); }
+        else if (crashed && hang >= 0 && crash != null && crash.sig != null && crash.sig == 14) { set(v, "hang", "卡死（看门狗）", rules.get(hang).cause); rule = hang; }
         else if (crashed) {
-            if (oom >= 0) { set(v, "out_of_memory", "out of memory", ExitNotice.MEMORY); rule = oom; }
-            else if (fatal >= 0) { set(v, "host_fatal", "host FATAL", ExitNotice.FATAL); rule = fatal; }
-            else { set(v, "crashed", "crashed", ExitNotice.NATIVE); rule = firstRule("crash"); }
+            if (oom >= 0) { set(v, "out_of_memory", "内存不足", ExitNotice.MEMORY); rule = oom; }
+            else if (fatal >= 0) { set(v, "host_fatal", "宿主致命错误", ExitNotice.FATAL); rule = fatal; }
+            else { set(v, "crashed", "已崩溃", ExitNotice.NATIVE); rule = firstRule("crash"); }
         }
-        else if (hang >= 0 && rules.get(hang).id.equals("watchdog")) { set(v, "hang", "hang (watchdog)", rules.get(hang).cause); rule = hang; }
+        else if (hang >= 0 && rules.get(hang).id.equals("watchdog")) { set(v, "hang", "卡死（看门狗）", rules.get(hang).cause); rule = hang; }
         else if ("host_exit".equals(st)) {
-            if ("0".equals(rec.getOrDefault("rc", "0"))) set(v, "normal_exit", "ran and exited normally", null);
-            else { set(v, "host_error", "host error", ExitNotice.HOST_ERROR); rule = fatal; }
+            if ("0".equals(rec.getOrDefault("rc", "0"))) set(v, "normal_exit", "正常运行并退出", null);
+            else { set(v, "host_error", "宿主错误", ExitNotice.HOST_ERROR); rule = fatal; }
         }
-        else if (lmk) { set(v, "out_of_memory", "out of memory", background ? ExitNotice.MEMORY_BG : ExitNotice.MEMORY); rule = oom; }
-        else if (reason == R_ANR) set(v, "anr", "not responding", ExitNotice.ANR_TEXT);
-        else if (reason == R_RESOURCES) set(v, "killed", "killed by Android", ExitNotice.RESOURCES);
+        else if (lmk) { set(v, "out_of_memory", "内存不足", background ? ExitNotice.MEMORY_BG : ExitNotice.MEMORY); rule = oom; }
+        else if (reason == R_ANR) set(v, "anr", "无响应", ExitNotice.ANR_TEXT);
+        else if (reason == R_RESOURCES) set(v, "killed", "被 Android 终止", ExitNotice.RESOURCES);
         else if (reason == R_SIGNALED)
-            set(v, "killed", "killed by Android", background && status == 9 ? ExitNotice.MEMORY_BG : status == 9 ? ExitNotice.KILLED : ExitNotice.NATIVE);
-        else if (fatal >= 0) { set(v, "host_fatal", "host FATAL", ExitNotice.FATAL); rule = fatal; }
-        else if (graceful > 0) set(v, "normal_exit", "ran and exited normally", null);
-        else if (reason == R_EXIT_SELF && status != 0) set(v, "host_error", "host error", ExitNotice.HOST_ERROR);
-        else set(v, "cut_short", "log cut short", ExitNotice.UNKNOWN_TEXT + " The log ends without an exit line (stopped from outside, or the log was cut).");
+            set(v, "killed", "被 Android 终止", background && status == 9 ? ExitNotice.MEMORY_BG : status == 9 ? ExitNotice.KILLED : ExitNotice.NATIVE);
+        else if (fatal >= 0) { set(v, "host_fatal", "宿主致命错误", ExitNotice.FATAL); rule = fatal; }
+        else if (graceful > 0) set(v, "normal_exit", "正常运行并退出", null);
+        else if (reason == R_EXIT_SELF && status != 0) set(v, "host_error", "宿主错误", ExitNotice.HOST_ERROR);
+        else set(v, "cut_short", "日志中断", ExitNotice.UNKNOWN_TEXT + " 日志在没有退出记录的情况下结束（被外部停止，或日志被截断）。");
         if (rule >= 0) {
             Row r = rules.get(rule);
             v.rule = r.id; v.cause = r.cause; v.meaning = r.meaning; v.doc = r.doc; v.line = hits.get(rule).first;
         }
         int last = -1;
         for (int i = 0; i < stage.length; i++) if (stage[i]) last = i + 1;
-        if (v.kind.equals("cut_short") && last > 0 && last < 8) v.sentence += " It stopped before stage " + (last + 1) + ".";
+        if (v.kind.equals("cut_short") && last > 0 && last < 8) v.sentence += " 它在第 " + (last + 1) + " 阶段之前停止。";
         return v;
     }
 

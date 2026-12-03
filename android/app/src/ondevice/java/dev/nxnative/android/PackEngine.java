@@ -148,7 +148,7 @@ final class PackNative {
             loaded = true;
         }
         int rc = init0(new File(dir, "python").getPath());
-        if (rc != 0) throw new IOException("Python did not start (home " + new File(dir, "python") + ", dm_pack_init " + rc + "; logcat has its reason)");
+        if (rc != 0) throw new IOException("Python 未能启动（home " + new File(dir, "python") + "，dm_pack_init " + rc + "；原因见 logcat）");
         root = dir;
         return root;
     }

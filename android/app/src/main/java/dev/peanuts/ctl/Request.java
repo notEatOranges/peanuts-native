@@ -60,13 +60,13 @@ public final class Request {
         String v = str(key);
         if (v == null) return null;
         v = v.toLowerCase(Locale.ROOT);
-        if (!allowed.contains(v)) throw new Bad("bad_args", key + " is " + String.join(", ", allowed) + ", not " + v);
+        if (!allowed.contains(v)) throw new Bad("bad_args", key + "为 " + String.join(", ", allowed) + "，而非 " + v);
         return v;
     }
 
     public String need(String key) throws Bad {
         String v = str(key);
-        if (v == null) throw new Bad("bad_args", cmd + " needs -e " + key + " <value>");
+        if (v == null) throw new Bad("bad_args", cmd + " 命令需要 -e " + key + " <value>");
         return v;
     }
 
@@ -74,7 +74,7 @@ public final class Request {
     public String titleId(boolean required) throws Bad {
         String v = required ? need("title_id") : str("title_id");
         if (v == null) return null;
-        if (!v.matches("[0-9A-Fa-f]{16}")) throw new Bad("bad_args", "title_id is 16 hex digits, not " + v);
+        if (!v.matches("[0-9A-Fa-f]{16}")) throw new Bad("bad_args", "title_id 应为 16 位十六进制，而不是 " + v);
         return v.toUpperCase(Locale.ROOT);
     }
 
@@ -85,7 +85,7 @@ public final class Request {
         v = v.toLowerCase(Locale.ROOT);
         if (YES.contains(v)) return true;
         if (NO.contains(v)) return false;
-        throw new Bad("bad_args", key + " is on or off, not " + v);
+        throw new Bad("bad_args", key + " 的取值应为 on 或 off，而不是 " + v);
     }
 
     public boolean on(String key) throws Bad { return Boolean.TRUE.equals(flag(key)); }
@@ -118,9 +118,9 @@ public final class Request {
 
     /** Refuses a command this version does not have, or one whose arguments are missing or malformed */
     public void check() throws Bad {
-        if (cmd.isEmpty()) throw new Bad("bad_args", "no command: -e cmd <name> (" + String.join(", ", COMMANDS) + ")");
-        if (!COMMANDS.contains(cmd)) throw new Bad("unknown_command", cmd + " is not a command (" + String.join(", ", COMMANDS) + ")");
-        if (id != null && id.length() > 64) throw new Bad("bad_args", "id is at most 64 characters");
+        if (cmd.isEmpty()) throw new Bad("bad_args", "缺少命令：-e cmd <name>（可用：" + String.join(", ", COMMANDS) + ")");
+        if (!COMMANDS.contains(cmd)) throw new Bad("unknown_command", cmd + " 不是有效命令（可用：" + String.join(", ", COMMANDS) + ")");
+        if (id != null && id.length() > 64) throw new Bad("bad_args", "id 最长 64 个字符");
         flag("force");
         switch (cmd) {
             case "nav": {
@@ -153,21 +153,21 @@ public final class Request {
                 String a = action();
                 if (a.equals("ctl")) {
                     String line = need("line");
-                    if (line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) throw new Bad("bad_args", "line is one line");
+                    if (line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) throw new Bad("bad_args", "line 只能是单行内容");
                 } else if (a.equals("stop")) {
-                    if (!on("confirm")) throw new Bad("needs_confirm", "game stop ends the game and unsaved progress is lost: add -e confirm true");
+                    if (!on("confirm")) throw new Bad("needs_confirm", "game stop 会结束游戏，未保存的进度将丢失：请附加 -e confirm true");
                 } else GameLive.check(this, a);
                 titleId(false);   // the live controls: refused when another game runs
                 break;
             }
-            case "screens_off": if (flag("on") == null) throw new Bad("bad_args", "screens_off needs -e on true or -e on false"); break;
+            case "screens_off": if (flag("on") == null) throw new Bad("bad_args", "screens_off 需要 -e on true 或 -e on false"); break;
             case "set": need("key"); need("value"); titleId(false); break;
             case "companion": {
                 String a = action();
-                if (str("path") != null && !a.equals("install")) throw new Bad("bad_args", "path is for do=install only: a companion from a file on the device");
+                if (str("path") != null && !a.equals("install")) throw new Bad("bad_args", "path 仅用于 do=install：用于安装设备上文件中的副屏伴侣");
                 titleId(!a.equals("list") && str("path") == null);   // a file names its game; title_id with it must be that game
                 if (str("path") != null) flag("confirm");   // an older version than the installed one wants confirm (CompanionCmd: needs_confirm)
-                if (a.equals("remove") && !on("confirm")) throw new Bad("needs_confirm", "companion remove deletes the game's companion package: add -e confirm true");
+                if (a.equals("remove") && !on("confirm")) throw new Bad("needs_confirm", "companion remove 会删除游戏的副屏伴侣包：请附加 -e confirm true");
                 break;
             }
             default: break;

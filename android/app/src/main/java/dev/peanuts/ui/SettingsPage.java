@@ -214,7 +214,7 @@ public final class SettingsPage {
     }
 
     /**
-     * A tablet's Settings opens on an overview of its sections, as a page of its own: Back to Home, "Settings" and the search, then the ten sections as
+     * A tablet's Settings opens on an overview of its sections, as a page of its own: Back to Home, "设置" and the search, then the ten sections as
      * tiles across the screen, each its icon, its name and what it holds; a tile opens the section's page, and Back from there comes back to the tiles
      */
     private static LinearLayout hub(Activity a) {
@@ -223,11 +223,11 @@ public final class SettingsPage {
         LinearLayout h = PUi.row(a);
         h.setMinimumHeight(PUi.dp(a, 56));
         h.addView(PUi.back(a, v -> back(a)));
-        TextView title = PUi.title(a, "Settings");
+        TextView title = PUi.title(a, "设置");
         title.setAccessibilityHeading(true);
         title.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 8), 0);
         h.addView(title, PUi.weight());
-        h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
+        h.addView(iconButton(a, "search", R.drawable.ic_search, "搜索设置", v -> openSearch(a)));
         col.addView(h);
         int avail = Math.min(a.getResources().getConfiguration().screenWidthDp, PAGE_DP) - 40;
         int cols = Math.max(3, Math.min(5, avail / 160));
@@ -405,7 +405,7 @@ public final class SettingsPage {
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(top(a, s));
         if (!wide) PUi.add(col, line(a, s.line, 13), 4);
-        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("Check for updates"), () -> press("Questions and answers")); return col; }   // a tablet: About in two columns, as on a wide screen
+        if (s.key.equals("about")) { AboutPage.fill(a, col, wide || tablet, buildTag, () -> press("检查更新"), () -> press("常见问答")); return col; }   // a tablet: About in two columns, as on a wide screen
         if (s.key.equals("users")) {   // the users as cards, Who's playing? and the Miis (dev.peanuts.users); a tablet: four a row
             LinearLayout more = new LinearLayout(a);   // then the section's other groups (amiibo): UsersPage puts them back at its end each time it draws anew
             more.setOrientation(LinearLayout.VERTICAL);
@@ -423,7 +423,7 @@ public final class SettingsPage {
     }
 
     /** The groups of Settings › Users that the users' part draws itself (its Users cards, Who's playing? and the Miis) */
-    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("Users", "Miis");
+    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("用户", "Mii");
 
     /** The section's groups in the table's order, each a heading over a card of its rows, into into, but those in skip; first: nothing above yet. Still first */
     private static boolean cards(Activity a, SettingsSections.Section s, Map<String, List<Item>> groups, LinearLayout into, boolean first, java.util.Collection<String> skip) {
@@ -442,20 +442,20 @@ public final class SettingsPage {
         return first;
     }
 
-    /** The top of a section's page: wide, its title over its line; a phone, the menu button, the title over "Settings" */
+    /** The top of a section's page: wide, its title over its line; a phone, the menu button, the title over "设置" */
     private static View top(Activity a, SettingsSections.Section s) {
         LinearLayout h = PUi.row(a);
-        h.setMinimumHeight(PUi.dp(a, wide ? 48 : 56));   // wide: level with the sidebar's Back and "Settings"
-        if (!wide) h.addView(tablet ? PUi.back(a, v -> toHub()) : iconButton(a, "menu", R.drawable.ic_more, "Sections of Settings", v -> openDrawer(a)));
+        h.setMinimumHeight(PUi.dp(a, wide ? 48 : 56));   // wide: level with the sidebar's Back and "设置"
+        if (!wide) h.addView(tablet ? PUi.back(a, v -> toHub()) : iconButton(a, "menu", R.drawable.ic_more, "设置分区", v -> openDrawer(a)));
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(PUi.dp(a, wide ? 4 : 14), 0, PUi.dp(a, 8), 0);
         TextView title = wide ? PUi.heading(a, s.label) : PUi.text(a, s.label, 22, R.color.bn_text, 800);
         title.setAccessibilityHeading(true);
         t.addView(title);
-        t.addView(wide ? line(a, s.line, 13) : line(a, "Settings", 12));
+        t.addView(wide ? line(a, s.line, 13) : line(a, "设置", 12));
         h.addView(t, PUi.weight());
-        h.addView(iconButton(a, "search", R.drawable.ic_search, "Search settings", v -> openSearch(a)));
+        h.addView(iconButton(a, "search", R.drawable.ic_search, "搜索设置", v -> openSearch(a)));
         return h;
     }
 
@@ -578,7 +578,7 @@ public final class SettingsPage {
 
     // ---- Wide: the sidebar ----
 
-    /** The sidebar at the left of upstream's scrolling column, in the same width and gutter (Ui.page's): Back and "Settings", then the entries in a card */
+    /** The sidebar at the left of upstream's scrolling column, in the same width and gutter (Ui.page's): Back and "设置", then the entries in a card */
     private static void sidebar(Activity a, LinearLayout content) {
         if (!(content.getParent() instanceof ScrollView) || !(content.getParent().getParent() instanceof FrameLayout)) return;
         ScrollView scroll = (ScrollView) content.getParent();
@@ -593,7 +593,7 @@ public final class SettingsPage {
         LinearLayout h = PUi.row(a);
         h.setMinimumHeight(PUi.dp(a, 48));
         h.addView(PUi.back(a, v -> back(a)));
-        TextView title = PUi.title(a, "Settings");
+        TextView title = PUi.title(a, "设置");
         title.setAccessibilityHeading(true);
         title.setPadding(PUi.dp(a, 12), 0, 0, 0);
         h.addView(title, PUi.weight());
@@ -782,7 +782,7 @@ public final class SettingsPage {
      */
     static void adopt(View row, String title) {
         if (pane == null || owner == null || owner != row.getContext()) return;
-        SettingsSections.Place p = SettingsSections.place(title, "Library");
+        SettingsSections.Place p = SettingsSections.place(title, "游戏库");
         likeUpstream(row);
         places.put(row, new Explained(title, p));
         rowIcon(row);
@@ -892,7 +892,7 @@ public final class SettingsPage {
         e.icon = icon(s);
         e.title = s.label;
         if (s.key.equals("about")) e.cracked = Cracked.total(a);   // About: Peanuts cracked, big
-        e.place = "Settings";
+        e.place = "设置";
         e.text = s.line;
         e.rows = new ArrayList<>();
         LinearLayout page = pages.get(key);
@@ -905,7 +905,7 @@ public final class SettingsPage {
                 if (x == null || r.getVisibility() != View.VISIBLE) continue;
                 android.widget.Switch sw = toggle(r);
                 TextView v = value(r);
-                CharSequence shown = sw != null ? (sw.isChecked() ? "On" : "Off") : v != null && v.getVisibility() == View.VISIBLE ? v.getText() : "";
+                CharSequence shown = sw != null ? (sw.isChecked() ? "开" : "关") : v != null && v.getVisibility() == View.VISIBLE ? v.getText() : "";
                 e.rows.add(new CharSequence[] {x.title, shown});
             }
         }
@@ -926,7 +926,7 @@ public final class SettingsPage {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         android.widget.EditText q = new android.widget.EditText(a);
-        q.setHint("Search every setting");
+        q.setHint("搜索所有设置");
         q.setTextSize(15);
         q.setSingleLine(true);
         q.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -942,7 +942,7 @@ public final class SettingsPage {
         LinearLayout results = new LinearLayout(a);
         results.setOrientation(LinearLayout.VERTICAL);
         PUi.add(box, results, 4);
-        android.app.AlertDialog d = PUi.sheet(a, "Search settings", box).setNegativeButton("Close", null).create();
+        android.app.AlertDialog d = PUi.sheet(a, "搜索设置", box).setNegativeButton("关闭", null).create();
         q.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence x, int st, int c, int af) {}
             @Override public void onTextChanged(CharSequence x, int st, int b, int c) {}
@@ -970,7 +970,7 @@ public final class SettingsPage {
     private static void results(Activity a, android.app.AlertDialog d, LinearLayout out, String query) {
         out.removeAllViews();
         if (SettingsSearch.words(query).length == 0) {
-            PUi.add(out, PUi.small(a, "A row's name, a word of what it does or its value. Advanced's switches are found too."), 8);
+            PUi.add(out, PUi.small(a, "行的名称、描述功能的词或其取值。“高级”中的开关也能搜到。"), 8);
             return;
         }
         List<View> rows = new ArrayList<>();
@@ -994,7 +994,7 @@ public final class SettingsPage {
         }
         List<Integer> hits = SettingsSearch.find(titles, texts, query);
         if (!hits.isEmpty()) {
-            PUi.add(out, PUi.section(a, "Settings"), 12);
+            PUi.add(out, PUi.section(a, "设置"), 12);
             LinearLayout card = PUi.add(out, PUi.listCard(a), 6);
             for (int i : hits) {
                 View row = rows.get(i);
@@ -1008,25 +1008,25 @@ public final class SettingsPage {
         }
         List<AdvancedPort.Hit> adv = AdvancedPort.find(a, query);
         if (!adv.isEmpty()) {
-            PUi.add(out, PUi.section(a, "Advanced"), 16);
+            PUi.add(out, PUi.section(a, "高级"), 16);
             LinearLayout card = PUi.add(out, PUi.listCard(a), 6);
             int shown = Math.min(adv.size(), 5);
             for (int i = 0; i < shown; i++) {
                 AdvancedPort.Hit h = adv.get(i);
                 PUi.Setting r = new PUi.Setting(a, "", h.title, v -> { d.dismiss(); AdvancedPort.open(a, query); })
-                        .value(h.tryIf.isEmpty() ? null : "Try this if " + h.tryIf + ".").chevron(a);
+                        .value(h.tryIf.isEmpty() ? null : "适用情况：" + h.tryIf + ".").chevron(a);
                 likeUpstream(r.view);
                 tileIcon(r.view, "settings");
                 card.addView(r.view);
             }
             if (adv.size() > shown) {
-                PUi.Setting more = new PUi.Setting(a, "", "All " + adv.size() + " in Advanced", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
+                PUi.Setting more = new PUi.Setting(a, "", "全部 " + adv.size() + " 项（在“高级”中）", v -> { d.dismiss(); AdvancedPort.open(a, query); }).chevron(a);
                 likeUpstream(more.view);
                 tileIcon(more.view, "search");
                 card.addView(more.view);
             }
         }
-        if (hits.isEmpty() && adv.isEmpty()) PUi.add(out, PUi.small(a, "Nothing matches. Try another word, or a word of what the setting does."), 8);
+        if (hits.isEmpty() && adv.isEmpty()) PUi.add(out, PUi.small(a, "没有匹配项。请换一个词，或改用描述该设置功能的词。"), 8);
     }
 
     /** A row found by the search: its section shows, scrolled to the row, the focus on it (a controller) or a calm highlight (touch), and it is explained */
@@ -1073,7 +1073,7 @@ public final class SettingsPage {
 
     // ---- A phone: the drawer ----
 
-    /** The drawer of the sections, over the page from the left: the app's badge, "Settings" and the version, a close button, the entries */
+    /** The drawer of the sections, over the page from the left: the app's badge, "设置" and the version, a close button, the entries */
     private static void openDrawer(Activity a) {
         if (drawer != null && drawer.isShowing()) return;
         Dialog d = new Dialog(a);
@@ -1093,10 +1093,10 @@ public final class SettingsPage {
         LinearLayout t = new LinearLayout(a);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
-        t.addView(PUi.text(a, "Settings", 22, R.color.bn_text, 800));
+        t.addView(PUi.text(a, "设置", 22, R.color.bn_text, 800));
         t.addView(PUi.text(a, dev.nxnative.android.BuildConfig.NX_PEANUTS_ID.isEmpty() ? "" : dev.nxnative.android.BuildConfig.NX_PEANUTS_ID, 12, R.color.bn_text_2, 400));
         h.addView(t, PUi.weight());
-        ImageView close = iconButton(a, "close", R.drawable.ic_back, "Close", v -> d.cancel());
+        ImageView close = iconButton(a, "close", R.drawable.ic_back, "关闭", v -> d.cancel());
         close.setLayoutParams(new LinearLayout.LayoutParams(PUi.dp(a, 40), PUi.dp(a, 40)));
         h.addView(close);
         panel.addView(h);

@@ -72,7 +72,7 @@ public final class VariantMerge {
                 if (!Arrays.equals(out, ours)) {
                     File dst = new File(stage, rel);
                     File parent = dst.getParentFile();
-                    if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot make " + parent);
+                    if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
                     File tmp = new File(dst.getPath() + ".partial");
                     Files.write(tmp.toPath(), out);
                     Files.move(tmp.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING);
@@ -114,7 +114,7 @@ public final class VariantMerge {
             if (depth < 8 && Sarc.is(b) && Sarc.is(o) && Sarc.is(t)) { sarc(path, b, o, t, depth); return; }
             if (Byml.is(b) && Byml.is(o) && Byml.is(t)) { byml(path, b, o, t); return; }
             if (b.len == o.len && b.len == t.len) { runs(path, b, o, t); return; }
-            miss((path.isEmpty() ? "the file" : path) + " has another size");
+            miss((path.isEmpty() ? "该文件" : path) + " has another size");
         }
 
         private void sarc(String path, Span b, Span o, Span t, int depth) {

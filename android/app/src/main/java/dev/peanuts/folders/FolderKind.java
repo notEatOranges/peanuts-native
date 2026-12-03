@@ -26,9 +26,9 @@ public final class FolderKind {
         /** The folder's line under its path in Settings, or null for the path alone */
         default CharSequence state(Context c, String path) { return null; }
         /** The word on the folder sheet's remove button */
-        default String removeLabel() { return "Remove"; }
+        default String removeLabel() { return "移除"; }
         /** What the folder sheet says of its remove button, under the folder */
-        default CharSequence removeNote() { return "Remove takes the folder off the list. The files in it stay where they are."; }
+        default CharSequence removeNote() { return "移除只是将该文件夹从列表中删除。其中的文件保持原位。"; }
         /** What the folder sheet says about the folder, under its path; null for the kind's own line */
         default CharSequence sheetLine(Context c, String path) { return null; }
         /** Settings › Library built its rows: refresh redraws them, for a kind whose state line changes by itself (a folder it fills in the background) */
@@ -36,13 +36,13 @@ public final class FolderKind {
         /** The launcher is in front again (LibrarySettings.resume: back from Android's All files access page, say) */
         default void resumed(Activity a) {}
         /** Why the app asks for All files access after the folder was picked without it */
-        default CharSequence accessNeed(String path) { return "The app needs All files access to read " + path + ". Allow it, then come back."; }
+        default CharSequence accessNeed(String path) { return "应用需要“所有文件访问”权限才能读取 " + path + "。请允许后返回。"; }
     }
 
     /** No hooks: the list is all there is */
     public static final Hooks PLAIN = new Hooks() {};
 
-    /** key: for the control interface and tests; title: a folder's row ("Game folder"); label: the Add sheet's choice ("Games"); icon: a pi_* drawable's name;
+    /** key: for the control interface and tests; title: a folder's row ("游戏文件夹"); label: the Add sheet's choice ("游戏"); icon: a pi_* drawable's name;
      *  line: the Add sheet's line for the kind; about: what the folder sheet says of a folder of this kind; pick: the picker's toast */
     public final String key, title, label, icon, line, about, pick;
     /** The folder picker's request code (MainActivity.onActivityResult to LibrarySettings.result) */

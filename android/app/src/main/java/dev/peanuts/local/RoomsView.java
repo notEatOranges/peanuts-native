@@ -27,12 +27,12 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Peanuts Local: "Rooms nearby" (DESIGN 6.3, CONTRACT C7, the canvas' P3, P4 and T3), the list on the "Join a room" page. One row per room on this network:
+ * Peanuts Local: "附近的房间" (DESIGN 6.3, CONTRACT C7, the canvas' P3, P4 and T3), the list on the "加入房间" page. One row per room on this network:
  * the game's cover, "Lena's room", "2 of 8 players", and on the right a check when it can be joined, else what stands in the way ("Other version: 4.0.0.
  * Yours: 4.0.1", "Different mods", "Build first", "Not in your games"). This game's rooms first under its name, other games' rooms after them under "Other
  * games"; a room of a game that is not in the library, or of another Peanuts protocol, greyed. Browses while the view is attached to a window. A tap on a
  * room that can be joined probes it (RoomBrowser.reachable) and hands it to onPick only when it answers; a tap on any other room says why it cannot be
- * joined (P6). "Join with code or address" is the page's own.
+ * joined (P6). "用房间码或地址加入" is the page's own.
  */
 public final class RoomsView {
     private RoomsView() {}
@@ -130,7 +130,7 @@ public final class RoomsView {
             list = new LinearLayout(a);
             list.setOrientation(LinearLayout.VERTICAL);
             root.addView(list, PUi.fill());
-            empty = new LinearLayout(a);   // P4: an icon, "No rooms on this Wi-Fi yet" and when one shows up
+            empty = new LinearLayout(a);   // P4: an icon, "此 Wi-Fi 上还没有房间" and when one shows up
             empty.setOrientation(LinearLayout.VERTICAL);
             empty.setGravity(Gravity.CENTER_HORIZONTAL);
             empty.setPadding(PUi.dp(a, 10), PUi.dp(a, 26), PUi.dp(a, 10), PUi.dp(a, 8));
@@ -143,12 +143,12 @@ public final class RoomsView {
             TextView et = PUi.text(a, LocalText.NO_ROOMS, 17, R.color.bn_text, 700);
             et.setGravity(Gravity.CENTER);
             PUi.add(empty, et, 10, PUi.wrap());
-            emptyText = PUi.small(a, LocalText.empty("this game"));
+            emptyText = PUi.small(a, LocalText.empty("此游戏"));
             emptyText.setGravity(Gravity.CENTER);
             PUi.add(empty, emptyText, 6);
             empty.setVisibility(View.GONE);
             root.addView(empty, PUi.fill());
-            more = PUi.row(a);   // P3: "Looking for more rooms" under the list, while it browses
+            more = PUi.row(a);   // P3: "正在寻找更多房间" under the list, while it browses
             looking = new ProgressBar(a, null, android.R.attr.progressBarStyleSmall);
             looking.setIndeterminate(true);
             looking.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -178,7 +178,7 @@ public final class RoomsView {
                     here = l;
                     names = n;
                     built = b;
-                    emptyText.setText(LocalText.empty(gameName(titleId, "this game")));
+                    emptyText.setText(LocalText.empty(gameName(titleId, "此游戏")));
                     browser.start();
                     render();
                 });
@@ -222,7 +222,7 @@ public final class RoomsView {
             List<RoomBrowser.Found> mine = new ArrayList<>(), other = new ArrayList<>();
             for (RoomBrowser.Found f : rooms) (titleId.equals(f.txt.titleId) ? mine : other).add(f);
             if (!mine.isEmpty()) {
-                PUi.add(list, LocalPage.label(a, gameName(titleId, "This game")), 0);
+                PUi.add(list, LocalPage.label(a, gameName(titleId, "此游戏")), 0);
                 for (RoomBrowser.Found f : mine) PUi.add(list, row(f), 10);
             }
             if (!other.isEmpty()) {
@@ -275,7 +275,7 @@ public final class RoomsView {
             wait.setVisibility(View.GONE);
             end.addView(wait, new FrameLayout.LayoutParams(PUi.dp(a, 24), PUi.dp(a, 24), Gravity.CENTER));
             r.addView(end);
-            r.setContentDescription(title + ", " + sub + ", " + (state == null ? "can join" : state));
+            r.setContentDescription(title + ", " + sub + ", " + (state == null ? "可加入" : state));
             if (grey) r.setAlpha(0.62f);
             r.setFocusable(true);
             r.setClickable(true);
@@ -295,10 +295,10 @@ public final class RoomsView {
         String state(Room room, boolean inLibrary) {
             switch (room.compat) {
                 case OTHER_PROTOCOL: return newer(room) ? "Needs a newer Peanuts" : "Host needs to update Peanuts";
-                case OTHER_GAME: return !inLibrary ? "Not in your games" : built.contains(room.titleId) ? "Other game" : "Build first";
-                case NOT_BUILT: return "Build first";
+                case OTHER_GAME: return !inLibrary ? "Not in your games" : built.contains(room.titleId) ? "Other game" : "需先构建";
+                case NOT_BUILT: return "需先构建";
                 case OTHER_VERSION: return LocalText.otherVersion(room.display, here.display);
-                case OTHER_MODS: return "Different mods";
+                case OTHER_MODS: return "Mod 不同";
                 default: return room.joinable() ? null : "Full";
             }
         }

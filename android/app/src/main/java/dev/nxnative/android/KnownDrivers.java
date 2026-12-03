@@ -68,18 +68,18 @@ final class KnownDrivers {
     }
 
     /** The pickers' line for it */
-    static String pickerText(Bad b) { return b.name + ": draws broken on this phone (striped picture, broken menus). Use another driver."; }
+    static String pickerText(Bad b) { return b.name + "：在此手机上绘制异常（画面出现条纹、菜单显示破损）。请改用其他驱动。"; }
 
-    static final String NOTICE_TITLE = "GPU driver problem";
+    static final String NOTICE_TITLE = "GPU 驱动问题";
 
     /** The notice when a game starts with it */
     static String notice(Bad b) {
-        return "This GPU driver draws broken on this phone: the picture and the app's own screens can be striped or blink. " + b.instead + " or another driver works.";
+        return "此 GPU 驱动在此手机上绘制异常：游戏画面和应用自身界面可能出现条纹或闪烁。 " + b.instead + " 或其他驱动可正常工作。";
     }
 
     /** The game's log line (label: the driver as the launcher names it, null when another driver than the launcher's pick was checked) */
     static String logLine(Bad b, String label) {
-        return "[RED] GPU driver: " + (label != null ? label + " is " : "") + "a known broken build, " + b.name + " (Mesa git-" + b.build + ") on " + b.where
+        return "[RED] GPU driver: " + (label != null ? label + "为 " : "") + "a known broken build, " + b.name + " (Mesa git-" + b.build + ") on " + b.where
                 + ": the picture and the app's own screens can be striped or blink; " + b.instead + " or another driver works";
     }
 }

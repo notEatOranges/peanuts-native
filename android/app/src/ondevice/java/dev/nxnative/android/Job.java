@@ -30,7 +30,7 @@ import java.util.Locale;
 final class Job {
     static final int FORMAT = 2;   // 2: the shaders step writes the library too (vk_android_build.py's result cache); 1 had a library step of its own
     static final String[] STEPS = {"identify", "rewrite", "split", "shaders", "pack"};
-    static final String[] STEP_TEXT = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};   // PEANUTS: build text in the player's words (0.1.8)
+    static final String[] STEP_TEXT = {"正在检查游戏文件", "正在转换游戏代码", "正在查找着色器", "正在为本机制作着色器", "正在收尾"};   // PEANUTS: build text in the player's words (0.1.8)
     /** Each step's share of the progress bar, roughly its time on the phone (ONDEVICE.md "Time and power"); the shaders' share is counted by shader */
     private static final int[] WEIGHT = {1, 5, 12, 78, 4};
     static final int REWRITE = 1, SHADERS = 3, PACK = 4;
@@ -591,15 +591,15 @@ final class Job {
     /** "about 12 min left", "about 1 h 05 min left", "under a minute left"; "" while unknown */
     static String etaText(long s) {
         if (s < 0) return "";
-        if (s < 60) return "under a minute left";
+        if (s < 60) return "剩余不足一分钟";
         long m = (s + 59) / 60;
-        return m < 60 ? "about " + m + " min left" : String.format(Locale.getDefault(), "about %d h %02d min left", m / 60, m % 60);
+        return m < 60 ? "预计剩余 " + m + " 分钟" : String.format(Locale.getDefault(), "预计剩余 %d 小时 %02d 分钟", m / 60, m % 60);
     }
 
     /** "1,234 of 22,782 · 21,548 left · about 35 min left": the status line and the notification */
     synchronized String shadersCountText() {
         String eta = etaText(shadersEta());
-        return String.format(Locale.getDefault(), "%,d of %,d, %,d left", shadersDone(), shadersTotal(), shadersLeft()) + (eta.isEmpty() ? "" : ", " + eta);   // PEANUTS: build text in the player's words (0.1.8)
+        return String.format(Locale.getDefault(), "%,d / %,d，还剩 %,d 个", shadersDone(), shadersTotal(), shadersLeft()) + (eta.isEmpty() ? "" : "，" + eta);   // PEANUTS: build text in the player's words (0.1.8)
     }
 
     /** The shaders step's main text: delta update reuse, up-to-date state, or count during translation */
@@ -607,14 +607,14 @@ final class Job {
         long done = shadersDone(), total = shadersTotal(), kept = shadersKept(), left = shadersLeft();
         String eta = etaText(shadersEta());
         if (total == 0 && (kept > 0 || "done".equals(stepState(STEPS[SHADERS])))) {
-            return "Shaders are up to date: nothing to make";   // PEANUTS: build text in the player's words (0.1.8)
+            return "着色器已是最新：无需制作";   // PEANUTS: build text in the player's words (0.1.8)
         }
         if (kept > 0) {
-            String base = String.format(Locale.getDefault(), "Making %,d new shaders (%,d kept from before)", total, kept);
+            String base = String.format(Locale.getDefault(), "正在制作 %,d 个新着色器（沿用此前 %,d 个）", total, kept);
             if (done > 0) {
-                base += String.format(Locale.getDefault(), ": %,d of %,d, %,d left", done, total, left);
+                base += String.format(Locale.getDefault(), "：%,d / %,d，还剩 %,d 个", done, total, left);
             }
-            if (!eta.isEmpty()) base += ", " + eta;
+            if (!eta.isEmpty()) base += "，" + eta;
             return base;
         }
         return STEP_TEXT[SHADERS] + ": " + shadersCountText();
@@ -635,8 +635,8 @@ final class Job {
             String stage = step(STEPS[i]).optString("stage");
             if (!note.isEmpty())   // after the translation the step's own name would mislead: "Writing the shader library: 120 of 720 MB"
                 return stage.equals("library") || stage.equals("check") || stage.equals("done") ? PrepareText.capital(note) : PrepareText.withNote(STEP_TEXT[i], note, "");
-            if (stage.equals("library") || stage.equals("done")) return "Saving the shaders";   // PEANUTS: build text in the player's words (0.1.8)
-            if (stage.equals("check")) return "Checking the saved shaders";
+            if (stage.equals("library") || stage.equals("done")) return "正在保存着色器";   // PEANUTS: build text in the player's words (0.1.8)
+            if (stage.equals("check")) return "正在检查已保存的着色器";
             if (keeping()) return PrepareText.keepText(stepDone(i), stepTotal(i));
             return shadersStepText();
         }
@@ -645,7 +645,7 @@ final class Job {
             String part = step(STEPS[i]).optString("stage");
             // the module being rewritten stays on the card while the rewriter's progress lines give its share (pack_android.py's "stage: rewriting main (1 of 3)")
             String what = step(STEPS[i]).optString("note");
-            String base = what.isEmpty() ? STEP_TEXT[i] + ", which takes a few minutes" : PrepareText.withNote(STEP_TEXT[i], what, "");   // PEANUTS: build text in the player's words (0.1.8)
+            String base = what.isEmpty() ? STEP_TEXT[i] + "，需要几分钟" : PrepareText.withNote(STEP_TEXT[i], what, "");   // PEANUTS: build text in the player's words (0.1.8)
             return part.equals("code") && t > 0 ? (what.isEmpty() ? STEP_TEXT[i] : base) + ", " + Math.min(100, d * 100 / t) + " %" : base;
         }
         if (!note.isEmpty()) return PrepareText.withNote(STEP_TEXT[i], note, "");
@@ -659,15 +659,15 @@ final class Job {
     /** One line for the screen and the notification: what the job is doing or why it stopped */
     synchronized String statusText(boolean serviceAlive) {
         String s = state();
-        String step = ", step " + (current() + 1) + " of " + STEPS.length;   // PEANUTS: build text in the player's words (0.1.8)
+        String step = "，第 " + (current() + 1) + " / " + STEPS.length + " 步";   // PEANUTS: build text in the player's words (0.1.8)
         switch (s) {
-            case "done": return "Ready to play.";
+            case "done": return "已可游玩。";
             case "failed": return PrepareText.failedText(STEP_TEXT[current()], error(), o.has("fix"));
-            case "pending": return "Not started yet.";
-            case "paused": return "Paused: " + reasonText(reason()) + ". " + stepText() + "." + (reasonDetail().isEmpty() ? "" : "\n" + capital(reasonDetail()) + ".")
-                    + (canGoOn() && serviceAlive ? (hotAgain() ? "\n" + PackPolicy.HOT_AGAIN : "\nIf the phone does not feel hot, tap Go on anyway.") : "");   // PEANUTS: build text in the player's words (0.1.8); hotAgain (#803)
+            case "pending": return "尚未开始。";
+            case "paused": return "已暂停：" + reasonText(reason()) + "。" + stepText() + "。" + (reasonDetail().isEmpty() ? "" : "\n" + capital(reasonDetail()) + "。")
+                    + (canGoOn() && serviceAlive ? (hotAgain() ? "\n" + PackPolicy.HOT_AGAIN : "\n若手机已不烫手，可点按「仍然继续」。") : "");   // PEANUTS: build text in the player's words (0.1.8); hotAgain (#803)
             case "running": return serviceAlive ? stepText() + step + quietText() + "."
-                    : "Stopped at " + PrepareText.lower(stepText()) + ". Tap Resume to go on from there.";
+                    : "已停在 " + stepText() + "。点按「继续」可从中断处继续。";
             default: return s;
         }
     }
@@ -676,15 +676,15 @@ final class Job {
 
     static String reasonText(String r) {
         switch (r) {
-            case "user": return "by you";
-            case "battery": return "the battery is below 20 %. Plug in the charger to go on";   // PEANUTS: build text in the player's words (0.1.8)
-            case "thermal": return "the phone is too hot. It goes on from where it stopped when it has cooled down";   // PEANUTS: #803
-            case "timeout": return "Android allows only so much background work a day. Open the app and tap Resume";
-            case "refused": return "Android did not let it start in the background. Open the app and tap Resume";
-            case "apk": return "the app was updated, so the shaders are made again";
-            case "hung": return "it made no progress, so it was stopped. Tap Resume to go on";   // PEANUTS: the build queue's watchdog (dev.peanuts.build.BuildWatch, Prepare.HUNG)
-            case "ended": return "its process ended and was not started again. Tap Resume to go on";   // PEANUTS: the same (Prepare.ENDED)
-            default: return r.isEmpty() ? "stopped" : r;
+            case "user": return "由你暂停";
+            case "battery": return "电量已低于 20 %。插上充电器以继续";   // PEANUTS: build text in the player's words (0.1.8)
+            case "thermal": return "手机过热。待其冷却后会从中断处继续";   // PEANUTS: #803
+            case "timeout": return "Android 每天只允许一定量的后台任务。请打开应用并点按「继续」";
+            case "refused": return "Android 未允许在后台启动任务。请打开应用并点按「继续」";
+            case "apk": return "应用已更新，因此着色器将重新制作";
+            case "hung": return "任务长时间无进展，已被停止。点按「继续」可继续";   // PEANUTS: the build queue's watchdog (dev.peanuts.build.BuildWatch, Prepare.HUNG)
+            case "ended": return "任务进程已结束且未再启动。点按「继续」可继续";   // PEANUTS: the same (Prepare.ENDED)
+            default: return r.isEmpty() ? "已停止" : r;
         }
     }
 

@@ -59,7 +59,7 @@ final class RewriteKey {
         variants.add(new ArrayList<>());
         for (String f : rewriter) {
             byte[] cur = tools.get("dm/tools/" + f);
-            if (cur == null) throw new IOException("the APK's tools have no dm/tools/" + f);
+            if (cur == null) throw new IOException("APK 内置工具缺少 dm/tools/" + f);
             List<byte[]> alt = new ArrayList<>();
             alt.add(cur);
             String pre = EQUIV + f + ".";   // <file>.<commit>
@@ -83,7 +83,7 @@ final class RewriteKey {
         byte[] pp = tools.get(gameDir + "patches.py");
         if (pp != null) part(all, "patches.py", pp);
         byte[] gt = tools.get(gameDir + "game.tsv");
-        if (gt == null) throw new IOException("the APK's tools have no " + gameDir + "game.tsv");
+        if (gt == null) throw new IOException("APK 内置工具缺少 " + gameDir + "game.tsv");
         List<Object[]> tails = new ArrayList<>();
         tails.add(new Object[] {ROWS, buildRows(gt)});
         tails.add(new Object[] {"game.tsv", gt});

@@ -42,8 +42,8 @@ final class ResPresets {
 
         /** The second line: "window 1280x720 · 3D about 960x540" */
         String detail() {
-            String w = window.equals("original") ? "the game's own" : window;
-            String scene = !overlay() ? "the game's own dynamic resolution" : mode.equals("floor") ? "dynamic, at least " + sceneSize() : sceneSize();
+            String w = window.equals("original") ? "游戏自带" : window;
+            String scene = !overlay() ? "游戏自身的动态分辨率" : mode.equals("floor") ? "动态，至少 " + sceneSize() : sceneSize();
             return "window " + w + " · 3D " + scene;
         }
 
@@ -75,11 +75,11 @@ final class ResPresets {
     static List<Preset> presets(Profile p) { return p == null ? Collections.emptyList() : parse(p.presets); }
 
     /** The subtitle of the Resolution setting, the same in Game settings and the in-game panel: what it sets, and when each part applies */
-    static final String NOTE = "Window and 3D picture together; lower is faster and softer. In a running game the window changes at once, the 3D picture the next time the game starts.";
+    static final String NOTE = "同时设置窗口与 3D 画面；数值越低越流畅、画面越柔和。游戏运行中窗口立即生效，3D 画面在下次启动游戏时生效。";
 
     /** One choice as both lists show it: "Quality (game default, recommended for this phone)" over its second line */
     static String itemText(Preset p, boolean dflt, boolean recommended) {
-        String tag = recommended ? " (recommended)" : dflt ? " (the game's own)" : "";
+        String tag = recommended ? "（推荐）" : dflt ? " （游戏自身）" : "";
         return p.label + tag + "\n" + p.detail();
     }
 
@@ -144,9 +144,9 @@ final class ResPresets {
         return ADVANCED.equals(choice) && legacyScene != null ? legacyScene : "";
     }
 
-    /** The choice's label in Game settings: "Balanced · window 1920x1080 · 3D dynamic, at least about 1280x720", or "Advanced" */
+    /** The choice's label in Game settings: "Balanced · window 1920x1080 · 3D dynamic, at least about 1280x720", or "高级" */
     static String label(List<Preset> ps, String choice) {
         Preset p = of(ps, choice);
-        return p != null ? p.label + " · " + p.detail() : "Advanced";
+        return p != null ? p.label + " · " + p.detail() : "高级";
     }
 }

@@ -30,7 +30,7 @@ public final class KitImportUi {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                 .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/x-zip-compressed", "application/octet-stream"});
         try { after = afterTaken; a.startActivityForResult(i, REQ_KIT); }
-        catch (android.content.ActivityNotFoundException e) { after = null; Toast.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); end(); }
+        catch (android.content.ActivityNotFoundException e) { after = null; Toast.makeText(a, "此设备没有文件选择器。", Toast.LENGTH_LONG).show(); end(); }
     }
 
     private static void end() { Runnable r = ended; ended = null; if (r != null) r.run(); }
@@ -46,25 +46,25 @@ public final class KitImportUi {
             String error = null;
             Kits.Taken taken = null;
             try (InputStream in = a.getContentResolver().openInputStream(u)) {
-                if (in == null) throw new IOException("This file could not be opened.");
+                if (in == null) throw new IOException("无法打开该文件。");
                 taken = Kits.importFile(a, in);
             } catch (IOException | SecurityException e) {
-                error = e.getMessage() == null ? "This file could not be read." : e.getMessage();
+                error = e.getMessage() == null ? "无法读取该文件。" : e.getMessage();
             } catch (RuntimeException e) {   // a provider's or a broken file's own failure: said, never the end of the app
-                error = "This file could not be read.";
+                error = "无法读取该文件。";
             }
             String why = error;
             boolean checked = taken != null && taken.checked;
             dev.peanuts.build.ModKits.Kit mod = taken == null ? null : taken.mod;
             a.runOnUiThread(() -> {
                 if (a.isFinishing() || a.isDestroyed()) { end(); return; }
-                if (why != null) { Feel.refused(a); new AlertDialog.Builder(a).setTitle("Kit file not used").setMessage(why).setPositiveButton("OK", null).setOnDismissListener(d -> end()).show(); return; }
-                if (mod != null) Toast.makeText(a, "Mod kit " + mod.version + " checked. The game's Mods & Cheats offers it for the mod.", Toast.LENGTH_LONG).show();
-                else if (checked) Toast.makeText(a, "Build kit checked. Builds of this game use it.", Toast.LENGTH_LONG).show();
-                else new AlertDialog.Builder(a).setTitle("Not checked")
-                        .setMessage("No release names this build kit, so the app could not check where it comes from. It holds no code and only changes the game's "
-                                + "tables, so builds of the game use it, and their card and log say so. Settings › App › Build kits stops using it.")
-                        .setPositiveButton("OK", null).show();
+                if (why != null) { Feel.refused(a); new AlertDialog.Builder(a).setTitle("未使用套件文件").setMessage(why).setPositiveButton("确定", null).setOnDismissListener(d -> end()).show(); return; }
+                if (mod != null) Toast.makeText(a, "Mod 套件 " + mod.version + " 已校验。游戏的「Mod 与金手指」页可为该 Mod 启用它。", Toast.LENGTH_LONG).show();
+                else if (checked) Toast.makeText(a, "构建套件已校验，此游戏的构建将使用它。", Toast.LENGTH_LONG).show();
+                else new AlertDialog.Builder(a).setTitle("未校验")
+                        .setMessage("没有发布说明指认这个构建套件，所以应用无法核对它的来源。它不含代码，只改变游戏的 "
+                                + "表数据，所以游戏的构建会使用它，其卡片和日志也会注明。「设置 › 应用 › 构建套件」可停止使用它。")
+                        .setPositiveButton("确定", null).show();
                 if (then != null) then.run();
                 end();
             });

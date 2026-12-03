@@ -123,7 +123,7 @@ public final class CheatImport {
         return false;
     }
 
-    /** The source's name from the pick's name (its zip's or folder's, a file's without .txt); a build ID, or nothing: the credit's site ("cheatslips"), else "Cheats" */
+    /** The source's name from the pick's name (its zip's or folder's, a file's without .txt); a build ID, or nothing: the credit's site ("cheatslips"), else "金手指" */
     static String name(String hint, List<Hit> hits) {
         String n = hint == null ? "" : new File(norm(hint)).getName().replaceFirst("(?i)\\.(zip|txt)$", "").trim();
         if (!n.isEmpty() && !n.matches("(?i)[0-9a-f]{16}([0-9a-f]{16})?")) return n;
@@ -131,7 +131,7 @@ public final class CheatImport {
             Matcher m = Pattern.compile("(?i)(?:www\\.)?([a-z0-9-]+)\\.(com|net|org|io|gg|de|fr|jp|co|me|xyz)\\b").matcher(c);
             if (m.find()) return m.group(1);
         }
-        return "Cheats";
+        return "金手指";
     }
 
     /**
@@ -191,7 +191,7 @@ public final class CheatImport {
                 if (b != null) out.add(new In(n, b));
             }
         } catch (IllegalArgumentException e) {   // a name the zip's charset cannot read
-            throw new IOException("the zip cannot be read", e);
+            throw new IOException("无法读取此 zip 文件", e);
         }
         return out;
     }

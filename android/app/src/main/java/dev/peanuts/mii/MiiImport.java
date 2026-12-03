@@ -26,7 +26,7 @@ public final class MiiImport {
     public static final int DATABASE = 0x1A98, STORE_DATA = 0x44, MAGIC = 0x4244464E;   // 'NFDB' little-endian
     private static final int ENTRY_MAX = 1 << 20;   // the database is 6.8 KiB; anything else that large is not one
 
-    /** What a file held: its Miis (in the file's order, create IDs kept) and what it was, for the player ("a Mii database", "a Mii") */
+    /** What a file held: its Miis (in the file's order, create IDs kept) and what it was, for the player ("一个 Mii 数据库", "一个 Mii") */
     public static final class Found {
         public final List<MiiStore.Mii> miis;
         public final String kind;
@@ -59,7 +59,7 @@ public final class MiiImport {
                 if (bestInSave) break;
             }
         }
-        if (best == null) return new Found(new ArrayList<>(), "a zip without a Mii database");
+        if (best == null) return new Found(new ArrayList<>(), "zip 中没有 Mii 数据库");
         return parse(best);
     }
 
@@ -83,10 +83,10 @@ public final class MiiImport {
                 MiiStore.Mii m = fromStoreData(d, 4 + i * STORE_DATA);
                 if (m != null) out.add(m);
             }
-            return new Found(out, "a Mii database");
+            return new Found(out, "一个 Mii 数据库");
         }
-        if (d.length == STORE_DATA) { MiiStore.Mii m = fromStoreData(d, 0); if (m != null) out.add(m); return new Found(out, "a Mii"); }
-        if (d.length == MiiStore.CHARINFO) { MiiStore.Mii m = fromCharInfo(d, 0); if (m != null) out.add(m); return new Found(out, "a Mii"); }
+        if (d.length == STORE_DATA) { MiiStore.Mii m = fromStoreData(d, 0); if (m != null) out.add(m); return new Found(out, "一个 Mii"); }
+        if (d.length == MiiStore.CHARINFO) { MiiStore.Mii m = fromCharInfo(d, 0); if (m != null) out.add(m); return new Found(out, "一个 Mii"); }
         return new Found(out, "no Mii file");
     }
 

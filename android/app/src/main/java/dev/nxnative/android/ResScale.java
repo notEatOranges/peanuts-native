@@ -15,10 +15,10 @@ final class ResScale {
     static final String KEY = "res_scale";   // int: the factor in quarters (2 = 0.5x … 8 = 2x); absent: the default (the game's own key: Prefs.gameKey)
     static final int ONE = 4;
     private static final int[] QUARTERS = {2, 3, 4, 5, 6, 8};
-    private static final String[] NAMES = {"0.5x", "0.75x", "1x (the game's own)", "1.25x", "1.5x", "2x"};
+    private static final String[] NAMES = {"0.5x", "0.75x", "1x（游戏自身）", "1.25x", "1.5x", "2x"};
     private static final String[] SHORT = {"0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"};
     private static final String[] VALUE = {"0.5", "0.75", "1", "1.25", "1.5", "2"};   // DM_RES_SCALE's values
-    static final String NOTE = "The size the game's picture is drawn at. Above 1x is sharper and heavier, below 1x is lighter. From the next start.";
+    static final String NOTE = "游戏画面绘制的尺寸。高于 1x 更清晰也更耗性能，低于 1x 更省资源。下次启动生效。";
 
     private static int index(int quarters) {
         for (int i = 0; i < QUARTERS.length; i++) if (QUARTERS[i] == quarters) return i;
@@ -57,28 +57,28 @@ final class ResScale {
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId;
         if (hidden(id)) return null;
-        Ui.Setting s = new Ui.Setting(a, "🔍", "Resolution scale", v -> {
+        Ui.Setting s = new Ui.Setting(a, "🔍", "分辨率缩放", v -> {
             String[] labels = new String[NAMES.length + 1];
-            labels[0] = "Default (Settings: " + SHORT[index(global(a))] + ")";
+            labels[0] = "默认（设置：" + SHORT[index(global(a))] + ")";
             System.arraycopy(NAMES, 0, labels, 1, NAMES.length);
-            new PadFocus.Builder(a).setTitle("Resolution scale · " + g.name).setSingleChoiceItems(labels, own(a, id) ? index(quarters(a, id)) + 1 : 0, (x, w) -> {
+            new PadFocus.Builder(a).setTitle("分辨率缩放 · " + g.name).setSingleChoiceItems(labels, own(a, id) ? index(quarters(a, id)) + 1 : 0, (x, w) -> {
                 set(a, id, w == 0 ? null : QUARTERS[w - 1]);
                 x.dismiss();
                 done.run();
-            }).setNegativeButton("Cancel", null).show();
-        }).value(SHORT[index(quarters(a, id))] + (own(a, id) ? "" : " (default)")).chevron(a);
+            }).setNegativeButton("取消", null).show();
+        }).value(SHORT[index(quarters(a, id))] + (own(a, id) ? "" : "（默认）")).chevron(a);
         return s.note(NOTE);
     }
 
     /** Settings › Performance and picture */
     static Ui.Setting defaultRow(MainActivity a) {
         Ui.Setting[] s = new Ui.Setting[1];
-        s[0] = new Ui.Setting(a, "🔍", "Resolution scale", v -> new PadFocus.Builder(a).setTitle("Resolution scale")
+        s[0] = new Ui.Setting(a, "🔍", "分辨率缩放", v -> new PadFocus.Builder(a).setTitle("分辨率缩放")
                 .setSingleChoiceItems(NAMES, index(global(a)), (d, w) -> {
                     global(a, QUARTERS[w]);
                     s[0].value(NAMES[index(global(a))]);
                     d.dismiss();
-                }).setNegativeButton("Cancel", null).show()).chevron(a);
+                }).setNegativeButton("取消", null).show()).chevron(a);
         return s[0].value(NAMES[index(global(a))]).note(NOTE);
     }
 }

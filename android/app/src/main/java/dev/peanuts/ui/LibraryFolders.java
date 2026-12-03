@@ -21,7 +21,6 @@ import dev.peanuts.folders.FolderList;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Every folder the app uses, in one place (issue #546): Settings › Library lists each folder as a row of its own, its kind's name over its path, and an Add
@@ -53,7 +52,7 @@ final class LibraryFolders {
         rowsOf = a;
         folderRows.clear();
         for (View r : folderRows(a)) { card.addView(r); folderRows.add(r); }
-        addRow = new PUi.Setting(a, "", "Add folder", Haptics.on(Haptics.Word.TICK, v -> addSheet(a))).value(addLine(a)).view;
+        addRow = new PUi.Setting(a, "", "添加文件夹", Haptics.on(Haptics.Word.TICK, v -> addSheet(a))).value(addLine(a)).view;
         card.addView(addRow);
         for (FolderKind k : FolderKinds.ALL) k.hooks.rows(a, () -> refresh(a));
     }
@@ -68,7 +67,7 @@ final class LibraryFolders {
             for (int i = 0; i < dirs.size(); i++) {
                 String p = dirs.get(i);
                 CharSequence state = k.hooks.state(a, p);
-                CharSequence line = k.firstIsDefault && i == 0 ? PUi.joined("Default", p) : p;
+                CharSequence line = k.firstIsDefault && i == 0 ? PUi.joined("默认", p) : p;
                 out.add(new PUi.Setting(a, "", k.title, Haptics.on(Haptics.Word.TICK, v -> folderSheet(a, k, p))).value(state == null ? line : PUi.joined(line, state)).view);
             }
         }
@@ -84,7 +83,7 @@ final class LibraryFolders {
             if (!k.full(a)) kinds.add(kinds.isEmpty() ? k.label : Character.toLowerCase(k.label.charAt(0)) + k.label.substring(1));
         }
         String what = or(kinds);
-        return any ? what + ". As many as you like." : "Add the folders with your " + Character.toLowerCase(what.charAt(0)) + what.substring(1);
+        return any ? what + "，数量不限。" : "添加存放" + what + "的文件夹";
     }
 
     /** "A, b or c" (with the comma before "or" when there are three or more, as the app's other lists) */
@@ -93,7 +92,7 @@ final class LibraryFolders {
         if (l.size() == 1) return l.get(0);
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < l.size(); i++) {
-            if (i > 0) s.append(i == l.size() - 1 ? (l.size() > 2 ? ", or " : " or ") : ", ");
+            if (i > 0) s.append(i == l.size() - 1 ? (l.size() > 2 ? ", or " : " 或 ") : ", ");
             s.append(l.get(i));
         }
         return s.toString();
@@ -141,7 +140,7 @@ final class LibraryFolders {
         for (FolderKind k : FolderKinds.ALL) if (!k.full(a)) open.add(k);
         View focus = null;
         if (added.isEmpty()) {
-            PUi.add(box, PUi.body(a, "What is in the folder?"), 0);
+            PUi.add(box, PUi.body(a, "文件夹里有什么？"), 0);
             LinearLayout card = PUi.add(box, PUi.listCard(a), 10);
             for (FolderKind k : open) {
                 PUi.Setting s = new PUi.Setting(a, "", k.label, Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); pick(a, k, true); })).value(k.line).chevron(a);
@@ -150,7 +149,7 @@ final class LibraryFolders {
                 if (focus == null || k == lastKind) focus = s.view;
             }
         } else {
-            PUi.add(box, PUi.section(a, "Added"), 0);
+            PUi.add(box, PUi.section(a, "已添加"), 0);
             LinearLayout card = PUi.add(box, PUi.listCard(a), 6);
             for (Added x : added) {
                 PUi.Setting s = new PUi.Setting(a, "", x.path, null).value(x.kind.label);
@@ -165,7 +164,7 @@ final class LibraryFolders {
                 card.addView(s.view);
             }
             if (!open.isEmpty()) {
-                PUi.add(box, PUi.section(a, "Add another"), 14);
+                PUi.add(box, PUi.section(a, "再添加一个"), 14);
                 boolean narrow = a.getResources().getConfiguration().screenWidthDp < 480;   // three labels side by side do not fit a phone held upright: one under the other
                 LinearLayout row = new LinearLayout(a);
                 row.setOrientation(narrow ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
@@ -181,19 +180,19 @@ final class LibraryFolders {
         }
         if (!Environment.isExternalStorageManager()) {
             LinearLayout card = PUi.add(box, PUi.listCard(a), 12);
-            PUi.Setting s = new PUi.Setting(a, "", "Allow file access", Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); LibrarySettings.openAccessSettings(a); }))
-                    .value("The app needs All files access to read the games in these folders").chevron(a);
+            PUi.Setting s = new PUi.Setting(a, "", "允许文件访问", Haptics.on(Haptics.Word.TICK, v -> { d[0].dismiss(); LibrarySettings.openAccessSettings(a); }))
+                    .value("应用需要「所有文件访问」权限才能读取这些文件夹中的游戏").chevron(a);
             Icons.tile((TextView) s.view.getChildAt(0), "lock");
             card.addView(s.view);
         }
-        AlertDialog.Builder b = PUi.sheet(a, "Add a folder", box);
-        if (added.isEmpty()) b.setNegativeButton("Cancel", null); else b.setPositiveButton("Done", null);
+        AlertDialog.Builder b = PUi.sheet(a, "添加文件夹", box);
+        if (added.isEmpty()) b.setNegativeButton("取消", null); else b.setPositiveButton("完成", null);
         d[0] = b.show();
         View f = focus;
         if (f != null && !box.isInTouchMode()) box.post(f::requestFocus);
     }
 
-    /** The system's folder picker for a kind (the Add sheet's choice, the first-run setup's steps, a build's "Add a DLC folder"); sheet: its answer opens the Add sheet again */
+    /** The system's folder picker for a kind (the Add sheet's choice, the first-run setup's steps, a build's "添加 DLC 文件夹"); sheet: its answer opens the Add sheet again */
     static void pick(Activity a, FolderKind k, boolean sheet) {
         sheetOpen = sheet;
         lastKind = k;
@@ -213,7 +212,7 @@ final class LibraryFolders {
         sheetOpen = false;
         if (cancelled) { if (sheet) reopen(a); return; }
         if (path == null) {
-            LibrarySettings.error(a, "That folder is not on the phone's storage (a cloud provider, say). Pick one on the phone or its SD card.");
+            LibrarySettings.error(a, "该文件夹不在手机存储上（例如云存储空间）。请选择手机或其 SD 卡上的文件夹。");
             sheetOpen = sheet;
             return;
         }
@@ -224,7 +223,7 @@ final class LibraryFolders {
         FolderList.Added r = FolderList.add(now, path, k.max, next);
         if (r == FolderList.Added.ALREADY) {
             Haptics.play(a.getWindow().getDecorView(), Haptics.Word.REJECT);
-            Toast.makeText(a, FolderList.clean(path) + " is already in the list", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, FolderList.clean(path) + " 已在列表中", Toast.LENGTH_LONG).show();
             if (sheet) reopen(a);
             return;
         }
@@ -269,20 +268,20 @@ final class LibraryFolders {
         }
         PUi.add(card, PUi.small(a, line), 4);
         if (!new File(path).isDirectory() && Environment.isExternalStorageManager())
-            PUi.add(box, PUi.small(a, "This folder is not there now (an SD card that is out, say). Its games come back when it is."), 12);
+            PUi.add(box, PUi.small(a, "该文件夹目前不可用（例如 SD 卡被取出）。重新连接后，其中的游戏会重新出现。"), 12);
         CharSequence note = k.hooks.removeNote();
         if (note != null) PUi.add(box, PUi.small(a, note), 12);
         List<String> dirs = k.list(a);
-        AlertDialog.Builder b = PUi.sheet(a, k.title, box).setPositiveButton("Close", null)
+        AlertDialog.Builder b = PUi.sheet(a, k.title, box).setPositiveButton("关闭", null)
                 .setNeutralButton(k.hooks.removeLabel(), (x, w) -> k.hooks.removing(a, path, () -> {
                     k.save(a, FolderList.remove(k.list(a), path));
                     Haptics.play(a.getWindow().getDecorView(), Haptics.Word.CLICK);
                     changed(a);
                 }));
         if (k.firstIsDefault && dirs.size() > 1 && !FolderList.same(dirs.get(0), path))
-            b.setNegativeButton("Make default", (x, w) -> { k.save(a, FolderList.first(k.list(a), path)); changed(a); });
+            b.setNegativeButton("设为默认", (x, w) -> { k.save(a, FolderList.first(k.list(a), path)); changed(a); });
         else if (k.max == 1)
-            b.setNegativeButton("Pick another", (x, w) -> { replacing = path; pick(a, k, false); });
+            b.setNegativeButton("另选一个", (x, w) -> { replacing = path; pick(a, k, false); });
         b.show();
     }
 
@@ -299,13 +298,13 @@ final class LibraryFolders {
             for (LibraryScanner.Source s : t.updates) if (FolderList.holding(one, s.file.getPath()) != null) updates++;
             for (LibraryScanner.Source s : t.dlcs) if (FolderList.holding(one, s.file.getPath()) != null) dlc++;
         }
-        if (k == FolderKinds.BUILDS) return games == 0 ? null : "Builds of " + count(games, "game");
+        if (k == FolderKinds.BUILDS) return games == 0 ? null : count(games, "个游戏") + " 的构建";
         if (k == FolderKinds.ADDONS) {
-            if (updates == 0 && dlc == 0) return games == 0 ? null : count(games, "game");
-            return updates == 0 ? dlc + " DLC" : dlc == 0 ? count(updates, "update") : count(updates, "update") + " and " + dlc + " DLC";
+            if (updates == 0 && dlc == 0) return games == 0 ? null : count(games, "个游戏");
+            return updates == 0 ? dlc + " 个 DLC" : dlc == 0 ? count(updates, "个更新") : count(updates, "个更新") + "、" + dlc + " 个 DLC";
         }
-        return games == 0 ? null : count(games, "game");
+        return games == 0 ? null : count(games, "个游戏");
     }
 
-    private static String count(int n, String what) { return String.format(Locale.ROOT, "%d %s%s", n, what, n == 1 ? "" : "s"); }
+    private static String count(int n, String what) { return n + " " + what; }
 }

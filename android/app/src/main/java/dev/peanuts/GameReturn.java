@@ -23,7 +23,7 @@ import java.util.Map;
  * Home (MainActivity) is singleTask and the task's root, so the launcher's intent brings Home itself forward and Android closes the game's screen above it. The
  * game is not stopped by that (its process and its host go on, suspended), but the player landed on Home and had to tap the game's cover to get back (seen on
  * the AYN Thor, 2026-11-15). Here the last game started is remembered, and a plain launcher start with the game's process alive starts its screen again: the
- * game shows its "Paused" screen as after any return.
+ * game shows its "已暂停" screen as after any return.
  *
  * Only the launcher's own intent does this (MAIN + LAUNCHER, no extras): a shortcut, a frontend or an adb start that names what it wants is left alone.
  */
@@ -58,7 +58,7 @@ public final class GameReturn {
         int pid = runningPid(rec, p.getString("title_id", null));
         if (pid <= 0 || !processAlive(home, GAME_PROCESS, pid)) {
             Log.i(Companion.TAG, "opened from the launcher while a game process runs, but " + (pid <= 0 ? "its run record names " + rec.get("title") + ", not the game started last"
-                    : "the recorded game's process " + pid + " is gone") + ": Home stays");
+                    : "所记录的游戏进程" + pid + " is gone") + ": Home stays");
             return false;
         }
         Intent i = new Intent().setClassName(home, GAME_ACTIVITY);

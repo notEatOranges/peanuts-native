@@ -21,9 +21,9 @@ public final class DevView {
     private DevView() {}
 
     /** The setting's name, as SettingsSections, SettingsHelp and LibrarySettings spell it (the test holds them to it) */
-    public static final String NAME = "Developer view";
+    public static final String NAME = "开发者视图";
 
-    private static final String FILE = "peanuts_devview", KEY = "on";
+    private static final String FILE = "peanuts_devview", KEY = "开";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
 
@@ -62,7 +62,7 @@ public final class DevView {
     /** A line of the in-game menu (SidePanel, Lsfg) in player words with Developer view off */
     public static String panel(Context c, String s) { return plain(c) ? PlayerWords.panel(s) : s; }
 
-    /** Frame generation's "Now:" line: the host's status in player words with Developer view off, else (or for a status it does not know) the menu's own line */
+    /** Frame generation's "当前：" line: the host's status in player words with Developer view off, else (or for a status it does not know) the menu's own line */
     public static String frameGen(Context c, String status, String line) {
         if (!plain(c)) return line;
         String w = PlayerWords.frameGen(status);

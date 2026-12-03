@@ -108,7 +108,7 @@ final class RunVersions {
                     : links.keySet().stream().anyMatch(k -> k.equals(String.valueOf(d.index)) || k.startsWith(d.index + ".")) ? "not given: another copy of add-on " + d.index + " was"
                     : "not given";
             out.add("[nxlaunch] DLC " + hex(d.titleId) + (d.version >= 0 ? " v" + d.version : "") + (d.name != null && !d.name.isEmpty() ? " \"" + d.name + "\"" : "")
-                    + " (add-on " + d.index + ") in " + d.from + ": " + why);
+                    + " (附加内容 " + d.index + ") in " + d.from + ": " + why);
         }
         return out;
     }

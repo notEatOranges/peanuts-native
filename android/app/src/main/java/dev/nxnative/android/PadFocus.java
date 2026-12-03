@@ -50,6 +50,7 @@ final class PadFocus {
         dev.peanuts.ui.FocusFrame.watch(w.getDecorView(), (was, now) -> {   // PEANUTS: one watcher per window: a relaunch that keeps the window (a chosen theme) left two, which put each other's frames back (dev.peanuts.ui.FocusFrame)
             if (lit[0] != null) { lit[0].setForeground(old[0]); lit[0] = null; old[0] = null; }
             if (now == null || now.isInTouchMode() || now instanceof EditText || now instanceof ListView) return;
+            if (dev.peanuts.ui.FocusFrame.OWN_RING.equals(now.getTag())) return;   // PEANUTS: the view carries its own ring (a Library cover's), concentric with the cover's corners; the frame's fixed 14 dp would cut across them
             lit[0] = now;
             old[0] = now.getForeground();
             now.setForeground(dev.peanuts.ui.FocusFrame.at(now, frame(now.getContext())));   // PEANUTS: where the view shows, also on a one-line button or tab, whose text scrolls far (dev.peanuts.ui.FocusFrame)

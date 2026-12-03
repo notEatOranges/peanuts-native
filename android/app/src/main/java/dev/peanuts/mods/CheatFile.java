@@ -38,7 +38,7 @@ public final class CheatFile {
 
     /** What a cheat does, from its opcodes. label: the chip's word */
     public enum Kind {
-        CODE("Code"), DATA("Data"), VALUE("Value"), UNSUPPORTED("Not supported");
+        CODE("代码"), DATA("数据"), VALUE("数值"), UNSUPPORTED("不支持");
         public final String label;
         Kind(String label) { this.label = label; }
     }
@@ -71,7 +71,7 @@ public final class CheatFile {
         public boolean switchable() { return !master && kind != Kind.UNSUPPORTED; }
 
         /** The hold chip's words: "Hold ZL", "Hold B or ZL"; null without a key-press condition */
-        public String holdLabel() { return hold.isEmpty() ? null : "Hold " + String.join(" or ", hold); }
+        public String holdLabel() { return hold.isEmpty() ? null : "按住 " + String.join(" 或 ", hold); }
 
         /** Value: the number as written (unsigned, its width), else -1 */
         public long value() {
@@ -402,8 +402,8 @@ public final class CheatFile {
     }
 
     /** The buttons of a key mask, the player's names in the NpadButton order (dm_input.h DM_BTN_*): "ZL", "Up + RS" */
-    static final String[] BUTTONS = {"A", "B", "X", "Y", "L stick", "R stick", "L", "R", "ZL", "ZR", "Plus", "Minus", "Left", "Up", "Right", "Down",
-            "L stick left", "L stick up", "L stick right", "L stick down", "R stick left", "R stick up", "R stick right", "R stick down", "SL", "SR", "SL", "SR"};
+    static final String[] BUTTONS = {"A", "B", "X", "Y", "左摇杆", "右摇杆", "L", "R", "ZL", "ZR", "+", "−", "十字键左", "十字键上", "十字键右", "十字键下",
+            "左摇杆向左", "左摇杆向上", "左摇杆向右", "左摇杆向下", "右摇杆向左", "右摇杆向上", "右摇杆向右", "右摇杆向下", "SL", "SR", "SL", "SR"};
 
     static String buttons(long mask) {
         List<String> out = new ArrayList<>();
@@ -413,26 +413,39 @@ public final class CheatFile {
 
     // ---- In words ----
 
-    private static String places(int n) { return n == 1 ? "1 place" : n + " places"; }
+    private static String places(int n) { return n + " 处"; }
+
+    /** A Not supported cheat's cause (classify's "opcode FF0", "width", …) in the player's words; unknown causes pass through as they are */
+    static String whyWords(String why) {
+        if (why == null) return "";
+        if (why.startsWith("opcode ")) return "指令 " + why.substring(7);
+        switch (why) {
+            case "truncated": return "内容不完整";
+            case "width": return "数据宽度不受支持";
+            case "operand": return "操作数不受支持";
+            case "condition": return "条件类型不受支持";
+            default: return why;
+        }
+    }
 
     /** What a cheat changes, in the player's words, for the bottom screen and its details (no developer terms: UI-RULES 5) */
     public static String describe(Cheat c) { return describe(c, c.value()); }
 
     /** The same, a Value cheat writing value (the number set in the in-game Mods tab, CheatValues) */
     public static String describe(Cheat c, long value) {
-        if (c.reason != null) return MncfWords.reason(c.reason) + " It stays off.";
+        if (c.reason != null) return MncfWords.reason(c.reason) + " 它会保持关闭。";
         String hold = c.hold.isEmpty() ? null : String.join(" or ", c.hold);
         switch (c.kind) {
             case UNSUPPORTED:
-                return "Peanuts cannot run this cheat: it uses a part of the cheat format the app does not run (" + c.why + "). It stays off.";
+                return "Peanuts 无法运行此金手指：它用到了应用不支持的金手指格式部分（" + whyWords(c.why) + "）。该金手指会保持关闭。";
             case CODE:
-                if (hold != null) return "While you hold " + hold + ", it changes " + places(c.codePlaces) + " in the game's code. Let go and the original code is back.";
-                return "Changes " + places(c.codePlaces) + " in the game's code. Off puts the original code back.";
+                if (hold != null) return "按住 " + hold + "，会改动 " + places(c.codePlaces) + "游戏代码。松开后即恢复原代码。";
+                return "会改动 " + places(c.codePlaces) + "游戏代码。关闭后即恢复原代码。";
             case VALUE:
-                return (hold != null ? "While you hold " + hold + ", it writes" : "Writes") + " one number into the game's data" + (c.pointers ? ", found through a chain of pointers" : "")
-                        + ": " + value + ". No code is changed.";
+                return (hold != null ? "按住 " + hold + "，会写入" : "会写入") + "一个数值到游戏数据" + (c.pointers ? "（通过指针链定位）" : "")
+                        + ": " + value + "。不会改动任何代码。";
             default:
-                return (hold != null ? "While you hold " + hold + ", it changes" : "Changes") + " the game's data" + (c.pointers ? " through a chain of pointers" : "") + ". No code is changed.";
+                return (hold != null ? "按住 " + hold + "，会改动" : "会改动") + "游戏数据" + (c.pointers ? "（通过指针链）" : "") + "。不会改动任何代码。";
         }
     }
 }

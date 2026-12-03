@@ -17,7 +17,7 @@ import java.lang.reflect.Method;
 import java.util.Map;
 
 /**
- * "Install mod…" (DESIGN-MODS.md, this task's step 1; dev.peanuts.settings.ModsSection): the system pickers (folder or zip), resolved to a real path exactly as
+ * "安装 Mod…" (DESIGN-MODS.md, this task's step 1; dev.peanuts.settings.ModsSection): the system pickers (folder or zip), resolved to a real path exactly as
  * {@code dev.peanuts.ui.LibrarySettings}' own pickers do (a cloud-provider document with no real path is refused with the same wording), then handed
  * to {@link ModImporter} off the UI thread with a progress callback. Request codes and the {@code onActivityResult} hookup live in
  * {@code LibrarySettings} (which already owns that range); this class only does the picking UI and the import work once a path is in hand, so it has
@@ -30,28 +30,29 @@ public final class ModImportUi {
 
     public interface Callback { void onDone(boolean ok, String message); }
 
-    /** "Install mod…": folder or zip, same two-choice shape as Settings › Library's "Firmware" picker */
-    public static void pick(Activity a, String titleId, Runnable onFolder, Runnable onZip) {
+    /** "安装 Mod…"：从本机文件夹、本机 zip，或在线 Mod 库里下载（用户令「Mod 也要在线下载」），同「固件」选择器一样几选一 */
+    public static void pick(Activity a, String titleId, Runnable onFolder, Runnable onZip, Runnable onOnline) {
         android.widget.LinearLayout box = new android.widget.LinearLayout(a);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
         android.app.AlertDialog[] d = new android.app.AlertDialog[1];
-        box.addView(textBody(a, "Pick the mod's folder (with romfs/exefs inside, or an Atmosphère-layout folder), or its zip. "
-                + "No mod is downloaded or checked against a catalog, only files already on this device are added."));
-        box.addView(row(a, "📁", "Folder", v -> { d[0].dismiss(); onFolder.run(); }));
-        box.addView(row(a, "🗜️", "Zip file", v -> { d[0].dismiss(); onZip.run(); }));
-        d[0] = sheet(a, "Install mod", box);
+        box.addView(textBody(a, "从在线 Mod 库下载，或导入本机已有的 Mod：一个文件夹（内含 romfs/exefs，或采用 Atmosphère 目录布局），"
+                + "或一个 zip 压缩包。"));
+        box.addView(row(a, "🌐", "在线获取", v -> { d[0].dismiss(); onOnline.run(); }));
+        box.addView(row(a, "📁", "文件夹", v -> { d[0].dismiss(); onFolder.run(); }));
+        box.addView(row(a, "🗜️", "Zip 文件", v -> { d[0].dismiss(); onZip.run(); }));
+        d[0] = sheet(a, "安装 Mod", box);
         d[0].show();
     }
 
     public static void pickFolder(Activity a, int request) {
-        Toast.makeText(a, "Pick the mod's folder", Toast.LENGTH_LONG).show();
+        Toast.makeText(a, "请选择 Mod 的文件夹", Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
         a.startActivityForResult(i, request);
     }
 
     public static void pickZip(Activity a, int request) {
-        Toast.makeText(a, "Pick the mod's zip file", Toast.LENGTH_LONG).show();
+        Toast.makeText(a, "请选择 Mod 的 zip 文件", Toast.LENGTH_LONG).show();
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE);
         i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
         a.startActivityForResult(i, request);
@@ -62,19 +63,28 @@ public final class ModImportUi {
      *  storage and {@link ModImporter} never writes into it. {@code progress} and {@code done} are called on the main thread. */
     public static void importFolder(Activity a, Uri tree, File modsRoot, String titleId, String displayName, Map<String, String> gameBuilds, ModPort.GameFiles gameFiles, ProgressUi progress, Callback done) {
         String path = treeToPath(tree);
-        if (path == null) { done.onDone(false, "That folder is not on the phone's storage (a cloud provider, say). Pick one on the phone or its SD card."); return; }
+        if (path == null) { done.onDone(false, "该文件夹不在手机存储上（例如云存储空间）。请选择手机或其 SD 卡上的文件夹。"); return; }
         File staging = new File(path);
-        progress.onProgress(0, 0, "Checking free space…");
+        progress.onProgress(0, 0, "正在检查可用空间…");
         // The free-space check walks the whole source tree (ModImporter.freeSpaceProblem → estimateSize), which for a multi-GB romfs mod is real
         // disk I/O: off the UI thread, same as the copy that follows it, never a synchronous stat walk on the main thread
         new Thread(() -> {
             String problem;
-            try { problem = ModImporter.freeSpaceProblem(staging, modsRoot); } catch (RuntimeException e) { problem = "Could not read that folder: " + e; }   // always an end: the section waits for done
+            try { problem = ModImporter.freeSpaceProblem(staging, modsRoot); } catch (RuntimeException e) { problem = "无法读取该文件夹：" + e; }   // always an end: the section waits for done
             final String fproblem = problem;
             if (fproblem != null) { UI.post(() -> done.onDone(false, fproblem)); return; }
             try { doImport(a, staging, null, modsRoot, titleId, displayName, gameBuilds, gameFiles, false, progress, done); }
-            catch (RuntimeException e) { UI.post(() -> done.onDone(false, "Could not install the mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()))); }   // always an end, as for a zip
+            catch (RuntimeException e) { UI.post(() -> done.onDone(false, "无法安装这个 Mod：" + (e.getMessage() == null ? e.toString() : e.getMessage()))); }   // always an end, as for a zip
         }, "peanuts-mod-import").start();
+    }
+
+    /**
+     * 在线下载来的 zip（{@link ModFetch}）：已经在应用的缓存里、名字就是清单里的那个（{@code displayNameHint}），直接走 zip 的导入流程。
+     * 不管成败，zip 都在导入结束时删掉（{@code extractAndImport} 的 deleteAfter）。
+     */
+    public static void importDownloadedZip(Activity a, File zip, String displayNameHint, File modsRoot, String titleId, Map<String, String> gameBuilds, ModPort.GameFiles gameFiles, ProgressUi progress, Callback done) {
+        String displayName = ModImporter.nameFromPickedDisplayName(displayNameHint);
+        extractAndImport(a, zip, zip, modsRoot, titleId, displayName, gameBuilds, gameFiles, progress, done);
     }
 
     /** A picked zip's result (ACTION_OPEN_DOCUMENT): a path on local storage is read straight from disk (no copy); anything else (a cloud
@@ -85,16 +95,16 @@ public final class ModImportUi {
         String local = documentToPath(doc);
         String displayName = displayNameHint != null ? ModImporter.nameFromPickedDisplayName(displayNameHint) : null;
         if (local != null && new File(local).isFile()) { extractAndImport(a, new File(local), null, modsRoot, titleId, displayName, gameBuilds, gameFiles, progress, done); return; }
-        progress.onProgress(0, 0, "Copying the zip…");
+        progress.onProgress(0, 0, "正在复制 zip…");
         new Thread(() -> {
             File tmp = new File(a.getCacheDir(), "mod_import_" + System.nanoTime() + ".zip");
             try (InputStream in = a.getContentResolver().openInputStream(doc); OutputStream o = new java.io.FileOutputStream(tmp)) {
-                if (in == null) throw new IOException("the picker gave no file");
+                if (in == null) throw new IOException("文件选择器未返回文件");
                 byte[] buf = new byte[1 << 20]; int n; long total = 0;
-                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 16L << 30) throw new IOException("that zip is too large"); }
+                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 16L << 30) throw new IOException("该 zip 过大"); }
             } catch (IOException e) {
                 tmp.delete();
-                UI.post(() -> done.onDone(false, "Could not copy the zip: " + e.getMessage()));
+                UI.post(() -> done.onDone(false, "无法复制 zip：" + e.getMessage()));
                 return;
             }
             UI.post(() -> extractAndImport(a, tmp, tmp, modsRoot, titleId, displayName, gameBuilds, gameFiles, progress, done));
@@ -126,9 +136,9 @@ public final class ModImportUi {
                 UI.post(() -> done.onDone(false, e.getMessage()));
             } catch (IOException | RuntimeException e) {
                 // RuntimeException: ZipInputStream throws IllegalArgumentException at an entry whose name is not UTF-8 (a zip made on Windows with names in
-                // another code page); uncaught it ended this thread without an end, and the section showed "Installing a mod" until the app was closed
+                // another code page); uncaught it ended this thread without an end, and the section showed "正在安装 Mod" until the app was closed
                 ModImporter.deleteTree(staging);
-                UI.post(() -> done.onDone(false, "Could not extract the zip: " + (e.getMessage() == null ? e.toString() : e.getMessage())));
+                UI.post(() -> done.onDone(false, "无法解压此 zip：" + (e.getMessage() == null ? e.toString() : e.getMessage())));
             } finally {
                 if (deleteAfter != null) deleteAfter.delete();
             }
@@ -144,7 +154,7 @@ public final class ModImportUi {
         while (probe != null && !probe.exists()) probe = probe.getParentFile();
         long free = probe == null ? Long.MAX_VALUE : probe.getUsableSpace();
         if (free >= need) return null;
-        return "This zip may need more space to extract than is free on this device. Free up space, or import a smaller mod.";
+        return "解压此压缩包所需的空间可能超过此设备的可用空间。请释放空间，或导入更小的 Mod。";
     }
 
     /** Already off the UI thread (called from {@code importFolder}'s or {@code extractAndImport}'s own worker thread): the import itself, plus the
@@ -165,7 +175,7 @@ public final class ModImportUi {
             // the same mod added before mod kits (it has no record), or as it is: this one takes its place
             for (ModStore.Mod m : ModStore.list(modsRoot, titleId)) {
                 if (m.dir.getName().equals(r.modName) || PortInstall.receipt(m.dir) != null || !m.name.equals(port.name) && !port.matches(ModPort.files(m.dir).keySet())) continue;
-                UI.post(() -> progress.onProgress(0, 0, "Taking the place of the one added before…"));
+                UI.post(() -> progress.onProgress(0, 0, "正在取代之前添加的那个…"));
                 try { name = ModStore.takePlace(modsRoot, titleId, r.modName, m.dir.getName(), port.name, null); replaced = m.name; }
                 catch (IOException | RuntimeException e) {
                     // the new one is installed either way: say what was done before the stop (the old one gone, the new one's folder renamed)
@@ -181,11 +191,11 @@ public final class ModImportUi {
         String installed = name, took = replaced;
         ModStore.Mod now = end.ok ? ModStore.read(new File(ModStore.gameDir(modsRoot, titleId), name)) : null;
         boolean off = now != null && !now.enabled;   // as the one it took the place of was
-        String with = port == null || port.version.isEmpty() ? "" : " with mod kit " + port.version;
+        String with = port == null || port.version.isEmpty() ? "" : "（Mod 套件 " + port.version + "）";
         // installed on (ModImporter); a code mod's build is started by the section that asked for the install, which shows it
-        UI.post(() -> done.onDone(end.ok, end.ok ? "Installed " + installed + with + (off ? ". It is off, as the one added before was." : ". It is on from the game's next start.")
-                + (took != null ? " It took the place of " + (took.equals(installed) ? "the one added before." : took + ".") : "")
-                + (ModStore.KIND_CODE.equals(end.kind) ? " Its code needs a build with mods, which starts by itself: the Mods section shows how far it is." : "") : end.error));
+        UI.post(() -> done.onDone(end.ok, end.ok ? "已安装 " + installed + with + (off ? "。它是关闭的，和之前添加的那个一样。" : "。它将从游戏下次启动起启用。")
+                + (took != null ? " 它取代了" + (took.equals(installed) ? "之前添加的那个。" : took + "。") : "")
+                + (ModStore.KIND_CODE.equals(end.kind) ? "其代码需要一次带 Mod 的构建，会自动开始：进度可在「Mod」分区查看。" : "") : end.error));
     }
 
     /** The names of a zip's entries, from its directory alone; none when it cannot be read that way (the mod is then known once it is extracted) */
@@ -264,6 +274,6 @@ public final class ModImportUi {
     private static android.app.AlertDialog sheet(Activity a, String title, android.view.View content) {
         int p = Math.round(20 * a.getResources().getDisplayMetrics().density);
         content.setPadding(p, p / 4, p, p / 2);
-        return new android.app.AlertDialog.Builder(a).setTitle(title).setView(content).setNegativeButton("Cancel", null).create();
+        return new android.app.AlertDialog.Builder(a).setTitle(title).setView(content).setNegativeButton("取消", null).create();
     }
 }

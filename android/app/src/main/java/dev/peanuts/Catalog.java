@@ -79,7 +79,7 @@ public final class Catalog {
                         JSONObject sib = byName.get(as.optString("name") + ".sha256");
                         if (sib != null) sha256Url = sib.optString("browser_download_url");
                     }
-                    Item it = new Item(title, pkg, ver, as.optString("browser_download_url"), r.optString("tag_name"), as.optLong("size"), names.getOrDefault(title, title), date, notes, sha256, sha256Url);
+                    Item it = new Item(title, pkg, ver, as.optString("browser_download_url"), r.optString("tag_name"), as.optLong("size"), dev.peanuts.GameNames.of(title, names.getOrDefault(title, title)), date, notes, sha256, sha256Url);   // PEANUTS: the catalog's English name only when no official Chinese one is known
                     out.computeIfAbsent(title, k -> new ArrayList<>()).add(it);
                 }
             }
@@ -116,7 +116,7 @@ public final class Catalog {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[16384]; int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode() + " for " + url);
+            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode() + " 适用于 " + url);
             nextUrlOut[0] = nextLink(c.getHeaderField("Link"));
             return out.toString("UTF-8");
         } finally { c.disconnect(); }
@@ -155,7 +155,7 @@ public final class Catalog {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[16384]; int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode() + " for " + url);
+            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode() + " 适用于 " + url);
             return out.toString("UTF-8");
         } finally { c.disconnect(); }
     }

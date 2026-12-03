@@ -24,18 +24,18 @@ public final class HudSettings {
 
     /** Mirrors Overlay.ITEMS (key, label); a test compares them */
     static final String[][] LABELS = {
-            {"fps", "Frame rate and frame time"},
-            {"throttle", "Throttle dot (green / yellow / red)"},
-            {"gpu", "GPU time a frame"},
-            {"cpu", "CPU clock caps"},
-            {"battery", "Battery temperature and level"},
-            {"soc", "SoC temperature (hottest CPU / GPU zone)"},
-            {"graph", "Frame time graph and 1% low"},
-            {"driver", "GPU driver"},
-            {"tag", "Build tag"},
-            {"memory", "Memory: the game's and the phone's"},
+            {"fps", "帧率与帧时间"},
+            {"throttle", "降频圆点（绿 / 黄 / 红）"},
+            {"gpu", "每帧 GPU 用时"},
+            {"cpu", "CPU 频率上限"},
+            {"battery", "电池温度与电量"},
+            {"soc", "SoC 温度（最热的 CPU / GPU 区域）"},
+            {"graph", "帧时间曲线与 1% 最低帧"},
+            {"driver", "GPU 驱动"},
+            {"tag", "构建标签"},
+            {"memory", "内存：游戏与手机"},
     };
-    private static final String MASTER = "Show the overlay over the game";
+    private static final String MASTER = "在游戏画面上显示悬浮层";
 
     /** The preset the row names before the player picked one: every item is on until then (Prefs.overlayItem and Hud.item default to true), which is Full */
     static final String DEFAULT_PRESET = "full";
@@ -76,16 +76,16 @@ public final class HudSettings {
     public static void rows(Context c, LinearLayout box) {
         SharedPreferences p = prefs(c);
         final Runnable[] sync = new Runnable[1];
-        choice(c, box, "Preset", new String[] {"Minimal", "Normal", "Full", "Custom"}, new String[] {"minimal", "normal", "full", "custom"}, () -> Hud.preset(p),
+        choice(c, box, "预设", new String[] {"极简", "普通", "完整", "自定义"}, new String[] {"minimal", "normal", "full", "custom"}, () -> Hud.preset(p),
                 v -> { p.edit().putString(Hud.PRESET, v).apply(); apply(p, box, v, "pill".equals(Hud.style(p))); sync[0].run(); });
-        choice(c, box, "Style", new String[] {"Pill", "Table", "Classic"}, new String[] {"pill", "table", "classic"}, () -> Hud.style(p),
+        choice(c, box, "样式", new String[] {"药丸", "表格", "经典"}, new String[] {"pill", "table", "classic"}, () -> Hud.style(p),
                 v -> { p.edit().putString(Hud.STYLE, v).apply(); syncTag(c, p, box); });
-        choice(c, box, "Position", new String[] {"Top center", "Top right", "Top left", "Bottom center", "Bottom right", "Bottom left"},
+        choice(c, box, "位置", new String[] {"顶部居中", "右上角", "左上角", "底部居中", "右下角", "左下角"},
                 new String[] {"tc", "tr", "tl", "bc", "br", "bl"}, () -> Hud.corner(p),
                 v -> p.edit().putString(Hud.CORNER, v).apply());
-        choice(c, box, "Size", new String[] {"75%", "100%", "125%", "150%", "200%"}, new String[] {"75", "100", "125", "150", "200"}, () -> String.valueOf(p.getInt(Hud.SCALE, 100)),
+        choice(c, box, "尺寸", new String[] {"75%", "100%", "125%", "150%", "200%"}, new String[] {"75", "100", "125", "150", "200"}, () -> String.valueOf(p.getInt(Hud.SCALE, 100)),
                 v -> p.edit().putInt(Hud.SCALE, Integer.parseInt(v)).apply());
-        choice(c, box, "With bottom stats", new String[] {"Hide", "Show"}, new String[] {"hide", "show"}, () -> p.getBoolean(Hud.HIDE_FOR_STATS, true) ? "hide" : "show",
+        choice(c, box, "带底部状态栏", new String[] {"收起", "显示"}, new String[] {"hide", "show"}, () -> p.getBoolean(Hud.HIDE_FOR_STATS, true) ? "hide" : "show",
                 v -> p.edit().putBoolean(Hud.HIDE_FOR_STATS, v.equals("hide")).apply());
         // the item switches stay in the box (their listeners write the preferences) but are shown only for Custom
         sync[0] = () -> {
@@ -103,7 +103,7 @@ public final class HudSettings {
     private static void syncTag(Context c, SharedPreferences p, LinearLayout box) {
         for (int i = 0; i < box.getChildCount(); i++) {
             View v = box.getChildAt(i);
-            if (v instanceof CheckBox && "Build tag".equals(String.valueOf(((CheckBox) v).getText()))) tagBox(p, (CheckBox) v, Hud.tagOn(c), "pill".equals(Hud.style(p)));
+            if (v instanceof CheckBox && "构建标签".equals(String.valueOf(((CheckBox) v).getText()))) tagBox(p, (CheckBox) v, Hud.tagOn(c), "pill".equals(Hud.style(p)));
         }
     }
 
@@ -165,7 +165,7 @@ public final class HudSettings {
         show.run();
         row.setOnClickListener(v -> new AlertDialog.Builder(c).setTitle(title)
                 .setSingleChoiceItems(names, Math.max(0, Arrays.asList(values).indexOf(cur.get())), (d, w) -> { pick.on(values[w]); show.run(); d.dismiss(); })
-                .setNegativeButton("Cancel", null).show());
+                .setNegativeButton("取消", null).show());
         box.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 

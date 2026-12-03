@@ -77,8 +77,8 @@ public final class FrameStats {
             case "FPS": case "THR": case "FT": case "1%L": return LABEL_FPS;
             case "GPU": return LABEL_GPU;
             case "CPU": return LABEL_CPU;
-            case "TEMP": case "BAT": return LABEL_SOC;
-            case "GAME": case "RAM": return LABEL_MEM;
+            case "温度": case "电池": return LABEL_SOC;
+            case "GAME": case "内存": return LABEL_MEM;
             default: return LABEL_DEFAULT;
         }
     }

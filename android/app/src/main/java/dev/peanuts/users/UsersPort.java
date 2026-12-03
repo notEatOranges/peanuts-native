@@ -42,7 +42,7 @@ public final class UsersPort {
                 out.add(new User((String) id.get(u), (String) nm.get(u)));
             }
         } catch (ReflectiveOperationException | RuntimeException e) { Log.w("peanuts", "Users.list", e); }
-        if (out.isEmpty()) out.add(new User(FIRST, "Player"));
+        if (out.isEmpty()) out.add(new User(FIRST, "玩家"));
         return out;
     }
 

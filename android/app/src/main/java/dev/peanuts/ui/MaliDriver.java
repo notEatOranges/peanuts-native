@@ -30,21 +30,21 @@ public final class MaliDriver {
      * Never "Pick System": the phone's own driver lacks them as well.
      */
     public static String advice(String driver, Map<String, String> f) {
-        String where = "Settings › GPU driver › Add a driver";
+        String where = "设置 › GPU 驱动 › 添加驱动";
         if (driver == null)
-            return ".\n\nThe phone's own Mali driver has no placed memory maps, so nothing is drawn: the screen stays black while the game runs. "
-                    + "Install a PanVK driver that has them (" + where + ") and pick it there, or in this game's Game settings.";
+            return "。\n\n手机自带的 Mali 驱动没有预置内存映射，因此无法绘制任何内容：游戏运行时屏幕保持黑屏。"
+                    + "请安装包含它们的 PanVK 驱动（" + where + "），并在那里或本游戏的“游戏设置”中选择它。";
         boolean loaded = f != null && f.containsKey("gpu.name") && !f.getOrDefault("driver.custom", "").isEmpty();
         if (!loaded && f != null && f.containsKey("gpu.name"))
-            return ".\n\nThe picked GPU driver (" + driver + ") did not load, so the phone's own Mali driver ran, and it has no placed memory maps: "
-                    + "the screen stays black while the game runs. Try another PanVK build (" + where + "), there or in this game's Game settings.";
-        return ".\n\nWith this GPU driver (" + driver + ") nothing is drawn: the screen stays black while the game runs. "
-                + "The phone's own Mali driver has no placed memory maps either. Pick a PanVK build that has them (" + where + "), "
-                + "there or in this game's Game settings.";
+            return "。\n\n所选的 GPU 驱动（" + driver + "）未能加载，实际运行的是手机自带的 Mali 驱动，而它没有预置内存映射："
+                    + "游戏运行时屏幕保持黑屏。请尝试其他 PanVK 构建（" + where + "），可在那里或本游戏的“游戏设置”中选择。";
+        return "。\n\n使用此 GPU 驱动（" + driver + "）时画面无法渲染：游戏运行时屏幕全黑。 "
+                + "手机自带的 Mali 驱动同样没有预置内存映射。请选择一个包含它们的 PanVK 构建（" + where + "), "
+                + "可在那里或本游戏的“游戏设置”中选择。";
     }
 
     /** The GPU driver page's hint under Add a driver on a Mali or Immortalis phone */
     static String hint() {
-        return "Games need a PanVK build with placed memory maps, and not every build has them. Check the release notes for your GPU model.";
+        return "游戏需要带有预置内存映射的 PanVK 构建，并非每个构建都有。请查看对应你 GPU 型号的发行说明。";
     }
 }

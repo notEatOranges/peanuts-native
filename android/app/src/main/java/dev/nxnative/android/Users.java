@@ -26,7 +26,7 @@ final class Users {
         User(String uid, String name) { this.uid = uid; this.name = name; }
     }
 
-    /** The users, the first always the host's fixed one ("Player" until renamed) */
+    /** The users, the first always the host's fixed one ("玩家" until renamed) */
     static List<User> list(Context c) { return parse(Prefs.of(c).getString(KEY, "")); }
 
     static List<User> parse(String s) {
@@ -39,7 +39,7 @@ final class Users {
             if (!dup) out.add(new User(uid, line.substring(33)));
         }
         if (out.isEmpty() || !out.get(0).uid.equals(FIRST)) {   // the first user is the fixed one: moved to the front with its name, else made
-            User first = new User(FIRST, "Player");
+            User first = new User(FIRST, "玩家");
             for (User u : out) if (u.uid.equals(FIRST)) first = u;
             out.removeIf(u -> u.uid.equals(FIRST));
             out.add(0, first);
@@ -109,7 +109,7 @@ final class Users {
 
     static List<String> env(List<User> l, String def) {
         List<String> out = new ArrayList<>();
-        if (l.size() == 1 && l.get(0).name.equals("Player")) return out;
+        if (l.size() == 1 && l.get(0).name.equals("玩家")) return out;
         StringBuilder b = new StringBuilder("DM_USERS=");
         for (int i = 0; i < l.size(); i++) b.append(i > 0 ? "," : "").append(l.get(i).uid).append(':').append(pct(l.get(i).name));
         out.add(b.toString());

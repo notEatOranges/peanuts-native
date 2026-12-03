@@ -51,7 +51,7 @@ final class CustomTheme {
     static final int[] COLOURS = {0xFF2B3A55, 0xFF1F4E5F, 0xFF2F5D3A, 0xFF5C4A1E, 0xFF6B2E2E, 0xFF5A2D5E, 0xFF3B3355, 0xFF3A3A3A,
             0xFFC9D6E8, 0xFFE8D9C4, 0xFFD5E8D4, 0xFFF0D3DC};
     /** Their names, for TalkBack */
-    static final String[] COLOUR_NAMES = {"Slate", "Teal", "Pine", "Bronze", "Brick", "Plum", "Iris", "Graphite", "Mist", "Sand", "Sage", "Rose"};
+    static final String[] COLOUR_NAMES = {"Slate", "青色", "Pine", "Bronze", "Brick", "Plum", "Iris", "Graphite", "Mist", "Sand", "Sage", "玫瑰色"};
     /** The picture's long side in the app: the field over both of a Thor's screens fits, and a phone's screen */
     private static final int PICTURE_PX = 2048;
     /** A picture or an import larger than this is not read */
@@ -74,7 +74,7 @@ final class CustomTheme {
     static void colour(Context c, int colour) { p(c).edit().putInt("colour", colour).putString("kind", COLOUR).apply(); changed(); }
     static void both(Context c, boolean on) { p(c).edit().putBoolean("both", on).apply(); changed(); }
 
-    /** The style name's part for a ground or an accent key ("midnight": "Midnight") */
+    /** The style name's part for a ground or an accent key ("midnight": "午夜") */
     static String style(String key) { return key.substring(0, 1).toUpperCase(Locale.ROOT) + key.substring(1); }
 
     static String known(String k, String[] all) {
@@ -153,7 +153,7 @@ final class CustomTheme {
         int n;
         while ((n = in.read(buf)) > 0) {
             out.write(buf, 0, n);
-            if (out.size() > MAX_BYTES) throw new IOException("larger than " + (MAX_BYTES >> 20) + " MB");
+            if (out.size() > MAX_BYTES) throw new IOException("超过 " + (MAX_BYTES >> 20) + " MB");
         }
         return out.toByteArray();
     }
@@ -240,7 +240,7 @@ final class CustomTheme {
         p(c).edit().putBoolean("missing_told", true).apply();
         Log.w(TAG, "Custom's picture is gone: " + pictureFile(c));
         Context app = c.getApplicationContext();
-        UI.post(() -> Toast.makeText(app, "Custom's picture is no longer here. Choose it again in Settings › App › Look › Theme.", Toast.LENGTH_LONG).show());
+        UI.post(() -> Toast.makeText(app, "自定义的图片已经不在了。请到「设置」›「应用」›「外观」›「主题」里重新选择。", Toast.LENGTH_LONG).show());
     }
 
     /** Every view that shows the background draws again (a setting changed that needs no new colours) */

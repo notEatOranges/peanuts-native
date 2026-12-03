@@ -39,6 +39,7 @@ public final class Rail {
     private final View gameItem;       // the bottom screen's Game (null on the top screen)
     private final ScrollView gameRows;
     private final View gameFoot;   // Game's Stop under its rows (GameRows.footer)
+    private final LinearLayout foot;   // a tab's own fixed footer under its rows (the Cheats tab's key hints: ModsTab.keys)
     private String[] names = new String[0];
     private int selected = -1;
     private boolean onGame;
@@ -74,7 +75,7 @@ public final class Rail {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(0, Look.dp(c, game != null ? 14 : 8), 0, Look.dp(c, 8));
         if (game != null) {
-            gameItem = item("game", "Game");
+            gameItem = item("game", "游戏");
             gameItem.setOnClickListener(v -> game());
             column.addView(gameItem, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, itemHeight()));
             View sep = new View(c);
@@ -120,7 +121,7 @@ public final class Rail {
         b.setFocusable(true);
         b.setClickable(true);
         b.setDefaultFocusHighlightEnabled(false);   // the panel's yellow frame alone shows the focus (no grey veil over the button)
-        b.setContentDescription("Back");
+        b.setContentDescription("返回");
         b.setOnClickListener(v -> back.run());
         head.addView(b, new LinearLayout.LayoutParams(Look.dp(c, 36), Look.dp(c, 32)));
         title = new TextView(c);
@@ -146,6 +147,12 @@ public final class Rail {
             gameFoot.setVisibility(View.GONE);
             col.addView(gameFoot, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         } else { gameRows = null; gameFoot = null; }
+        // A tab's fixed footer: under its rows, at the sheet's bottom, above the rows' own scroll (the Cheats tab's key hints stay put while the list scrolls)
+        foot = new LinearLayout(c);
+        foot.setOrientation(LinearLayout.VERTICAL);
+        foot.setPadding(Look.dp(c, 16), 0, Look.dp(c, 16), Look.dp(c, 4));   // the panel's own side padding (SidePanel.box)
+        foot.setVisibility(View.GONE);
+        col.addView(foot, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         sheet.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
 
         // Up and down on the rail switch the tab; left from the rows comes back to the selected tab only (the others take no focus then)
@@ -161,6 +168,18 @@ public final class Rail {
 
     /** The first row in sight beside the rail (Game's on Game): where Right from the rail goes */
     public View firstRow() { return onGame && gameRows != null ? firstGameRow() : firstIn(content); }
+
+    /**
+     * A tab's fixed footer, under its rows and above nothing else (the Cheats tab's key hints): it stays where it is while the rows scroll. null takes it away.
+     * true when the rail took it
+     */
+    public boolean footer(View v) {
+        foot.removeAllViews();
+        if (v == null) { foot.setVisibility(View.GONE); return true; }
+        foot.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        foot.setVisibility(View.VISIBLE);
+        return true;
+    }
 
     /** The first focusable in (top to bottom) that is mostly in sight, else the first at all (a track's chosen choice); null when there is none */
     static View firstIn(View in) {
@@ -267,9 +286,10 @@ public final class Rail {
             ((ViewGroup) ((ViewGroup) content).getChildAt(0)).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         gameRows.setVisibility(View.VISIBLE);
         gameFoot.setVisibility(View.VISIBLE);
+        foot.setVisibility(View.GONE);   // Game has its own footer (Stop)
         gameRows.scrollTo(0, 0);
         head.setVisibility(View.GONE);   // Game's own header (the cover, the name) is the top, as in the game menu: its first row goes back to the game
-        title.setText("Game");
+        title.setText("游戏");
         paintIcons();
         if (!focused()) focusable(false);
         moveBlock(gameItem, placed);
@@ -282,6 +302,7 @@ public final class Rail {
         onGame = false;
         gameRows.setVisibility(View.GONE);
         gameFoot.setVisibility(View.GONE);
+        if (foot.getChildCount() > 0) foot.setVisibility(View.VISIBLE);   // back to the tab's own footer
         head.setVisibility(View.VISIBLE);
         if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0)
             ((ViewGroup) ((ViewGroup) content).getChildAt(0)).setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
@@ -324,7 +345,7 @@ public final class Rail {
             int h = itemHeight();
             for (int i = 0; i < names.length; i++) {
                 int k = i;
-                View item = item(iconOf(names[i]), titleOf(names[i]) + " tab, " + (i + 1) + " of " + names.length);
+                View item = item(iconOf(names[i]), titleOf(names[i]) + " 标签页，第 " + (i + 1) + " / " + names.length);
                 item.setOnClickListener(v -> { if (this.show != null && (k != selected || onGame)) pick(k); });
                 items.add(item);
                 if (i == names.length - 1) {   // the menu's own settings, at the bottom of the rail
@@ -437,16 +458,16 @@ public final class Rail {
     public static String iconOf(String tab) {
         switch (tab) {
             case "Performance": return "bolt";
-            case "Display": return "display";
-            case "Cheats": return "cheats";
-            case "Mods": return "mods";
-            case "Controls": return "controller";
+            case "显示": return "display";
+            case "金手指": return "cheats";
+            case "Mod": return "mods";
+            case "控制": return "controller";
             case "amiibo": return "amiibo";
-            case "Players": return "players";
+            case "玩家": return "players";
             default: return "settings";
         }
     }
 
-    /** A tab's title in the header ("General", the menu's own settings, reads Menu settings) */
-    public static String titleOf(String tab) { return "General".equals(tab) ? "Menu settings" : tab; }
+    /** A tab's title in the header ("常规", the menu's own settings, reads Menu settings) */
+    public static String titleOf(String tab) { return "常规".equals(tab) ? "菜单设置" : tab; }
 }

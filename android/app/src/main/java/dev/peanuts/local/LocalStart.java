@@ -24,7 +24,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Peanuts Local's start (CONTRACT C1): "Start game" in the Play together sheet arms a Local start in the launcher ({@link #arm}), the launcher starts the game
+ * Peanuts Local's start (CONTRACT C1): "开始游戏" in the Play together sheet arms a Local start in the launcher ({@link #arm}), the launcher starts the game
  * the usual way (MainActivity.launch, with all its questions), and the game's process writes the start lines where Link Play writes its own: GameActivity's
  * three hooks, {@link #hold} before start() sets anything up, {@link #lines} at the Link Play line and {@link #complete} just before the player's lines join
  * the environment.
@@ -63,9 +63,9 @@ public final class LocalStart {
         File f = armedFile(c), tmp = new File(f.getPath() + ".tmp");
         try {
             File dir = f.getParentFile();
-            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
             Files.write(tmp.toPath(), s.text().getBytes(StandardCharsets.UTF_8));
-            if (!tmp.renameTo(f)) throw new IOException("cannot write " + f);
+            if (!tmp.renameTo(f)) throw new IOException("无法写入 " + f);
             return true;
         } catch (IOException e) {
             Log.w(TAG, "not armed: " + e);
@@ -117,7 +117,7 @@ public final class LocalStart {
     /**
      * The mods value a start of titleId would have (gameDir: its folder or .nup; packDir: its pack, the code mods' build taken when MainActivity.launch would),
      * for the launcher (the rooms list's compatibility): the mods exactly as the start takes them,
-     * the cheats as the last start installed them, and no variant (the start chooses it). A forecast: "Different mods" in the list is not final, the module's
+     * the cheats as the last start installed them, and no variant (the start chooses it). A forecast: "Mod 不同" in the list is not final, the module's
      * check at the join (DM_COOP_MODS of both starts) is the exact one. Reads files: not on the main thread. It also fills the hash cache, so the start
      * itself reads no large file again
      */
@@ -134,7 +134,7 @@ public final class LocalStart {
         return new Mods(v, mods.size() + ModsFingerprint.cheatsOn(cheats));
     }
 
-    /** A forecast's mods value and how many mods and cheats are on for it (the host page's "None on", "2 on") */
+    /** A forecast's mods value and how many mods and cheats are on for it (the host page's "未启用", "2 on") */
     public static final class Mods {
         public final String value;
         public final int on;
@@ -198,8 +198,8 @@ public final class LocalStart {
         run = take(a, titleId);
         if (run == null) return false;
         File game = new File(a.getIntent().getStringExtra("game")), pack = new File(a.getIntent().getStringExtra("pack"));
-        note.setText(a.getIntent().getStringExtra("name") + ": checking its mods…");
-        Runnable slow = () -> Toast.makeText(a, "Checking this game's mods for the room…", Toast.LENGTH_LONG).show();   // the start screen covers the note
+        note.setText(a.getIntent().getStringExtra("name") + "，正在检查它的 Mod…");
+        Runnable slow = () -> Toast.makeText(a, "正在检查这个游戏为房间准备的 Mod…", Toast.LENGTH_LONG).show();   // the start screen covers the note
         android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());
         ui.postDelayed(slow, 1500);
         new Thread(() -> {
@@ -268,7 +268,7 @@ public final class LocalStart {
     /** The user's name, the nickname the game shows (DESIGN 5) */
     private static String nickname(Context c, String userUid) {
         for (UsersPort.User u : UsersPort.list(c)) if (u.uid.equals(userUid)) return u.name;
-        return "Player";
+        return "玩家";
     }
 
     /** The room beacon (CONTRACT C3, C7) while this device hosts: main's build and the display version from the library (RoomBrowser.local reads files, so

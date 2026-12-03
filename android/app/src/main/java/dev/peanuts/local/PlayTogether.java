@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * "Play together" (DESIGN 6.1, 6.2, the canvas' P1 to P10, T3 and T4): opened from the game page's Peanuts Local tile and Home's card for every game whose
+ * "一起游玩" (DESIGN 6.1, 6.2, the canvas' P1 to P10, T3 and T4): opened from the game page's Peanuts Local tile and Home's card for every game whose
  * main imports nn::ldn (LdnGames, {@link #offered}), its sheet with two rows, Host a room and Join a room, the Join row saying how many rooms of the game are nearby. Each opens a page of its
  * own (LocalPage): Host a room shows the room code large and the address small, the player's name, the game version, the mods, and Start game; Join a room
  * lists the rooms nearby (RoomsView) and takes a room code or an address, and a room picked and reached opens its page with what was checked and the steps
@@ -97,7 +97,7 @@ public final class PlayTogether {
         title.setAccessibilityHeading(true);
         words.addView(title);
         words.addView(PUi.small(a, LocalText.where(g.name)));
-        PUi.add(words, PUi.chip(a, LdnGames.tested(titleId) ? "Tested" : "Not tested yet"), 6, PUi.wrap());
+        PUi.add(words, PUi.chip(a, LdnGames.tested(titleId) ? "已测试" : "未测试"), 6, PUi.wrap());
         head.addView(words, PUi.weight());
         box.addView(head);
         AlertDialog[] d = new AlertDialog[1];
@@ -109,7 +109,7 @@ public final class PlayTogether {
         d[0] = PUi.sheet(a, null, box).setNegativeButton(LocalText.CLOSE, null).create();
         Feel.dialog(d[0]);
         LocalPage.keys(d[0]);
-        // P1's "1 room nearby": a short browse while the sheet shows, this title's rooms of protocol 1 whatever their version (the list says why one cannot be joined)
+        // P1's "1 个附近的房间": a short browse while the sheet shows, this title's rooms of protocol 1 whatever their version (the list says why one cannot be joined)
         RoomBrowser browse = new RoomBrowser(a, rooms -> {
             String n = LocalText.nearby(RoomBrowser.nearby(rooms, titleId));
             nearby.setText(n == null ? "" : n);
@@ -201,7 +201,7 @@ public final class PlayTogether {
         p.show(at != null ? start : null);
     }
 
-    /** A sentence after the banana check (P2's "Others need the same game version and the same mods.") */
+    /** A sentence after the banana check (P2's "其他玩家需要相同的游戏版本和相同的 Mod。") */
     private static View checked(Context c, CharSequence s) {
         LinearLayout r = PUi.row(c);
         r.setGravity(Gravity.TOP);
@@ -340,7 +340,7 @@ public final class PlayTogether {
                 LinearLayout reached = PUi.add(box, LocalPage.check(a, LocalText.REACHED, LocalText.JUST_NOW), 8);
                 reached.setVisibility(View.GONE);
                 PUi.add(box, PUi.small(a, LocalText.joinNow(LdnGames.play(g.titleId), r.name)), 12);
-                new Thread(() -> {   // "Room reached": a probe while the room has the focus (A probes again before the start)
+                new Thread(() -> {   // "已连接房间": a probe while the room has the focus (A probes again before the start)
                     boolean ok = RoomBrowser.reachable(r.host, r.port);
                     UI.post(() -> { if (ok && shown == r) { reached.setVisibility(View.VISIBLE); Feel.appeared(reached); } });
                 }, "pn-local-reach").start();
@@ -382,9 +382,9 @@ public final class PlayTogether {
                 if (a.isFinishing() || !p.d.isShowing()) return;
                 p.busy(false);
                 if (reached) { room(a, g, list, RoomsView.find(list, to.host(), to.port), to, closeJoin); return; }
-                AlertDialog q = new AlertDialog.Builder(a).setTitle("Couldn't reach the room").setMessage(LocalText.REACH)
+                AlertDialog q = new AlertDialog.Builder(a).setTitle("无法连接房间").setMessage(LocalText.REACH)
                         .setPositiveButton(LocalText.TRY_AGAIN, Feel.confirm((x, w) -> probe(a, p, g, to, list, closeJoin)))
-                        .setNeutralButton("Start anyway", (x, w) -> start(a, p, g, to, closeJoin))
+                        .setNeutralButton("仍然启动", (x, w) -> start(a, p, g, to, closeJoin))
                         .setNegativeButton(LocalText.BACK, null).create();
                 Feel.dialog(q);
                 LocalPage.keys(q);
@@ -451,8 +451,8 @@ public final class PlayTogether {
                 if (a.isFinishing()) return;
                 p.busy(false);
                 if (!LocalStart.arm(a, g.titleId, join)) {
-                    AlertDialog d = new AlertDialog.Builder(a).setTitle("The game was not started")
-                            .setMessage(LocalStart.NOT_ARMED.substring(LocalStart.NOT_ARMED.indexOf(". ") + 2)).setNegativeButton("OK", null).create();
+                    AlertDialog d = new AlertDialog.Builder(a).setTitle("游戏未能启动")
+                            .setMessage(LocalStart.NOT_ARMED.substring(LocalStart.NOT_ARMED.indexOf(". ") + 2)).setNegativeButton("确定", null).create();
                     LocalPage.keys(d);
                     d.show();
                     return;

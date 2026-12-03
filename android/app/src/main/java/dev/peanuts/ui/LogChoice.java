@@ -25,12 +25,12 @@ public final class LogChoice {
 
     /** The on-device job's steps (Job.STEPS) and how a sentence names each */
     static final String[] STEPS = {"identify", "rewrite", "split", "shaders", "pack"};
-    static final String[] STEP_WORDS = {"checking the game files", "converting the game's code", "finding the shaders", "making shaders for this phone", "finishing up"};
+    static final String[] STEP_WORDS = {"检查游戏文件", "转换游戏代码", "查找着色器", "为本手机生成着色器", "收尾"};
     /** Prepare's progress words for the same steps (Prepare.STEP_TEXT), as the build log's progress lines carry them */
-    static final String[] STEP_TEXT = {"Checking the game files", "Converting the game's code", "Finding the shaders", "Making shaders for this phone", "Finishing up"};
+    static final String[] STEP_TEXT = {"正在检查游戏文件", "正在转换游戏代码", "正在查找着色器", "正在为本机生成着色器", "收尾中"};
 
     /** The same steps' words before 0.1.8 (logs of older builds carry them) */
-    static final String[] OLD_STEP_TEXT = {"Checking the dump", "Rewriting the game's code", "Finding the shaders", "Translating shaders", "Finishing the pack"};
+    static final String[] OLD_STEP_TEXT = {"正在检查转储文件", "正在重写游戏代码", "正在查找着色器", "正在翻译着色器", "正在完成打包"};
 
     private static final Pattern RUN_TIME = Pattern.compile("(\\d{8}-\\d{6})\\.log$");
     private static final Pattern LINE_TIME = Pattern.compile("^(\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\.\\d{3}) (.*)$");
@@ -46,26 +46,26 @@ public final class LogChoice {
     /** "today at 14:32", "yesterday at 21:05", "on 12 Nov at 09:10", "on 3 Dec 2025 at 18:40" (another year) */
     public static String when(long t, long now, TimeZone z) {
         String clock = format("HH:mm", t, z), day = format("yyyyMMdd", t, z);
-        if (day.equals(format("yyyyMMdd", now, z))) return "today at " + clock;
+        if (day.equals(format("yyyyMMdd", now, z))) return "今天 " + clock;
         Calendar y = Calendar.getInstance(z, Locale.ROOT);
         y.setTimeInMillis(now);
         y.add(Calendar.DAY_OF_MONTH, -1);
-        if (day.equals(format("yyyyMMdd", y.getTimeInMillis(), z))) return "yesterday at " + clock;
+        if (day.equals(format("yyyyMMdd", y.getTimeInMillis(), z))) return "昨天 " + clock;
         boolean thisYear = format("yyyy", t, z).equals(format("yyyy", now, z));
-        return "on " + format(thisYear ? "d MMM" : "d MMM yyyy", t, z) + " at " + clock;
+        return format(thisYear ? "M 月 d 日" : "yyyy 年 M 月 d 日", t, z) + " " + clock;
     }
 
     /** How long, in the largest units that matter: "40 s", "18 min", "1 h", "2 h 5 min" */
     public static String took(long ms) {
         long s = Math.max(0, ms / 1000);
-        if (s < 60) return Math.max(1, s) + " s";
+        if (s < 60) return Math.max(1, s) + " 秒";
         long m = s / 60;
-        if (m < 60) return m + " min";
-        return m / 60 + " h" + (m % 60 == 0 ? "" : " " + m % 60 + " min");
+        if (m < 60) return m + " 分钟";
+        return m / 60 + " 小时" + (m % 60 == 0 ? "" : " " + m % 60 + " 分钟");
     }
 
     private static String format(String pattern, long t, TimeZone z) {
-        SimpleDateFormat f = new SimpleDateFormat(pattern, Locale.ENGLISH);
+        SimpleDateFormat f = new SimpleDateFormat(pattern, Locale.CHINA);
         f.setTimeZone(z);
         return f.format(new Date(t));
     }
@@ -104,12 +104,12 @@ public final class LogChoice {
         String log = tail == null ? "" : tail;
         String st = name != null && name.equals(rec.get("log")) ? rec.get("state") : null;
         if ("running".equals(st) && alive) return null;
-        if ("stopped".equals(st)) return "Stopped";
-        if ("java".equals(st) || "native".equals(st) || crashed(log)) return "Crashed";
-        if ("host_exit".equals(st)) { String rc = rec.get("rc"); return rc == null || rc.equals("0") ? "Ended" : "Ended with an error"; }
-        if (log.contains("FATAL ")) return "Ended with an error";
-        if ("running".equals(st)) return log.contains("graceful exit") ? "Ended" : "Closed";
-        return "Ended";
+        if ("stopped".equals(st)) return "已停止";
+        if ("java".equals(st) || "native".equals(st) || crashed(log)) return "崩溃";
+        if ("host_exit".equals(st)) { String rc = rec.get("rc"); return rc == null || rc.equals("0") ? "已结束" : "以错误结束"; }
+        if (log.contains("FATAL ")) return "以错误结束";
+        if ("running".equals(st)) return log.contains("graceful exit") ? "已结束" : "已关闭";
+        return "已结束";
     }
 
     /** The lines the host and the launcher write when the game crashes (ExitNotice reads the same) */
@@ -121,8 +121,8 @@ public final class LogChoice {
     public static String runLine(String name, long modified, String tail, Map<String, String> rec, boolean alive, long now, TimeZone z) {
         long start = runStart(name, z);
         String how = runHow(name, tail, rec, alive);
-        if (how == null) return "Running now, started " + when(start > 0 ? start : modified, now, z);
-        return how + " " + when(modified, now, z) + (start > 0 && modified >= start ? " after " + took(modified - start) : "");
+        if (how == null) return "正在运行，开始于 " + when(start > 0 ? start : modified, now, z);
+        return how + " " + when(modified, now, z) + (start > 0 && modified >= start ? "，用时 " + took(modified - start) : "");
     }
 
     // ---- A build ----
@@ -139,32 +139,32 @@ public final class LogChoice {
         if (s != null) return s;
         if (step == null) return null;
         switch (step) {
-            case "import": return "importing the game files";
-            case "companion": return "installing the dual-screen companion";
+            case "import": return "导入游戏文件";
+            case "companion": return "正在安装双屏伴侣";
             case "prepare": break;
             default: return null;
         }
         String d = detail == null ? "" : detail;
-        if (d.startsWith("Trying anyway: ")) d = d.substring(15);
-        if (d.startsWith("Paused: ")) { int dot = d.indexOf(". "); d = dot < 0 ? "" : d.substring(dot + 2); }
+        if (d.startsWith("仍然尝试：")) d = d.substring(15);
+        if (d.startsWith("已暂停：")) { int dot = d.indexOf(". "); d = dot < 0 ? "" : d.substring(dot + 2); }
         for (int i = 0; i < STEP_TEXT.length; i++) if (d.startsWith(STEP_TEXT[i]) || d.startsWith(OLD_STEP_TEXT[i])) return STEP_WORDS[i];
-        if (d.startsWith("Checking ")) return STEP_WORDS[0];
-        if (d.startsWith("Finishing graphics setup") || d.startsWith("Completing graphics setup")) return "finishing graphics setup";   // "Completing": logs before 0.1.8
-        return "building the game";
+        if (d.startsWith("正在检查 ")) return STEP_WORDS[0];
+        if (d.startsWith("正在完成图形设置") || d.startsWith("Completing graphics setup")) return "完成图形设置";   // "Completing": logs before 0.1.8
+        return "构建游戏";
     }
 
     /** How a build that did not finish ended, from its end line's failure category (BuildListener's codes) and where it was */
     static String failed(String code, String at) {
         switch (code) {
-            case "cancelled": return "Stopped";
-            case "stalled": return at == null ? "Stopped responding" : "Stopped responding while " + at;
-            case "out_of_space": return at == null ? "Ran out of space" : "Ran out of space while " + at;
-            case "wrong_version": return "Stopped at an untested game version";
-            case "addon_missing": return "Stopped because it needs the DLC";
-            case "file_missing": return "Failed because a game file is missing";
-            case "file_damaged": return "Failed because a game file is damaged";
-            case "invalid_dump": return "Failed because the game files cannot be used";
-            default: return at == null ? "Failed" : "Failed while " + at;
+            case "cancelled": return "已停止";
+            case "stalled": return at == null ? "已停止响应" : "停止响应于 " + at;
+            case "out_of_space": return at == null ? "空间不足" : "空间不足，停止于 " + at;
+            case "wrong_version": return "因游戏版本未经测试而停止";
+            case "addon_missing": return "因需要 DLC 而停止";
+            case "file_missing": return "因游戏文件缺失而失败";
+            case "file_damaged": return "因游戏文件损坏而失败";
+            case "invalid_dump": return "因游戏文件无法使用而失败";
+            default: return at == null ? "失败" : "失败阶段：" + at;
         }
     }
 
@@ -194,18 +194,18 @@ public final class LogChoice {
             if (p.matches()) { step = p.group(1); detail = p.group(2); }
         }
         if (last < 0) return null;
-        if (from < 0) return "Ended " + when(last, now, z);
+        if (from < 0) return "结束于 " + when(last, now, z);
         String how;
-        if (end == null) how = runningNow ? null : "Stopped when the app closed";
-        else if (end.startsWith("ready")) how = "Finished";
+        if (end == null) how = runningNow ? null : "因应用关闭而停止";
+        else if (end.startsWith("ready")) how = "已完成";
         else {
             int a = end.indexOf('('), b = end.indexOf(')');
             String code = a > 0 && b > a ? end.substring(a + 1, b) : "other";
             how = failed(code, where(failedStep, step, detail));
         }
-        if (how == null) return "Building now, started " + when(start > 0 ? start : last, now, z);
+        if (how == null) return "正在构建，开始于 " + when(start > 0 ? start : last, now, z);
         long at = endAt > 0 ? endAt : last;
-        return how + " " + when(at, now, z) + (start > 0 && at >= start ? " after " + took(at - start) : "");
+        return how + " " + when(at, now, z) + (start > 0 && at >= start ? "，用时 " + took(at - start) : "");
     }
 
     /** A job.json's state (Job: pending, running, paused, failed, done) as a line; updated: its last change, created: its start */
@@ -213,13 +213,13 @@ public final class LogChoice {
         String at = stepWords(step);
         long t = updated > 0 ? updated : created;
         String s = state == null ? "" : state;
-        if (t <= 0) return s.equals("done") ? "Finished" : s.equals("failed") ? "Failed" : "Not started yet";
+        if (t <= 0) return s.equals("done") ? "已完成" : s.equals("failed") ? "失败" : "尚未开始";
         switch (s) {
-            case "done": return "Finished " + when(t, now, z);
-            case "failed": return (at == null ? "Failed" : "Failed while " + at) + " " + when(t, now, z);
-            case "paused": return (at == null ? "Paused" : "Paused while " + at) + " " + when(t, now, z);
-            case "running": return "Building now, started " + when(created > 0 ? created : t, now, z);
-            default: return "Not started yet";
+            case "done": return "已完成于 " + when(t, now, z);
+            case "failed": return (at == null ? "失败" : "失败阶段：" + at) + " " + when(t, now, z);
+            case "paused": return (at == null ? "已暂停" : "暂停于 " + at) + " " + when(t, now, z);
+            case "running": return "正在构建，开始于 " + when(created > 0 ? created : t, now, z);
+            default: return "尚未开始";
         }
     }
 }

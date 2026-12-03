@@ -73,7 +73,7 @@ public final class AmiiboStore {
         File d = new File(root(filesDir), id + "-" + uid);
         Own had = d.isDirectory() ? read(d) : null;
         if (had != null) return new java.util.AbstractMap.SimpleEntry<>(had, false);
-        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
         long now = System.currentTimeMillis();
         String text = "id=" + id + "\nuid=" + uid + "\nfrom=" + from + "\nfile=" + clean(file) + "\nadded=" + now + "\n";
         write(new File(d, "tag.txt"), text.getBytes(StandardCharsets.UTF_8));
@@ -199,7 +199,7 @@ public final class AmiiboStore {
     static void write(File f, byte[] data) throws IOException {
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), data);
-        if (!tmp.renameTo(f)) { Files.deleteIfExists(f.toPath()); if (!tmp.renameTo(f)) throw new IOException("cannot write " + f); }
+        if (!tmp.renameTo(f)) { Files.deleteIfExists(f.toPath()); if (!tmp.renameTo(f)) throw new IOException("无法写入 " + f); }
     }
 
     static void delete(File f) throws IOException {

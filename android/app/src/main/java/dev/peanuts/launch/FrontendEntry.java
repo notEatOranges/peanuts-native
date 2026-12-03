@@ -5,7 +5,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * One game's entry in the Frontend folder (FrontendFolder, LAUNCHERS.md "Frontend folder"): a small text file that a frontend such as Cocoon lists as a game and
+ * One game's entry in the Frontend folder (FrontendFolder, LAUNCHERS.md "前端文件夹"): a small text file that a frontend such as Cocoon lists as a game and
  * hands back to the app's launch alias. Its name is {@code <game name> [<title ID>].nutshell}: the frontend's scraper reads the game's name from it, and
  * FrontendLaunch reads the title ID from the bracket. Its text is two lines, the marker of the app that wrote it and the title ID, so a sync only ever changes
  * the files of this app, and a renamed file still starts its game.

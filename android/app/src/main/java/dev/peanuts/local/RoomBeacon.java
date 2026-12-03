@@ -11,8 +11,8 @@ import android.util.Log;
 import java.util.Map;
 
 /**
- * Peanuts Local: the room beacon (CONTRACT C3), in the :game process of a run started with "Host a room": registers the room as _peanuts-local._tcp
- * through NsdManager while the run lasts, so "Rooms nearby" on other devices lists it before the game opens its room. Once a second it reads the room
+ * Peanuts Local: the room beacon (CONTRACT C3), in the :game process of a run started with "创建房间": registers the room as _peanuts-local._tcp
+ * through NsdManager while the run lasts, so "附近的房间" on other devices lists it before the game opens its room. Once a second it reads the room
  * from the host (Bridge.localRoomSafe) and registers again when the record changes (players, the port): NsdManager cannot change a registered record.
  * stop() unregisters; when the process ends without it, the system drops the registration with the process's connection to NsdService.
  * Log tag pn-local-rooms.

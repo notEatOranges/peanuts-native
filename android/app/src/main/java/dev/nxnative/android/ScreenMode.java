@@ -3,7 +3,7 @@ package dev.nxnative.android;
 // The host has both modes (hle_oe.c dm_opmode: DM_OPMODE, else the profile's op_mode), but the Android launcher had no row for it outside the
 // graphics_scale games, so a game started as its profile says: docked, a 1080p picture, for nearly all of them. It lives in this package because
 // Ui.Setting, Prefs.of and Profile are package-private; the hooks are one line each (Prefs.GAME_SETTINGS, GameActivity.settingsEnv, GameSettings' Picture,
-// MainActivity's Settings, the card Performance and picture: "Game defaults" before Banana Native v0.3.22).
+// MainActivity's Settings, the card Performance and picture: "游戏默认设置" before Banana Native v0.3.22).
 
 import android.content.Context;
 import android.view.InputDevice;   // PEANUTS: builtInPad (the Handheld default skips handhelds)
@@ -18,17 +18,17 @@ final class ScreenMode {
     private ScreenMode() {}
 
     static final String KEY = "console_mode";   // int: 0 docked, 1 handheld; absent: the default (the game's own key: Prefs.gameKey)
-    static final String[] NAMES = {"Docked: the TV picture, up to 1080p", "Handheld: up to 720p, lighter on the GPU"};
-    static final String[] SHORT = {"Docked", "Handheld"};
+    static final String[] NAMES = {"主机模式：电视画面，最高 1080p", "掌机模式：最高 720p，GPU 负担更小"};
+    static final String[] SHORT = {"主机模式", "掌机模式"};
     /** Title IDs whose profile says op_mode handheld (build.gradle handheldGames) */
     private static final Set<String> HANDHELD = new HashSet<>(Arrays.asList(BuildConfig.NX_PEANUTS_HANDHELD.split(" ")));
     /** Handheld in the profile for speed only, not because the game needs it: the player may choose (Fire Emblem: Three Houses, 1080p took 17.4 ms of GPU on the Thor) */
     private static final Set<String> FREE = Set.of("010055D009F78000");
     /** What a mode costs in a game, said under its row */
     private static final Map<String, String> NOTES = Map.of(
-            "0100000000010000", "Handheld turns off this game's motion moves.",
-            "010055D009F78000", "Docked is 1080p and runs below 60 fps on some devices.",
-            "01006BB00C6F0000", "Docked is 1080p and dips below 60 fps on some devices.");
+            "0100000000010000", "掌机模式会关闭此游戏的体感操作。",
+            "010055D009F78000", "主机模式为 1080p，在部分设备上低于 60 fps。",
+            "01006BB00C6F0000", "主机模式为 1080p，在部分设备上会跌破 60 fps。");
 
     /** Handheld by default here although the profile says docked: Link's Awakening's 1920x1080 frame took the Thor's GPU 15 ms at the 90th percentile and play dipped to 50 fps; handheld holds 60 */
     private static final Set<String> PREFER_HANDHELD = Set.of("01006BB00C6F0000");
@@ -58,7 +58,7 @@ final class ScreenMode {
     static String fixed(String id) {
         Profile p = Profile.of(id);
         if (p != null && (p.resolution.startsWith("scale:") || p.renderCfg())) return "";
-        if (HANDHELD.contains(id) && !FREE.contains(id)) return "Handheld: this game needs it (touch or pointer)";
+        if (HANDHELD.contains(id) && !FREE.contains(id)) return "掌机模式：此游戏需要它（触屏或指针）";
         return null;
     }
 
@@ -89,34 +89,34 @@ final class ScreenMode {
         if (m != profile(id)) env.add("DM_OPMODE=" + (1 - m));
     }
 
-    static String globalLabel(Context c) { int g = global(c); return g < 0 ? "Each game's own (most: Docked)" : SHORT[g]; }
+    static String globalLabel(Context c) { int g = global(c); return g < 0 ? "各游戏自带（多数为主机模式）" : SHORT[g]; }
 
     /** The game's row in Picture, or null for a game without one */
     static Ui.Setting row(MainActivity a, Game g, Runnable done) {
         String id = g.titleId, fx = fixed(id);
         if (fx != null && fx.isEmpty()) return null;
-        if (fx != null) return new Ui.Setting(a, "📺", "Console mode", null).value(fx);
-        Ui.Setting s = new Ui.Setting(a, "📺", "Console mode", v -> {
-            String[] labels = {"Default (" + (global(a) < 0 ? "this game: " + SHORT[ownMode(a, id)] /* PEANUTS: ownMode */ : "Settings: " + SHORT[global(a)]) + ")", NAMES[0], NAMES[1]};
-            new PadFocus.Builder(a).setTitle("Console mode · " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
+        if (fx != null) return new Ui.Setting(a, "📺", "主机模式", null).value(fx);
+        Ui.Setting s = new Ui.Setting(a, "📺", "主机模式", v -> {
+            String[] labels = {"默认（" + (global(a) < 0 ? "本游戏：" + SHORT[ownMode(a, id)] /* PEANUTS: ownMode */ : "设置：" + SHORT[global(a)]) + ")", NAMES[0], NAMES[1]};
+            new PadFocus.Builder(a).setTitle("主机模式 · " + g.name).setSingleChoiceItems(labels, own(a, id) ? mode(a, id) + 1 : 0, (x, w) -> {
                 set(a, id, w == 0 ? null : w - 1);
                 x.dismiss();
                 done.run();
-            }).setNegativeButton("Cancel", null).show();
-        }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : " (default)")).chevron(a);
+            }).setNegativeButton("取消", null).show();
+        }).value(SHORT[mode(a, id)] + (own(a, id) ? "" : "（默认）")).chevron(a);
         String n = NOTES.get(id);
-        return s.note((n != null ? n + " " : "The picture size the game draws at, as on a Switch. Handheld also turns on the game's touch screen. ") + "From the next start; while the game runs, its in-game panel changes it at once.");
+        return s.note((n != null ? n + " " : "游戏绘制画面的尺寸，与 Switch 上一致。掌机模式还会开启游戏的触屏。 ") + "下次启动生效；游戏运行中时，其游戏内面板可立即更改。");
     }
 
     /** Settings › Performance and picture */
     static Ui.Setting defaultRow(MainActivity a) {
         Ui.Setting[] s = new Ui.Setting[1];
-        s[0] = new Ui.Setting(a, "📺", "Console mode", v -> new PadFocus.Builder(a).setTitle("Console mode")
-                .setSingleChoiceItems(new String[] {"Each game's own", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
+        s[0] = new Ui.Setting(a, "📺", "主机模式", v -> new PadFocus.Builder(a).setTitle("主机模式")
+                .setSingleChoiceItems(new String[] {"各游戏单独设置", NAMES[0], NAMES[1]}, global(a) + 1, (d, w) -> {
                     global(a, w - 1);
                     s[0].value(globalLabel(a));
                     d.dismiss();
-                }).setNegativeButton("Cancel", null).show()).chevron(a);
+                }).setNegativeButton("取消", null).show()).chevron(a);
         return s[0].value(globalLabel(a));
     }
 }

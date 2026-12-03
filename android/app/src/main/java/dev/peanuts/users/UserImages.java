@@ -42,9 +42,9 @@ public final class UserImages {
     private static void save(File f, Bitmap b) {
         File d = f.getParentFile(), tmp = new File(f.getPath() + "." + Thread.currentThread().getId() + ".tmp");   // its own: two saves of one user at once never share it
         try {
-            if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot create " + d);
+            if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
             try (FileOutputStream o = new FileOutputStream(tmp)) { if (!b.compress(Bitmap.CompressFormat.JPEG, 90, o)) throw new IOException("JPEG"); }
-            if (!tmp.renameTo(f)) throw new IOException("cannot replace " + f);
+            if (!tmp.renameTo(f)) throw new IOException("无法替换 " + f);
         } catch (IOException e) { Log.w("peanuts", "user picture " + f.getName() + ": " + e.getMessage()); if (tmp.exists() && !tmp.delete()) Log.w("peanuts", "user picture: " + tmp + " left behind"); }
     }
 

@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /**
  * A Local start on its way from the launcher to the game's process, and the start lines it gives (CONTRACT C1). The launcher writes it as a small file in
- * the app's own storage just before it starts the game (LocalStart.arm: "Start game" in the Play together sheet, or the adb control); the game's process
+ * the app's own storage just before it starts the game (LocalStart.arm: "开始游戏" in the Play together sheet, or the adb control); the game's process
  * reads it and deletes it at once (LocalStart.lines). It counts only for the same title, written at most {@link #LIFE_MS} before, by
  * SystemClock.elapsedRealtime, which both processes share; a stamp in the future (a reboot since) counts as too old. A plain start clears it (GamePage's
  * Play, the adb control's play without local), so it is never taken by a later start it was not meant for. Plain Java: ArmedStartJvmTest.

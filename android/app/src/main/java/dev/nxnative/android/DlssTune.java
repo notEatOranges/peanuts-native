@@ -7,7 +7,7 @@ import java.util.List;
  * The pure part of the Upscaler row for games with game.tsv dlss_standin (Prefs.dlssGame; GameUpscaler keeps it per game, StepSlider draws the sliders,
  * dm/gfx/vk_android/vka_dlss.c and vka_present.c read the lines live). Such a game's DLSS runs on vka's stand-in, so its Upscaler row picks the stand-in (DM_VK_DLSS:
  * GSR 2, FSR 1 or bilinear, per game as dlss_mode); under GSR 2, Motion clarity (DM_VK_GSR2_CLARITY c0..c4: steadier on the left, less ghosting on the right) and Temporal
- * sharpness (DM_VK_DLSS_SHARP, 0..30 in steps of 5, default 15; under FSR 1 the same lever as "FSR sharpness", under FSR 3.1 as "Sharpness": DM_VK_FSR3_SHARP = step / 30,
+ * sharpness (DM_VK_DLSS_SHARP, 0..30 in steps of 5, default 15; under FSR 1 the same lever as "FSR 锐度", under FSR 3.1 as "锐度": DM_VK_FSR3_SHARP = step / 30,
  * so the default 15 is RCAS strength 0.5; still characters' outlines shimmer less than at 0.8, see vka_fsr3.c).
  *
  * The rule, for these games only:
@@ -32,26 +32,26 @@ import java.util.List;
 final class DlssTune {
     private DlssTune() {}
 
-    static final String[] CLARITY_NAMES = {"Steadiest", "Steady", "Balanced", "Clear", "Clearest"};
-    static final String[] CLARITY_NOTES = {"", "", "", "", " (may flicker in combat)"};
+    static final String[] CLARITY_NAMES = {"最稳", "稳定", "平衡", "清空", "最清"};
+    static final String[] CLARITY_NOTES = {"", "", "", "", "（战斗中可能闪烁）"};
     static final int CLARITY_DEFAULT = 2;
     static final int[] SHARPS = {0, 5, 10, 15, 20, 25, 30};
     static final int SHARP_DEFAULT = 3;   // 15
 
     static String clarityName(int i) { return CLARITY_NAMES[i] + CLARITY_NOTES[i]; }
     static String[] clarityNames() { String[] n = new String[CLARITY_NAMES.length]; for (int i = 0; i < n.length; i++) n[i] = clarityName(i); return n; }
-    static String sharpName(int i) { return SHARPS[i] == 0 ? "Off" : String.valueOf(SHARPS[i]); }
+    static String sharpName(int i) { return SHARPS[i] == 0 ? "关" : String.valueOf(SHARPS[i]); }
     static String[] sharpNames() { String[] n = new String[SHARPS.length]; for (int i = 0; i < n.length; i++) n[i] = sharpName(i); return n; }
     static int clamp(int v, int n, int dflt) { return v >= 0 && v < n ? v : dflt; }
 
     /** The Upscaler row: the stand-in's modes in the order shown, and each one's DM_VK_DLSS (3 GSR2 3-pass, 2 FSR 1 with the jitter taken out, 1 bilinear, 4 FSR 3.1) */
-    static final String[] MODE_NAMES = {"GSR 2 (smooth images)", "FSR 1 (sharp, fast)", "Bilinear (fastest, softest)", "FSR 3.1 (sharp, steady)"};
+    static final String[] MODE_NAMES = {"GSR 2（画面平滑）", "FSR 1（锐利、快速）", "双线性（最快、最柔和）", "FSR 3.1（锐利、稳定）"};
     static final int[] MODE_DLSS = {3, 2, 1, 4};
     static final int MODE_DEFAULT = 0, MODE_GSR2 = 0, MODE_FSR1 = 1, MODE_FSR3 = 3;
     /** Which sliders the mode shows: GSR 2 both, FSR 1 and FSR 3.1 the sharpness alone (their RCAS), bilinear none */
     static boolean showsClarity(int mode) { return clamp(mode, MODE_NAMES.length, MODE_DEFAULT) == MODE_GSR2; }
     static boolean showsSharp(int mode) { int m = clamp(mode, MODE_NAMES.length, MODE_DEFAULT); return m == MODE_GSR2 || m == MODE_FSR1 || m == MODE_FSR3; }
-    static String sharpTitle(int mode) { int m = clamp(mode, MODE_NAMES.length, MODE_DEFAULT); return m == MODE_FSR1 ? "FSR sharpness" : m == MODE_FSR3 ? "Sharpness" : "Temporal sharpness"; }
+    static String sharpTitle(int mode) { int m = clamp(mode, MODE_NAMES.length, MODE_DEFAULT); return m == MODE_FSR1 ? "FSR 锐度" : m == MODE_FSR3 ? "FSR 3.1 锐度" : "时域锐度"; }
 
     /** The present's scaling for a stored ndsr_choice2 (the table above): FSR 1, bilinear, nearest or SGSR 1 (PEANUTS) */
     static final int PRESENT_FSR = 0, PRESENT_BILINEAR = 1, PRESENT_NEAREST = 2, PRESENT_SGSR = 3;

@@ -105,12 +105,12 @@ public final class AmiiboStand {
             String want = UserPictures.of(c.getFilesDir(), uid, 0).mii();
             if (want != null) for (MiiStore.Mii m : miis) if (MiiStore.hex(m.createId).equalsIgnoreCase(want)) return MiiStore.charInfo(m);
             if (!miis.isEmpty()) return MiiStore.charInfo(miis.get(0));
-            String name = "Player";
+            String name = "玩家";
             for (UsersPort.User u : UsersPort.list(c)) if (u.uid.equals(uid)) name = u.name;
             return MiiStore.charInfo(MiiStore.fromDefault(0, name));
         } catch (RuntimeException e) {
             Log.w(TAG, "amiibo: no Mii for the owner", e);
-            return MiiStore.charInfo(MiiStore.fromDefault(0, "Player"));
+            return MiiStore.charInfo(MiiStore.fromDefault(0, "玩家"));
         }
     }
 

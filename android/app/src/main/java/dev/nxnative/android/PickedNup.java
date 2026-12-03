@@ -72,21 +72,21 @@ final class PickedNup implements Nup.Opener {
             return new Nup.Source(in.getChannel(), st.st_size, uriOf(app, f) + "|" + st.st_size + "|" + st.st_mtime, in);
         } catch (ErrnoException e) {
             pfd.close();
-            throw new IOException(f.getName() + " cannot be read (" + e.getMessage() + ")");
+            throw new IOException(f.getName() + " 无法读取 (" + e.getMessage() + ")");
         }
     }
 
     /** A read descriptor of the picked document (a regular file); an IOException with a plain sentence when it cannot be opened */
     static ParcelFileDescriptor descriptor(Context c, File f) throws IOException {
         String u = uriOf(c, f);
-        if (u == null) throw new IOException(f.getName() + " is not a file this app was given.");
+        if (u == null) throw new IOException(f.getName() + " 不是应用被授权访问的文件。");
         ParcelFileDescriptor pfd;
         try {
             pfd = c.getContentResolver().openFileDescriptor(Uri.parse(u), "r");
         } catch (FileNotFoundException | SecurityException | IllegalArgumentException | IllegalStateException e) {
             throw new Lost(f.getName(), e.getMessage());
         }
-        if (pfd == null) throw new Lost(f.getName(), "the provider gave no descriptor");
+        if (pfd == null) throw new Lost(f.getName(), "内容提供器没有返回文件描述符");
         try {
             StructStat st = Os.fstat(pfd.getFileDescriptor());
             if (!OsConstants.S_ISREG(st.st_mode)) {
@@ -95,7 +95,7 @@ final class PickedNup implements Nup.Opener {
             }
         } catch (ErrnoException e) {
             pfd.close();
-            throw new IOException(f.getName() + " cannot be read (" + e.getMessage() + ")");
+            throw new IOException(f.getName() + " 无法读取 (" + e.getMessage() + ")");
         }
         return pfd;
     }
@@ -103,15 +103,15 @@ final class PickedNup implements Nup.Opener {
     /** The provider streams the file (a cloud folder): the app must read a .nup at any position, so it can only be copied */
     static final class Streamed extends IOException {
         Streamed(String name) {
-            super(name + " is in a place that only streams files, such as a cloud folder, and the game needs to read any part of the file at any time. Copy it into the "   // PEANUTS: build text in the player's words (0.1.8)
-                    + "app, or put it on the phone's storage or an SD card and pick it there.");
+            super(name + " 所在位置只支持流式读取文件（如云盘文件夹），而游戏需要随时读取文件的任意部分。请把它复制到"   // PEANUTS: build text in the player's words (0.1.8)
+                    + "应用内，或放到手机存储或 SD 卡上再从那里选择。");
         }
     }
 
     /** The app can no longer open a picked .nup: moved, renamed, deleted, or its permission was taken back */
     static final class Lost extends IOException {
         Lost(String name, String detail) {
-            super("The app can no longer open " + name + ". It may have been moved, renamed or deleted. Pick it again." + (detail == null ? "" : " (" + detail + ")"));
+            super("无法再打开以下文件：" + name + "。它可能已被移动、重命名或删除，请重新选择。" + (detail == null ? "" : " (" + detail + ")"));
         }
     }
 
@@ -148,13 +148,13 @@ final class PickedNup implements Nup.Opener {
         try {
             cr.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (SecurityException e) {
-            throw new IOException("The place " + name + " is in does not let the app keep reading it after a restart. Put the .nup on the phone's storage or an SD card and "
-                    + "pick it there, or copy it into the app.");
+            throw new IOException("该文件位于 " + name + " is in does not let the app keep reading it after a restart. Put the .nup on the phone's storage or an SD card and "
+                    + "从那里选择，或复制进应用。");
         }
         String key = PickedPath.key(u.toString());
         File f = PickedPath.standIn(AppStorage.root(c), key, name);
         File dir = f.getParentFile();
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot make " + dir + ".");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建文件夹：" + dir + ".");
         prefs(c).edit().putString(key, u.toString()).commit();
         try (ParcelFileDescriptor p = descriptor(c, f)) {
             return f;

@@ -211,7 +211,7 @@ final class Recommend {
         return stored == 0 ? "own" : stored < 0 ? "unset" : String.valueOf(stored);
     }
 
-    /** The launcher's per-game keys (Prefs.gameKey) that hold the player's own value of a setting: what "Use recommended" clears. Resolution's include the window and
+    /** The launcher's per-game keys (Prefs.gameKey) that hold the player's own value of a setting: what "使用推荐设置" clears. Resolution's include the window and
      *  3D scene chosen before the presets, which ResPresets.current still reads as a choice */
     static List<String> prefKeys(String setting, boolean dlss) {
         switch (setting) {
@@ -231,15 +231,15 @@ final class Recommend {
     /** A setting's name as Game settings shows it (an option's is its label, from the profile) */
     static String label(String setting) {
         switch (setting) {
-            case RES_PRESET: return "Resolution";
-            case DRIVER: return "GPU driver";
-            case UPSCALER: return "Upscaler";
-            case HOLD60: return "Hold 60 fps";
-            case FPS_CAP: return "Frame rate cap";
-            case DRS: return "Dynamic resolution";
-            case VEGETATION: return "Full vegetation";
+            case RES_PRESET: return "分辨率";
+            case DRIVER: return "GPU 驱动";
+            case UPSCALER: return "超分辨率";
+            case HOLD60: return "保持 60 帧";
+            case FPS_CAP: return "帧率上限";
+            case DRS: return "动态分辨率";
+            case VEGETATION: return "完整植被";
             case SKIP_LAYERS: return "Speedhack";
-            case PSO_ASYNC: return "Background pipelines";   // PEANUTS(upstream-candidate)
+            case PSO_ASYNC: return "后台管线";   // PEANUTS(upstream-candidate)
             default: return setting;
         }
     }
@@ -262,7 +262,7 @@ final class Recommend {
         return s.toString();
     }
 
-    /** The line of Game settings' "Recommended for this phone" card: each recommended value's short name (name: setting, value → "Performance", "Hold 60 off"), joined by " · "; null when nothing is recommended */
+    /** The line of Game settings' "针对本机的推荐" card: each recommended value's short name (name: setting, value → "Performance", "锁 60 关闭"), joined by " · "; null when nothing is recommended */
     static String line(List<State> states, java.util.function.BiFunction<String, String, String> name) {
         StringBuilder s = new StringBuilder();
         for (State st : states) if (st.recommended != null) s.append(s.length() == 0 ? "" : " · ").append(name.apply(st.setting, st.recommended));
@@ -273,10 +273,10 @@ final class Recommend {
     static int changedCount(List<State> states) { int n = 0; for (State st : states) if (st.changed()) n++; return n; }
 
     /** The card's muted line, null when nothing was changed (no line, no button) */
-    static String changedLine(int n) { return n <= 0 ? null : "You changed " + n + " of these."; }
+    static String changedLine(int n) { return n <= 0 ? null : "你修改了其中 " + n + " 项。"; }
 
-    /** A row's tag: "Changed" (warning tint) where the player's value is not the recommended one, else "Recommended" (the value is the recommended one); none without a recommendation */
-    static String tag(State st) { return st == null || st.recommended == null ? null : st.changed() ? "Changed" : "Recommended"; }
+    /** A row's tag: "已更改" (warning tint) where the player's value is not the recommended one, else "推荐" (the value is the recommended one); none without a recommendation */
+    static String tag(State st) { return st == null || st.recommended == null ? null : st.changed() ? "已更改" : "推荐"; }
 
     /** Where a value comes from, for the log: the player's own for this game, the recommendation, or the default (Settings or built-in) */
     static String source(boolean own, String recommended) { return own ? "yours" : recommended != null ? "recommended" : "default"; }

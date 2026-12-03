@@ -18,22 +18,22 @@ final class Json {
     private Json(String s) { this.s = s; }
 
     static Object parse(String text) {
-        if (text == null) throw new IllegalArgumentException("no JSON");
+        if (text == null) throw new IllegalArgumentException("不是 JSON");
         Json j = new Json(text);
         j.ws();
         Object v = j.value(0);
         j.ws();
-        if (j.i != j.s.length()) throw j.err("text after the value");
+        if (j.i != j.s.length()) throw j.err("值之后有多余内容");
         return v;
     }
 
-    private IllegalArgumentException err(String what) { return new IllegalArgumentException("JSON: " + what + " at " + i); }
+    private IllegalArgumentException err(String what) { return new IllegalArgumentException("JSON：" + what + " at " + i); }
 
     private void ws() { while (i < s.length() && " \t\r\n".indexOf(s.charAt(i)) >= 0) i++; }
 
     private Object value(int depth) {
-        if (depth > MAX_DEPTH) throw err("too deep");
-        if (i >= s.length()) throw err("unexpected end");
+        if (depth > MAX_DEPTH) throw err("嵌套过深");
+        if (i >= s.length()) throw err("内容意外结束");
         char c = s.charAt(i);
         if (c == '{') return object(depth);
         if (c == '[') return array(depth);
@@ -42,7 +42,7 @@ final class Json {
         if (s.startsWith("false", i)) { i += 5; return Boolean.FALSE; }
         if (s.startsWith("null", i)) { i += 4; return null; }
         if (c == '-' || (c >= '0' && c <= '9')) return number();
-        throw err("unexpected '" + c + "'");
+        throw err("出现意外的字符 '" + c + "'");
     }
 
     private Map<String, Object> object(int depth) {
@@ -54,11 +54,11 @@ final class Json {
             if (i >= s.length() || s.charAt(i) != '"') throw err("expected a key");
             String k = string();
             ws();
-            if (i >= s.length() || s.charAt(i) != ':') throw err("expected ':'");
+            if (i >= s.length() || s.charAt(i) != ':') throw err("应为 ':'");
             i++; ws();
             m.put(k, value(depth + 1));
             ws();
-            if (i >= s.length()) throw err("unexpected end");
+            if (i >= s.length()) throw err("内容意外结束");
             char c = s.charAt(i++);
             if (c == '}') return m;
             if (c != ',') throw err("expected ',' or '}'");
@@ -73,7 +73,7 @@ final class Json {
             ws();
             l.add(value(depth + 1));
             ws();
-            if (i >= s.length()) throw err("unexpected end");
+            if (i >= s.length()) throw err("内容意外结束");
             char c = s.charAt(i++);
             if (c == ']') return l;
             if (c != ',') throw err("expected ',' or ']'");
@@ -84,11 +84,11 @@ final class Json {
         StringBuilder b = new StringBuilder();
         i++;   // the opening quote
         while (true) {
-            if (i >= s.length()) throw err("unclosed string");
+            if (i >= s.length()) throw err("字符串未闭合");
             char c = s.charAt(i++);
             if (c == '"') return b.toString();
             if (c != '\\') { b.append(c); continue; }
-            if (i >= s.length()) throw err("unclosed string");
+            if (i >= s.length()) throw err("字符串未闭合");
             char e = s.charAt(i++);
             switch (e) {
                 case '"': case '\\': case '/': b.append(e); break;
@@ -102,7 +102,7 @@ final class Json {
                     try { b.append((char) Integer.parseInt(s.substring(i, i + 4), 16)); } catch (NumberFormatException x) { throw err("bad \\u escape"); }
                     i += 4;
                     break;
-                default: throw err("bad escape");
+                default: throw err("转义有误");
             }
         }
     }
@@ -118,7 +118,7 @@ final class Json {
         }
         String n = s.substring(st, i);
         try { return real ? (Object) Double.parseDouble(n) : (Object) Long.parseLong(n); }
-        catch (NumberFormatException x) { throw err("bad number " + n); }
+        catch (NumberFormatException x) { throw err("数字有误 " + n); }
     }
 
     // ---- Typed reads with defaults (a field of another type counts as absent) ----

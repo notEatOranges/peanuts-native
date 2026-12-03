@@ -3,7 +3,7 @@ package dev.peanuts.users;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Settings › Users' own preferences: the "Who's playing?" setting, and for each game the user who played it last and its "Always X for this game" */
+/** Settings › Users' own preferences: the "谁在玩？" setting, and for each game the user who played it last and its "Always X for this game" */
 public final class UsersPrefs {
     private UsersPrefs() {}
 

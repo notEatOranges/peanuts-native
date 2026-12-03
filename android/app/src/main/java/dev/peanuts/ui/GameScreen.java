@@ -140,7 +140,7 @@ public final class GameScreen extends Presentation {
         if (live) stats.bind(name, icon, dev.peanuts.Companion.startedAt());
         stats.setRunning(live);
         start.bind(name, icon);
-        start.status(starting ? "Starting the game" : loading ? "Starting the companion" : "Now playing");
+        start.status(starting ? "正在启动游戏" : loading ? "正在启动副屏伴侣" : "游玩中");
         if (grip != null) grip.setVisibility(!loading && !live ? android.view.View.VISIBLE : android.view.View.GONE);
         start.quiet(!loading);
         start.setAnimating(loading);

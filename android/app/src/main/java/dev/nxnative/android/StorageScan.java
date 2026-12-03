@@ -34,16 +34,16 @@ final class StorageScan {
     private StorageScan() {}
 
     enum Kind {
-        OLD_SHADERS("Old shader library versions", true, "Libraries of earlier app versions in packs that already have this version's library."),
-        UNFINISHED("Unfinished copies and imports", true, "Left by a copy, pack import, driver install or restamp that was stopped part way."),
-        DOWNLOADS("Downloads", true, "Update and driver downloads left in the cache."),
-        FILEBACK("RAM saver files", true, "Memory files a game left behind when it was stopped."),
-        OLD_LOGS("Old logs", true, "Run logs, except the newest of each game."),
-        GAME_TEMP("Game temporary files", false, "Each game's temporary folder and pipeline cache. They come back as you play; the first minutes may stutter again."),
-        BUILD_CACHES("Build caches", false, "What each game's builds keep, so that a Build after an update, an added DLC or an Import again makes only what changed. Without it the game's next build takes as long as its first."),   // PEANUTS: no_backup/reuse (issue #120)
-        UNUSED_PACKS("Packs of games not in your list", false, "Adding such a game again would need Prepare again."),
-        UNUSED_COPIES("Game copies not in your list", false, "Copies made with Copy into the app that no game in the list uses."),
-        GAME_DATA("Game data", false, "The game's pack with its shaders, temporary files, logs and DLC links. Play then needs Prepare again; saves stay.");
+        OLD_SHADERS("旧版着色器库", true, "旧版本应用留在游戏包里的着色器库（游戏包中已带有本版本的库）。"),
+        UNFINISHED("未完成的复制与导入", true, "复制、游戏包导入、驱动安装或重新写入密钥中途停止时留下的文件。"),
+        DOWNLOADS("Downloads", true, "留在缓存中的更新与驱动下载文件。"),
+        FILEBACK("内存节省文件", true, "游戏被停止时遗留的内存文件。"),
+        OLD_LOGS("旧日志", true, "运行日志，不含每个游戏的最新一份。"),
+        GAME_TEMP("游戏临时文件", false, "各游戏的临时文件夹与管线缓存。游玩时会重新生成；开头几分钟可能再次卡顿。"),
+        BUILD_CACHES("构建缓存", false, "各游戏构建保留的中间产物，使更新、追加 DLC 或重新导入后的构建只处理有变动的部分。没有它，游戏的下次构建就会和第一次一样耗时。"),   // PEANUTS: no_backup/reuse (issue #120)
+        UNUSED_PACKS("不在列表中的游戏包", false, "重新添加这类游戏时需要重新准备。"),
+        UNUSED_COPIES("不在列表中的游戏副本", false, "用「复制进应用」创建、但列表中没有游戏在用的副本。"),
+        GAME_DATA("游戏数据", false, "游戏的游戏包及其着色器、临时文件、日志和 DLC 链接。之后游玩需要重新准备；存档保留不动。");
 
         final String title, about;
         final boolean preselected;
@@ -75,7 +75,7 @@ final class StorageScan {
             this.ext = ext; this.files = files; this.cache = cache; this.noBackup = noBackup;
             for (File r : new File[] {ext, files}) {
                 if (r == null) continue;
-                for (String n : new String[] {"saves", "save", "save-backups", "save-import"}) saves.add(new File(r, n));
+                for (String n : new String[] {"saves", "存档", "save-backups", "save-import"}) saves.add(new File(r, n));
             }
         }
         /** A save folder elsewhere (picked in Folders, an older default): it, its insides and its siblings named after it are protected too */
@@ -98,26 +98,26 @@ final class StorageScan {
      * after it). Compared by canonical paths; a path that cannot be resolved is refused.
      */
     static String refuse(Roots r, File f) {
-        if (f == null) return "no path";
+        if (f == null) return "无路径";
         String c;
-        try { c = canon(f); } catch (IOException e) { return "cannot resolve " + f; }
+        try { c = canon(f); } catch (IOException e) { return "无法解析路径 " + f; }
         boolean in = false;
         for (File root : r.all()) {
             try {
                 String rc = canon(root);
-                if (c.equals(rc)) return "an app folder itself: " + f;
+                if (c.equals(rc)) return "本身就是应用文件夹：" + f;
                 if (inside(c, rc)) in = true;
             } catch (IOException ignored) { /* a root that cannot be resolved holds nothing */ }
         }
-        if (!in) return "outside the app's folders: " + f;
+        if (!in) return "位于应用文件夹之外：" + f;
         String name = new File(c).getName(), parent = new File(c).getParent();
         for (File s : r.saves) {
             String sc;
-            try { sc = canon(s); } catch (IOException e) { return "a save folder cannot be resolved: " + s; }
-            if (c.equals(sc) || inside(c, sc)) return "a save: " + f;
-            if (inside(sc, c)) return "holds a save: " + f;
+            try { sc = canon(s); } catch (IOException e) { return "存档文件夹无法解析：" + s; }
+            if (c.equals(sc) || inside(c, sc)) return "是存档：" + f;
+            if (inside(sc, c)) return "其中含有存档：" + f;
             File sf = new File(sc);
-            if (parent != null && parent.equals(sf.getParent()) && name.startsWith(sf.getName())) return "beside a save, named after it: " + f;
+            if (parent != null && parent.equals(sf.getParent()) && name.startsWith(sf.getName())) return "与存档同目录且按其命名：" + f;
         }
         return null;
     }
@@ -157,14 +157,14 @@ final class StorageScan {
         Result res = new Result();
         for (Item it : items) {
             String why = refuse(r, it.file);
-            if (why != null) { res.problems.add("not removed (" + why + ")"); continue; }
+            if (why != null) { res.problems.add("未移除（" + why + ")"); continue; }
             ReuseLock held = it.kind == Kind.BUILD_CACHES ? reuseLock(r.noBackup, it.file.getName(), false) : null;   // PEANUTS: never under a build of the game (issue #120)
-            if (it.kind == Kind.BUILD_CACHES && held == null) { res.problems.add("not removed (a build of the game uses them now, or they cannot be locked): " + it.label); continue; }   // PEANUTS
+            if (it.kind == Kind.BUILD_CACHES && held == null) { res.problems.add("未移除（游戏的构建正在使用它们，或无法对其加锁）：" + it.label); continue; }   // PEANUTS
             try {
                 deleteTree(it.file.toPath());
                 res.freed += it.bytes;
             } catch (IOException | SecurityException e) {
-                res.problems.add("not all of " + it.label + " could be removed: " + e.getMessage());
+                res.problems.add("未能全部移除 " + it.label + "：" + e.getMessage());
             } finally {   // PEANUTS
                 if (held != null) held.close();   // PEANUTS
             }   // PEANUTS

@@ -103,8 +103,8 @@ public final class OrigFill {
     public static long fill(File pack, String name, Module module, String label) throws IOException {
         File dst = new File(pack, name + ".orig.bin"), tsv = new File(pack, name + ".changed.tsv"), patched = new File(pack, name + ".patched.bin");
         if (dst.isFile()) return -1;
-        if (!tsv.isFile()) throw new Refused("the pack has no " + tsv.getName() + " (made before the rewriter listed what it changed): only a rebuild makes " + dst.getName());
-        if (!patched.isFile()) throw new Refused("the pack has no " + patched.getName());
+        if (!tsv.isFile()) throw new Refused("游戏包缺少 " + tsv.getName() + " (made before the rewriter listed what it changed): only a rebuild makes " + dst.getName());
+        if (!patched.isFile()) throw new Refused("游戏包缺少 " + patched.getName());
         Table t = table(tsv, name);
         byte[] out;
         try (InputStream in = module.open(); InputStream pin = new BufferedInputStream(new FileInputStream(patched), 1 << 16)) {
@@ -128,7 +128,7 @@ public final class OrigFill {
     /** The file's content: the module's code (in, an NSO from its first byte) at the table's runs, checked against the pack's code (patched, plen bytes) */
     static byte[] make(InputStream in, InputStream patched, long plen, Table t, String name, String label) throws IOException {
         byte[] h = new byte[0x100];
-        if (readFully(in, h, 0, h.length) < h.length || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new Refused(label + " is not an NSO");
+        if (readFully(in, h, 0, h.length) < h.length || h[0] != 'N' || h[1] != 'S' || h[2] != 'O' || h[3] != '0') throw new Refused(label + " 不是 NSO");
         long flags = u32(h, 0xc), fo = u32(h, 0x10), mo = u32(h, 0x14), size = u32(h, 0x18), stored = (flags & 1) != 0 ? u32(h, 0x60) : size;
         StringBuilder id = new StringBuilder();
         for (int i = 0x40; i < 0x50; i++) id.append(String.format(Locale.ROOT, "%02x", h[i] & 0xff));
@@ -147,7 +147,7 @@ public final class OrigFill {
             byte[] b = new byte[1 << 16];
             for (long at = 0; at < size; ) {
                 int k = (int) Math.min(b.length, size - at);
-                if (readFully(in, b, 0, k) < k) throw new Refused(label + " ends inside its code: the file is cut short or damaged");
+                if (readFully(in, b, 0, k) < k) throw new Refused(label + " 在其代码中途结束：文件被截断或已损坏");
                 c.take(b, 0, k);
                 at += k;
             }
@@ -219,7 +219,7 @@ public final class OrigFill {
             long lit = token >>> 4;
             if (lit == 15) { int b; do { b = in.read(); lit += b; } while (b == 255); }
             total += lit;
-            if (total > size) throw new Refused(label + ": the code decompresses to more than the " + x(size) + " bytes of the header: the file is damaged");
+            if (total > size) throw new Refused(label + "：代码解压后超过头部声明的 " + x(size) + " 字节：文件已损坏");
             while (lit > 0) {
                 if (pos == CAP) { c.take(w, sent, pos - sent); System.arraycopy(w, CAP - WINDOW, w, 0, WINDOW); pos = sent = WINDOW; }
                 int k = (int) Math.min(lit, CAP - pos);
@@ -233,7 +233,7 @@ public final class OrigFill {
             if ((token & 15) == 15) { int b; do { b = in.read(); m += b; } while (b == 255); }
             if (d == 0 || d > Math.min(total, WINDOW - 1)) throw new Refused(label + ": the code does not decompress (a match before its start): the file is damaged");
             total += m;
-            if (total > size) throw new Refused(label + ": the code decompresses to more than the " + x(size) + " bytes of the header: the file is damaged");
+            if (total > size) throw new Refused(label + "：代码解压后超过头部声明的 " + x(size) + " 字节：文件已损坏");
             while (m > 0) {
                 if (pos == CAP) { c.take(w, sent, pos - sent); System.arraycopy(w, CAP - WINDOW, w, 0, WINDOW); pos = sent = WINDOW; }
                 int k = (int) Math.min(m, CAP - pos);
@@ -260,7 +260,7 @@ public final class OrigFill {
             if (left <= 0) throw new Refused(label + ": the code does not decompress (its stored bytes end inside a sequence): the file is damaged");
             at = 0;
             end = in.read(buf, 0, (int) Math.min(buf.length, left));
-            if (end <= 0) throw new Refused(label + " ends inside its code: the file is cut short or damaged");
+            if (end <= 0) throw new Refused(label + " 在其代码中途结束：文件被截断或已损坏");
         }
 
         int read() throws IOException {

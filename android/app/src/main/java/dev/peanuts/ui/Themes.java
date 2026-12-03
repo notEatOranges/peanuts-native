@@ -71,7 +71,7 @@ public final class Themes {
     /** The theme's name on screen */
     public static String name(String k) {
         switch (known(k)) {
-            case BLACK: return "Black";
+            case BLACK: return "黑色";
             case AURORA: return "Aurora";
             case CONTOURS: return "Contours";
             case HORIZON: return "Horizon";
@@ -80,27 +80,27 @@ public final class Themes {
             case FROST: return "Liquid frost";
             case IRIDESCENT: return "Iridescent";
             case GAMEART: return "Game art";
-            case CUSTOM: return "Custom";
+            case CUSTOM: return "自定义";
             case WINTER: return "Winter";
-            default: return "Classic";
+            default: return "经典";
         }
     }
 
     /** One line on what the theme is (the Theme page and the bottom screen's preview) */
     public static String line(String k) {
         switch (known(k)) {
-            case BLACK: return "True black, and nothing moves.";
-            case AURORA: return "Northern lights moving slowly over both screens.";
-            case CONTOURS: return "The lines of a map, standing still.";
-            case HORIZON: return "Sky above, hills below. Small stars drift slowly.";
-            case PAPER: return "Light and calm, the same day and night.";
-            case MONO: return "Only greys, from white to black. Nothing moves.";
-            case FROST: return "Frosted glass, with light shapes flowing slowly behind it.";
-            case IRIDESCENT: return "Colours that shift like a soap bubble, slowly.";
-            case GAMEART: return "The game you are on fills both screens, softly blurred.";
-            case CUSTOM: return "Your own picture or colour, with your accent.";
-            case WINTER: return "Limited edition, winter 2026. Snow falls softly over both screens.";
-            default: return "Peanuts drifting across both screens. Follows Android’s dark mode.";
+            case BLACK: return "纯黑，没有任何动效。";
+            case AURORA: return "极光在两块屏幕上缓缓流动。";
+            case CONTOURS: return "地图的等高线，静止不动。";
+            case HORIZON: return "上方天空，下方山丘，小星星缓缓漂移。";
+            case PAPER: return "明亮而安静，白天黑夜都一样。";
+            case MONO: return "只有灰阶，从白到黑，没有任何动效。";
+            case FROST: return "磨砂玻璃，背后有光斑缓缓流动。";
+            case IRIDESCENT: return "像肥皂泡一样缓缓变换的色彩。";
+            case GAMEART: return "当前游戏画面铺满两块屏幕，柔和模糊。";
+            case CUSTOM: return "你自己的图片或颜色，配上你选的主色调。";
+            case WINTER: return "限定主题，2026 年冬。雪花在两块屏幕上轻轻飘落。";
+            default: return "花生在两块屏幕上飘动。跟随 Android 的深色模式。";
         }
     }
 
@@ -115,12 +115,25 @@ public final class Themes {
     /** Whether the theme's ground is light whatever Android's dark mode says: Paper, Liquid frost, and Custom on its Light ground */
     public static boolean light(Context c, String k) { return PAPER.equals(k) || FROST.equals(k) || CUSTOM.equals(k) && CustomTheme.light(c); }
 
-    /** The theme's PeanutsColors style name (its name on screen, but for the two whose name has a space) */
+    /**
+     * The theme's PeanutsColors style name: the resource is looked up by name, so this must stay the English resource suffix whatever
+     * {@link #name} shows on screen (the translated names are not resource names; looking one up gives 0 and every bn_* attribute stays
+     * unset, which Android draws as magenta)
+     */
     static String style(String k) {
         switch (known(k)) {
-            case GAMEART: return "GameArt";
+            case BLACK: return "Black";
+            case AURORA: return "Aurora";
+            case CONTOURS: return "Contours";
+            case HORIZON: return "Horizon";
+            case PAPER: return "Paper";
+            case MONO: return "Monochrome";
             case FROST: return "Frost";
-            default: return name(k);
+            case IRIDESCENT: return "Iridescent";
+            case GAMEART: return "GameArt";
+            case WINTER: return "Winter";
+            case CLASSIC: return "Classic";
+            default: return "Classic";   // Custom goes through CustomTheme's ground and accent, never here
         }
     }
 

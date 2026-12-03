@@ -71,7 +71,7 @@ final class FrameRateCaps {
     static int[] paceOffered(Profile p, int displayHz) { return onScreen(paceCaps(p), displayHz); }
     /** Whether the profile allows a cap the display cannot show (the menus then say why it is greyed) */
     static boolean hidesAbove(int[] caps, int displayHz) { for (int v : caps) if (v > screenMax(displayHz)) return true; return false; }
-    /** Whether a list offers anything above 60 (the "Above 60 fps is experimental" note) */
+    /** Whether a list offers anything above 60 (the "超过 60 帧为实验性功能" note) */
     static boolean above60(int[] caps) { for (int v : caps) if (v > 60) return true; return false; }
     /** The limit a stored frame limit runs at on a display: a saved 90 or 120 stays saved, the game runs at the display's highest rate (GAME_OWNED and 0 as they are) */
     static int onScreen(int stored, int displayHz) { return stored > 60 && stored > screenMax(displayHz) ? (screenMax(displayHz) > 60 ? screenMax(displayHz) : 0) : stored; }

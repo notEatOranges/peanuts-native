@@ -51,20 +51,20 @@ final class CompanionCmd {
      *  the file's game; an older version than the installed one wants confirm. CompanionFile's refusals keep their codes; older is needs_confirm */
     private static void file(Context c, String path, String id, boolean confirm, Result res) throws IOException, Request.Bad {
         File f = new File(path);
-        if (!f.isFile() || !f.canRead()) throw new Request.Bad("no_file", path + " is not a file the app can read.");
+        if (!f.isFile() || !f.canRead()) throw new Request.Bad("no_file", path + " 不是本应用可读取的文件。");
         try {
             CompanionImport.Done d = CompanionImport.install(c, f, f.getName(), id, confirm, null);
             res.ok(d.message()).put("title_id", d.info.titleId).put("name", d.info.name).put("package", d.result.packageName).put("version", d.result.version)
                     .put("was", d.result.was).put("changed", d.result.changed()).put("in_library", d.target.inLibrary).put("built", d.target.built);
         } catch (CompanionFile.Refused e) {
-            if (CompanionFile.Refused.OLDER.equals(e.code)) throw new Request.Bad("needs_confirm", e.getMessage() + " Add -e confirm true to install it anyway.");
+            if (CompanionFile.Refused.OLDER.equals(e.code)) throw new Request.Bad("needs_confirm", e.getMessage() + " 如仍要安装，请附加 -e confirm true。");
             throw new Request.Bad(e.code, e.getMessage());
         }
     }
 
     private static CtlPort.Row row(List<CtlPort.Row> rows, String id) throws Request.Bad {
         for (CtlPort.Row x : rows) if (x.titleId != null && x.titleId.equalsIgnoreCase(id)) return x;
-        throw new Request.Bad("unknown_title", id + " is not in the library.");
+        throw new Request.Bad("unknown_title", id + " 不在游戏库中。");
     }
 
     private static Catalog.Item find(List<Catalog.Item> items, String id) {
@@ -91,29 +91,29 @@ final class CompanionCmd {
             m.put("built", x.companionRoot != null);   // a companion goes beside the game's pack: build the game first
             out.add(m);
         }
-        res.ok(items.size() + " companions in the catalog, " + out.size() + " games listed.").put("companions", out);
+        res.ok(items.size() + " 个副屏伴侣在清单中，" + out.size() + " 个游戏已列出。").put("companions", out);
     }
 
     private static void one(Context c, String act, CtlPort.Row x, Result res) throws IOException, Request.Bad {
         File root = x.companionRoot;
-        if (root == null) throw new Request.Bad("not_built", x.name + " has no pack yet: a companion goes beside it. Build the game first.");
+        if (root == null) throw new Request.Bad("not_built", x.name + " 还没有游戏包：副屏伴侣要放在游戏包旁边。请先构建游戏。");
         String pkg = CompanionSection.packageFor(root, x.titleId);
         String have = pkg == null ? null : Installer.installedVersion(root, pkg);
         if (act.equals("remove")) {
-            if (pkg == null) throw new Request.Bad("not_installed", x.name + " has no companion installed.");
+            if (pkg == null) throw new Request.Bad("not_installed", x.name + " 尚未安装副屏伴侣。");
             Installer.remove(root, pkg, c);   // refuses while a game runs
-            res.ok("Removed " + pkg + (have == null ? "" : " " + have) + ". The game and its saves stay.").put("package", pkg).put("removed", have);
+            res.ok("已移除 " + pkg + (have == null ? "" : " " + have) + "。游戏本体及其存档不受影响。").put("package", pkg).put("removed", have);
             return;
         }
         Catalog.Item it = find(Catalog.fetch(), x.titleId);
-        if (it == null) throw new Request.Bad("no_companion", "The catalog has no companion for " + x.name + ".");
-        if (act.equals("update") && pkg == null) throw new Request.Bad("not_installed", x.name + " has no companion installed: use do=install.");
+        if (it == null) throw new Request.Bad("no_companion", "清单中没有适用于以下游戏的副屏伴侣：" + x.name + ".");
+        if (act.equals("update") && pkg == null) throw new Request.Bad("not_installed", x.name + " 尚未安装副屏伴侣：请使用 do=install。");
         if (it.version.equals(have)) {
-            res.ok(it.packageName + " " + have + " is installed and is the catalog's newest.").put("package", it.packageName).put("version", have).put("changed", false);
+            res.ok(it.packageName + " " + have + " 已安装，且已是清单中的最新版本。").put("package", it.packageName).put("version", have).put("changed", false);
             return;
         }
         Installer.install(it, root, c.getCacheDir(), (what, done, total) -> { }, null, c);   // downloads, checks the digest and the runtime version; refuses while a game runs
-        res.ok((have == null ? "Installed " : "Updated ") + it.packageName + (have == null ? " " : " " + have + " to ") + it.version + ".")
+        res.ok((have == null ? "已安装 " : "已更新 ") + it.packageName + (have == null ? " " : " " + have + " 至 ") + it.version + ".")
                 .put("package", it.packageName).put("version", it.version).put("was", have).put("changed", true);
     }
 }

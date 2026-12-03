@@ -80,7 +80,7 @@ public final class Hud {
     /** The GPU driver's name for the DRV row (null: the system driver) */
     public static void driver(String label) {
         String s = FrameStats.shortDriver(label);
-        driver = s.isEmpty() ? "System" : s;
+        driver = s.isEmpty() ? "系统" : s;
     }
 
     /** One row: label, value and colours; {@code hist} is the histogram's placeholder (no value) */
@@ -129,14 +129,14 @@ public final class Hud {
         if (item(c, "soc")) {
             int t = SocTemp.celsius();
             if (t != SocZones.NONE) {
-                Row r = new Row("TEMP", t + "°");
+                Row r = new Row("温度", t + "°");
                 r.color = t >= SocTemp.HOT ? LEVEL[2] : t >= 70 ? LEVEL[1] : WHITE;
                 rows.add(r);
             }
         }
         if (item(c, "battery") && batLevel >= 0) {
             // the temperature drives the colour of the whole value
-            Row r = new Row("BAT", (Float.isNaN(batTemp) ? "" : String.format(Locale.ROOT, "%.0f° ", batTemp)) + batLevel + "%" + (charging ? "⚡︎" : ""));
+            Row r = new Row("电池", (Float.isNaN(batTemp) ? "" : String.format(Locale.ROOT, "%.0f° ", batTemp)) + batLevel + "%" + (charging ? "⚡︎" : ""));
             r.color = warn(FrameStats.batteryLevel(batTemp));
             rows.add(r);
         }
@@ -144,7 +144,7 @@ public final class Hud {
             // GAME: the app's own resident memory; RAM: the phone's used / total (red " low" when it runs short)
             if (rss >= 0) rows.add(new Row("GAME", String.format(Locale.ROOT, "%.1fG", rss / GIB)));
             if (memTotal > 0) {
-                Row r = new Row("RAM", String.format(Locale.ROOT, "%.1f/%.1fG", (memTotal - memAvail) / GIB, memTotal / GIB));
+                Row r = new Row("内存", String.format(Locale.ROOT, "%.1f/%.1fG", (memTotal - memAvail) / GIB, memTotal / GIB));
                 if (memLow) r.value += " low";
                 r.color = warn(FrameStats.ramLevel(memTotal - memAvail, memTotal, memLow));
                 rows.add(r);

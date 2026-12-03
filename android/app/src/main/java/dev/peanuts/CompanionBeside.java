@@ -55,10 +55,10 @@ public final class CompanionBeside {
 
     /** Why Arrange screens cannot open now, for the in-game menu's row; null: it can */
     public static String notArrangeable(Activity a) {
-        if (a != game) return "Not now";
-        if (!PeanutsPrefs.beside(a)) return "Off in Settings";
-        if (!pad) return "Needs a controller";
-        if (!on()) return Companion.besideFree(a) ? "Not now" : "Not beside the game";
+        if (a != game) return "暂不";
+        if (!PeanutsPrefs.beside(a)) return "已在设置中关闭";
+        if (!pad) return "需要一个手柄";
+        if (!on()) return Companion.besideFree(a) ? "暂不" : "未在游戏旁边";
         return null;
     }
 

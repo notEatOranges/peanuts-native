@@ -152,7 +152,7 @@ public final class MiiParts {
         short[] idx = new short[is / 2];
         for (int i = 0; i < idx.length; i++) {
             idx[i] = d.getShort(io + 2 * i);
-            if ((idx[i] & 0xffff) >= n) throw new IOException("shape " + kind + "/" + index + ": index " + (idx[i] & 0xffff) + " of " + n + " vertices");
+            if ((idx[i] & 0xffff) >= n) throw new IOException("shape " + kind + "/" + index + ": index " + (idx[i] & 0xffff) + " / " + n + " vertices");
         }
         return new Shape(pos, nor, uv, idx, box);
     }
@@ -182,7 +182,7 @@ public final class MiiParts {
                 if (k == 0 && (z.needsInput() || z.needsDictionary())) break;
                 got += k;
             }
-            if (got != size) throw new IOException(what + ": " + got + " of " + size + " bytes inflated");
+            if (got != size) throw new IOException(what + ": " + got + " / " + size + " bytes inflated");
             return out;
         } catch (DataFormatException e) {
             throw new IOException(what + ": not a zlib stream (" + e.getMessage() + ")");

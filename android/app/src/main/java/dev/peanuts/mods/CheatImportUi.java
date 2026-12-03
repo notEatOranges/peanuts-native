@@ -24,7 +24,7 @@ import dev.peanuts.ui.PUi;
 
 /**
  * Mods &amp; Cheats › Add (SPEC-mod-menu.md, Package B 2): a file (.zip or .txt) or a folder from this device, read off the UI thread
- * (CheatImport), then one dialog in the app's AlertDialog look: the cheats for the game's version ("Add cheats"), or why not (another version, another game, no
+ * (CheatImport), then one dialog in the app's AlertDialog look: the cheats for the game's version ("添加金手指"), or why not (another version, another game, no
  * build named, nothing found). A pick with romfs or exefs folders is a mod: it goes to the mod import (ModsSection) on the page's Mods tab. Nothing is downloaded.
  * The pickers' results come back through MainActivity.onActivityResult → dev.peanuts.ui.LibrarySettings.result → {@link #result}.
  */
@@ -36,19 +36,30 @@ public final class CheatImportUi {
     private static boolean waiting;   // a pick of this page is open (the rows' sheet uses the same codes)
     private static String saving;     // the source whose zip the open picker is for
 
-    /** Add: a file or a folder */
+    /** Add: 在线获取, a file or a folder */
     public static void add(Activity a, String titleId) {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         AlertDialog[] d = new AlertDialog[1];
-        PUi.add(box, PUi.body(a, "Cheats or a mod for this game, from this device. Peanuts never downloads any."), 0);
-        PUi.Setting file = new PUi.Setting(a, "", "A file", Feel.row(v -> { d[0].dismiss(); pick(a, false); })).value("A .zip or a .txt").chevron(a);
+        boolean modsTab = CheatsPage.MODS.equals(CheatsPage.currentTab());   // PEANUTS: Mod 页签的「添加」在线获取走 Mod 库（用户令「Mod 也要在线下载」）
+        PUi.add(box, PUi.body(a, modsTab ? "联网获取适用于此游戏的 Mod，或从本设备添加 Mod 文件。"
+                : "联网获取适用于此游戏的金手指（自动译成中文），或从本设备添加金手指、Mod 文件。"), 0);
+        PUi.Setting online = new PUi.Setting(a, "", "在线获取", Feel.row(v -> {
+            d[0].dismiss();
+            CheatsPage.Game g = CheatsPage.shown();
+            if (g == null) return;
+            if (modsTab) dev.peanuts.settings.ModsSection.onlineInstall(a, g.titleId, g.name, g.gameDir, g.packDir);
+            else CheatFetch.download(a, g);
+        })).value(modsTab ? "从公开的 Mod 库下载，导完后按需构建" : "从公开的金手指数据库下载，名称显示为中文").chevron(a);
+        Icons.tile((TextView) online.view.getChildAt(0), "download");
+        PUi.add(box, online.view, 12);
+        PUi.Setting file = new PUi.Setting(a, "", "文件", Feel.row(v -> { d[0].dismiss(); pick(a, false); })).value("一个 .zip 或 .txt 文件").chevron(a);
         Icons.tile((TextView) file.view.getChildAt(0), "list");
         PUi.add(box, file.view, 12);
-        PUi.Setting folder = new PUi.Setting(a, "", "A folder", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("With Atmosphère, Eden or Ryujinx folders, or a mod's").chevron(a);
+        PUi.Setting folder = new PUi.Setting(a, "", "文件夹", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("含 Atmosphère、Eden 或 Ryujinx 目录，或 Mod 自身的目录").chevron(a);
         Icons.tile((TextView) folder.view.getChildAt(0), "folder");
         PUi.add(box, folder.view, 4);
-        d[0] = PUi.sheet(a, "Add cheats or mods", box).setNegativeButton("Cancel", null).create();
+        d[0] = PUi.sheet(a, "添加金手指或 Mod", box).setNegativeButton("取消", null).create();
         Feel.dialog(d[0]);
         d[0].show();
     }
@@ -58,7 +69,7 @@ public final class CheatImportUi {
                 .putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"application/zip", "application/x-zip-compressed", "text/plain", "application/octet-stream"});
         i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, Uri.parse("content://com.android.externalstorage.documents/document/primary%3A"));
         try { waiting = true; a.startActivityForResult(i, folder ? REQ_FOLDER : REQ_FILE); }
-        catch (android.content.ActivityNotFoundException e) { Toast.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { Toast.makeText(a, "此设备没有文件选择器。", Toast.LENGTH_LONG).show(); }
     }
 
     /** A source's sheet › Save as a ZIP: the system's file picker makes the file, named as the source so an import names it the same ({@link #save}) */
@@ -67,7 +78,7 @@ public final class CheatImportUi {
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip")
                 .putExtra(Intent.EXTRA_TITLE, s.name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "-") + ".zip");
         try { a.startActivityForResult(i, REQ_SAVE); }
-        catch (android.content.ActivityNotFoundException e) { Toast.makeText(a, "This device has no file picker.", Toast.LENGTH_LONG).show(); }
+        catch (android.content.ActivityNotFoundException e) { Toast.makeText(a, "此设备没有文件选择器。", Toast.LENGTH_LONG).show(); }
     }
 
     /** The zip is made whole before the picked file is opened, so a source that cannot be read leaves no half zip */
@@ -75,7 +86,7 @@ public final class CheatImportUi {
         CheatsPage.Game g = CheatsPage.shown();
         CheatSources.Source s = g == null || saving == null ? null : CheatSources.find(CheatsBridge.folder(a, g.titleId), saving);
         saving = null;
-        if (s == null) { Toast.makeText(a, "Not saved. Open the game's Mods & Cheats again and save once more.", Toast.LENGTH_LONG).show(); return; }
+        if (s == null) { Toast.makeText(a, "未保存。重新打开游戏的「Mod 与金手指」再保存一次。", Toast.LENGTH_LONG).show(); return; }
         android.content.Context app = a.getApplicationContext();
         new Thread(() -> {
             String msg;
@@ -86,10 +97,10 @@ public final class CheatImportUi {
                     if (os == null) throw new IOException("the folder took no file");
                     zip.writeTo(os);
                 }
-                msg = "Saved " + CheatsPage.count(n, "file") + " of " + s.name + ".";
+                msg = "已保存 " + CheatsPage.count(n, "file") + " of " + s.name + ".";
             } catch (IOException | RuntimeException e) {
                 android.util.Log.w("peanuts", "cheats: save a source: " + e);
-                msg = "Not saved: the file could not be written. " + s.name + " is as it was.";
+                msg = "Not saved: the file could not be written. " + s.name + " 保持原样。";
             }
             String fm = msg;
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> Toast.makeText(app, fm, Toast.LENGTH_LONG).show());
@@ -106,11 +117,11 @@ public final class CheatImportUi {
         waiting = false;
         if (result != Activity.RESULT_OK || data == null || data.getData() == null) return true;
         CheatsPage.Game g = CheatsPage.shown();
-        if (g == null) { Toast.makeText(a, "Open the game's Mods & Cheats again to add them.", Toast.LENGTH_LONG).show(); return true; }
+        if (g == null) { Toast.makeText(a, "请重新打开该游戏的「Mod 与金手指」页面来添加。", Toast.LENGTH_LONG).show(); return true; }
         Uri u = data.getData();
         boolean folder = request == REQ_FOLDER;
-        CheatPick.read(a, u, folder, g.titleId, CheatsBridge.builds(g.titleId, g.packDir), "Add cheats or mods", r -> {
-            if (r.error != null) { Feel.refused(a); message(a, "Not added", r.error); return; }
+        CheatPick.read(a, u, folder, g.titleId, CheatsBridge.builds(g.titleId, g.packDir), "添加金手指或 Mod", r -> {
+            if (r.error != null) { Feel.refused(a); message(a, "未添加", r.error); return; }
             decide(a, g, r.found, r.name == null ? "it" : r.name, r.from, u, r.display, folder);
         });
         return true;
@@ -120,31 +131,31 @@ public final class CheatImportUi {
     static void decide(Activity a, CheatsPage.Game g, CheatImport.Found f, String what, String from, Uri u, String display, boolean folder) {
         String build = CheatsBridge.builds(g.titleId, g.packDir).stream().findFirst().orElse(null);
         String version = build == null ? null : CheatsBridge.version(g.titleId, build);
-        String yours = version != null ? version : "your version";
-        String kind = folder ? "folder" : CheatSources.FROM_ZIP.equals(from) ? "zip" : "file";
+        String yours = version != null ? version : "你的版本";
+        String kind = folder ? "文件夹" : CheatSources.FROM_ZIP.equals(from) ? " zip 文件" : "文件";
         if (f.mod) {   // romfs or exefs: the mod import, which takes a mod's cheats along
-            if (!CheatsPage.showMods() || !dev.peanuts.settings.ModsSection.installPicked(a, u, display, folder)) Toast.makeText(a, "Open the game's Mods & Cheats again to install the mod.", Toast.LENGTH_LONG).show();
+            if (!CheatsPage.showMods() || !dev.peanuts.settings.ModsSection.installPicked(a, u, display, folder)) Toast.makeText(a, "请重新打开该游戏的「Mod 与金手指」页面来安装此 Mod。", Toast.LENGTH_LONG).show();
             return;
         }
-        if (build == null) { message(a, "Build the game first", "Cheats are made for one build of the game, and this game's build is not known yet. Prepare the game, then add them."); return; }
+        if (build == null) { message(a, "还不知道游戏版本", "金手指是按游戏版本制作的，而此游戏的版本还不可知。请先把游戏安装并构建一次，再添加金手指。"); return; }
         File folderOf = CheatsBridge.folder(a, g.titleId);
         if (!f.forGame.isEmpty()) {
             for (CheatImport.Hit h : f.forGame) {
                 CheatSources.Source same = CheatSources.sameAs(folderOf, h.bid, h.text);
-                if (same != null && f.forGame.size() == 1) { message(a, "Added already", same.name + " has the same cheats. Nothing was added."); return; }
+                if (same != null && f.forGame.size() == 1) { message(a, "已经添加过", same.name + " 含有相同的金手指，未添加任何内容。"); return; }
             }
             int n = f.cheats();
             List<String[]> lines = new ArrayList<>();
-            lines.add(new String[] {"check", CheatsPage.count(n, "cheat") + " for your version",
-                    "Build " + CheatsPage.shortBuild(build) + ", the one your game was built from." + (f.groups() > 0 ? " " + CheatsPage.count(f.groups(), "group") + "." : "")});
-            if (f.unsupported() > 0) lines.add(new String[] {"info", f.unsupported() + " more " + (f.unsupported() == 1 ? "is" : "are") + " not supported",
-                    "They use a part of the cheat format Peanuts does not run. They are listed and stay off."});
-            if (f.restores()) lines.add(new String[] {"info", "Restore Code is left out", "Peanuts puts the original code back by itself when you turn a cheat off."});
-            if (!f.otherVersion.isEmpty()) lines.add(new String[] {"info", CheatsPage.count(f.otherVersion.size(), "file") + " for another version",
-                    "Kept with them: they work when the game is that version."});
-            if (!folder && CheatSources.FROM_ZIP.equals(from)) lines.add(new String[] {"info", "No mods in this zip", "Mods go in the same way: a zip with romfs or exefs folders."});
-            dialog(a, "Add cheats", "From " + what + " for " + g.name + (version != null ? " " + version : "") + ".", lines,
-                    "Cancel", null, "Add " + CheatsPage.count(n, "cheat"), () -> take(a, f, from, n));
+            lines.add(new String[] {"check", CheatsPage.count(n, "金手指") + "，适用于你的版本",
+                    "游戏版本：" + yours + "。" + (f.groups() > 0 ? "，分 " + CheatsPage.count(f.groups(), "组") + "。" : "")});
+            if (f.unsupported() > 0) lines.add(new String[] {"info", "另有 " + f.unsupported() + " 项不受支持",
+                    "它们用到了 Peanuts 不支持的金手指格式部分。会列出但保持关闭。"});
+            if (f.restores()) lines.add(new String[] {"info", "已略过 Restore Code", "关闭金手指时，Peanuts 会自动恢复原始代码。"});
+            if (!f.otherVersion.isEmpty()) lines.add(new String[] {"info", CheatsPage.count(f.otherVersion.size(), "个文件") + "，属于其他版本",
+                    "会随之一并保留：游戏为那个版本时即可生效。"});
+            if (!folder && CheatSources.FROM_ZIP.equals(from)) lines.add(new String[] {"info", "此压缩包中没有 Mod", "Mod 的添加方式相同：包含 romfs 或 exefs 文件夹的压缩包。"});
+            dialog(a, "添加金手指", "来自 " + what + " 适用于 " + g.name + (version != null ? " " + version : "") + "。", lines,
+                    "取消", null, "添加 " + CheatsPage.count(n, "金手指"), () -> take(a, f, from, n));
             return;
         }
         if (!f.otherVersion.isEmpty()) {
@@ -152,24 +163,24 @@ public final class CheatImportUi {
             int n = 0;
             for (CheatImport.Hit h : f.otherVersion) { if (!theirs.contains(CheatsPage.shortBuild(h.bid))) theirs.add(CheatsPage.shortBuild(h.bid)); n += h.cheats(); }
             List<String[]> lines = new ArrayList<>();
-            lines.add(new String[] {"warning", "In the " + kind + ": build " + String.join(", ", theirs),
-                    "Your game: " + yours + ", build " + CheatsPage.shortBuild(build) + ". None of the " + CheatsPage.count(n, "cheat") + " would hit the right places."});
-            lines.add(new String[] {"info", "Look for cheats for " + yours, "The file has to be named " + build + ".txt or start with that build."});
-            dialog(a, "These cheats are for another version", "Cheats only work on the exact build they were made for.", lines,
-                    "Keep them anyway", () -> take(a, f, from, 0), "OK", null);
+            lines.add(new String[] {"warning", "此 " + kind + " 中的金手指适用于：版本 " + String.join("、", theirs),
+                    "你的游戏是版本 " + yours + "，这些金手指对不上位置，" + CheatsPage.count(n, "金手指") + " 都不会生效。"});
+            lines.add(new String[] {"info", "请为以下版本寻找金手指：" + yours, "文件必须命名为 " + build + ".txt，或以这个版本号开头。"});
+            dialog(a, "这些金手指属于其他版本", "金手指只对制作时所针对的游戏版本有效。", lines,
+                    "仍然保留", () -> take(a, f, from, 0), "确定", null);
             return;
         }
         if (!f.otherGame.isEmpty()) {
-            message(a, "These cheats are for another game", "The " + kind + " has them under the title ID " + f.otherGame.get(0).tid + ", not this game's. Nothing was added.");
+            message(a, "这些金手指属于其他游戏", "此" + kind + "所含金手指的 Title ID 为 " + f.otherGame.get(0).tid + "，而非本游戏的。未添加任何内容。");
             return;
         }
         if (!f.noBuild.isEmpty()) {
             List<String[]> lines = new ArrayList<>();
-            lines.add(new String[] {"info", "Name it " + build + ".txt", "Or start it with the line build " + build + ", if it was made for " + yours + "."});
-            dialog(a, "These cheats do not name their version", "A cheat file has to say which build of the game it was made for. Nothing was added.", lines, null, null, "OK", null);
+            lines.add(new String[] {"info", "请将它命名为 " + build + ".txt", "或在文件开头写一行 build " + build + "，前提是它针对的游戏为 " + yours + "."});
+            dialog(a, "这些金手指未标明适用的版本", "金手指文件必须写明它针对的游戏版本。未添加任何内容。", lines, null, null, "确定", null);
             return;
         }
-        message(a, "No cheats in it", "There is no cheat file in the " + kind + ". Cheats are text files in the Atmosphère, Eden or Ryujinx folders; a mod is a zip or a folder with romfs or exefs folders.");
+        message(a, "其中没有金手指", "此 " + kind + " 中没有任何金手指文件。金手指是 Atmosphère、Eden 或 Ryujinx 目录中的文本文件；Mod 则是包含 romfs 或 exefs 文件夹的 zip 压缩包或目录。");
     }
 
     /** The pick's sources added (one per Eden or Ryujinx set, else one), on; n: the game's cheats, for the line after */
@@ -184,19 +195,19 @@ public final class CheatImportUi {
         } catch (IOException | RuntimeException e) {
             Feel.refused(a);
             android.util.Log.w("peanuts", "cheats: adding a source: " + e);
-            message(a, "Not added", "The cheats could not be kept in the app's storage" + (added.isEmpty() ? "" : " (" + String.join(", ", added) + " was)") + ". Free some space and add them again.");
+            message(a, "未添加", "金手指未能存入应用的存储空间" + (added.isEmpty() ? "" : " (" + String.join(", ", added) + "）") + "。请释放一些空间后重新添加。");
             CheatsPage.rebuild();
             return;
         }
         Feel.accepted(a);
-        Toast.makeText(a, n > 0 ? "Added " + CheatsPage.count(n, "cheat") + ". Turn on the ones you want." : "Kept for another version.", Toast.LENGTH_LONG).show();
+        Toast.makeText(a, n > 0 ? "已添加 " + CheatsPage.count(n, "金手指") + "。请开启你想要的项目。" : "已为其他版本保留。", Toast.LENGTH_LONG).show();
         CheatsPage.rebuild();
     }
 
     // ---- The dialogs, in the app's AlertDialog look ----
 
     private static void message(Activity a, String title, String text) {
-        AlertDialog d = new AlertDialog.Builder(a).setTitle(title).setMessage(text).setPositiveButton("OK", null).create();
+        AlertDialog d = new AlertDialog.Builder(a).setTitle(title).setMessage(text).setPositiveButton("确定", null).create();
         Feel.dialog(d);
         d.show();
     }

@@ -35,7 +35,7 @@ import java.util.Locale;
  * peanut (About's, SetupPeanut) stands on its round tile, whole on the welcome, and cracks a little further with each step done; at the end it opens. Beside
  * it (under it on a phone) one question at a time: a welcome, file access, the keys, the firmware, the game folders (with the update and DLC folders as a
  * link), and the end with the games found, where the shell springs open and its halves and kernels fall; then, as when switching users, the peanut cracks
- * once more over the whole window ("Setting up Peanuts Native") until the library has read the folders, and Home shows the games. Each screen has the one
+ * once more over the whole window ("正在设置 Peanuts Native") until the library has read the folders, and Home shows the games. Each screen has the one
  * button that leads on, and Later where a step may wait. The folders are the folder lists of Settings › Library (LibraryFolders), as chips with what the
  * library found in them. Home's header and upstream's file access card step aside meanwhile: the setup asks for the access in its first step. The second
  * screen explains the step (BottomScreen.setup). Controller: the D-pad over the step's choices, A, B the screen before; X opens Settings, as on Home.
@@ -370,7 +370,7 @@ final class SetupPage {
         List<View> buttons = new ArrayList<>();
         if (s == Step.WELCOME && wide) page.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1));
         if (s == Step.DONE && !wide) page.setPadding(0, PUi.dp(a, 14), 0, 0);
-        String over = s == Step.WELCOME ? "Welcome" : s == Step.DONE ? "All set" : place(s);
+        String over = s == Step.WELCOME ? "欢迎" : s == Step.DONE ? "全部就绪" : place(s);
         LinearLayout head = PUi.row(a);   // Back and the step's number on one line: a short screen keeps its height for the step
         head.setGravity(Gravity.CENTER_VERTICAL);
         if (s != Step.WELCOME && s != Step.DONE) {
@@ -412,7 +412,7 @@ final class SetupPage {
         PUi.add(page, row, 14, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (s == Step.DONE && wide) page.addView(new View(a), 0, new LinearLayout.LayoutParams(1, 0, 1));   // the end's words in the middle, as the welcome's
         if (s == Step.WELCOME) {
-            TextView foot = PUi.text(a, "Keys, firmware and folders stay on this device.", 12, R.color.bn_text_2, 400);
+            TextView foot = PUi.text(a, "密钥、固件和文件夹只留在本机。", 12, R.color.bn_text_2, 400);
             if (!wide) foot.setGravity(Gravity.CENTER);
             PUi.add(page, foot, 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             if (wide) page.addView(new View(a), new LinearLayout.LayoutParams(1, 0, 1));
@@ -422,66 +422,66 @@ final class SetupPage {
     private static String question(Activity a, Step s) {
         switch (s) {
             case WELCOME: return "Peanuts Native";
-            case ACCESS: return "Allow file access";
-            case KEYS: return "Add your keys";
-            case FIRMWARE: return "Add your firmware";
-            case GAMES: return "Where are your games?";
+            case ACCESS: return "允许文件访问";
+            case KEYS: return "添加你的密钥";
+            case FIRMWARE: return "添加你的固件";
+            case GAMES: return "游戏放在哪里？";
             default: {
                 int n = gamesFound();
                 Library lib = Library.now();
-                return n > 0 ? count(n, "game") + " found" : lib != null && lib.scanningNow() ? "Looking for your games" : "Your games are set up";
+                return n > 0 ? "找到 " + count(n, "个游戏") : lib != null && lib.scanningNow() ? "正在查找你的游戏" : "你的游戏已经设置好了";
             }
         }
     }
 
     private static String line(Activity a, Step s, SetupSteps.State st) {
         switch (s) {
-            case WELCOME: return "Your own Switch games, built for this device. Four short steps: file access, your keys, your firmware, your games.";
-            case ACCESS: return "The app reads your games and your firmware where you keep them, on this device or an SD card. Android asks for this once.";
-            case KEYS: return "The prod.keys of your own console. The app opens NSP and XCI files with them; they never leave this device.";
-            case FIRMWARE: return "Games take their fonts from it, Miis their parts. The same version as your keys.";
-            case GAMES: return "Every folder with NSP, NSZ, XCI, XCZ, .nup files or dump folders. Add each place you keep games.";
+            case WELCOME: return "你自己的 Switch 游戏，为这台设备构建。四个短步骤：文件访问、密钥、固件、游戏。";
+            case ACCESS: return "应用会在你存放的位置读取游戏和固件，手机或 SD 卡都行。Android 只会询问一次。";
+            case KEYS: return "你自己主机的 prod.keys。应用用它们打开 NSP 和 XCI 文件；它们永远不会离开这台设备。";
+            case FIRMWARE: return "游戏从它取得字体，Mii 取得部件。版本要与密钥一致。";
+            case GAMES: return "所有存放 NSP、NSZ、XCI、XCZ、.nup 文件或转储文件夹的位置。每个放游戏的地方都添加一次。";
             default:
-                return "In " + count(st.gameFolders, "game folder") + (st.addonFolders > 0 ? ", with " + count(st.addonFolders, "update and DLC folder") : "")
-                        + ". Anything here can be changed later in Settings.";
+                return count(st.gameFolders, "个游戏文件夹") + (st.addonFolders > 0 ? "，以及 " + count(st.addonFolders, "个更新与 DLC 文件夹") : "")
+                        + "。这里的内容之后都可以在「设置」里修改。";
         }
     }
 
     private static void welcome(Activity a, LinearLayout body, List<View> buttons) {
-        buttons.add(primary = main(a, "Set up", null, v -> go(a, SetupSteps.next(Step.WELCOME))));
+        buttons.add(primary = main(a, "开始设置", null, v -> go(a, SetupSteps.next(Step.WELCOME))));
     }
 
     /** File access: Android's page for the app; back from it with the access, the step is done (the peanut's first crack) and Continue leads on */
     private static void access(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         if (st.access) {
-            body.addView(chip(a, "check", "File access allowed", null, Chip.DONE, null), PUi.wrap());
+            body.addView(chip(a, "check", "已允许文件访问", null, Chip.DONE, null), PUi.wrap());
             buttons.add(primary = next(a, Step.ACCESS));
             return;
         }
-        body.addView(PUi.text(a, "Android opens its page for this app: turn the switch on, then come back here.", 13, R.color.bn_text_2, 400));
-        buttons.add(primary = main(a, "Allow access", "lock", v -> LibrarySettings.openAccessSettings(a)));
+        body.addView(PUi.text(a, "安卓会打开这个应用的设置页：把开关打开，再回到这里。", 13, R.color.bn_text_2, 400));
+        buttons.add(primary = main(a, "允许访问", "lock", v -> LibrarySettings.openAccessSettings(a)));
     }
 
     private static void keys(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         if (keysRejected) {
-            body.addView(chip(a, "warning", "Not a prod.keys. Nothing was changed.", null, Chip.WARN, null), PUi.wrap());
-            buttons.add(quiet(a, "Later", v -> later(a, "keys_later", Step.KEYS)));
-            buttons.add(primary = main(a, "Choose another file", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Pick your prod.keys")));
+            body.addView(chip(a, "warning", "不是 prod.keys。没有做任何改动。", null, Chip.WARN, null), PUi.wrap());
+            buttons.add(quiet(a, "稍后", v -> later(a, "keys_later", Step.KEYS)));
+            buttons.add(primary = main(a, "选择其他文件", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "选择你的 prod.keys")));
         } else if (st.keys) {
-            body.addView(chip(a, "check", "prod.keys added", null, Chip.DONE, null), PUi.wrap());
-            buttons.add(quiet(a, "Choose another", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Pick your prod.keys")));
+            body.addView(chip(a, "check", "已添加 prod.keys", null, Chip.DONE, null), PUi.wrap());
+            buttons.add(quiet(a, "选择其他", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "选择你的 prod.keys")));
             buttons.add(primary = next(a, Step.KEYS));
         } else {
-            buttons.add(quiet(a, "Later", v -> later(a, "keys_later", Step.KEYS)));
-            buttons.add(primary = main(a, "Choose prod.keys", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "Pick your prod.keys")));
+            buttons.add(quiet(a, "稍后", v -> later(a, "keys_later", Step.KEYS)));
+            buttons.add(primary = main(a, "选择 prod.keys", "key", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_KEYS, "选择你的 prod.keys")));
         }
     }
 
     private static void firmware(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons, boolean wide) {
         String state = LibrarySettings.firmwareState();
         String fw = PeanutsPrefs.firmwareDir(a);
-        String name = fw == null ? "Firmware" : new File(fw).getName();
-        boolean reading = state != null && (state.startsWith("Reading") || state.startsWith("Copying"));
+        String name = fw == null ? "固件" : new File(fw).getName();
+        boolean reading = state != null && (state.startsWith("正在读取") || state.startsWith("正在复制") || state.startsWith("正在等待"));
         if (reading) {
             LinearLayout card = new LinearLayout(a);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -497,32 +497,32 @@ final class SetupPage {
             card.addView(head);
             PUi.add(card, Strip.of(a, PUi.col(a, R.color.bn_card_stroke), true), 12, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             body.addView(card);
-            buttons.add(primary = quiet(a, "Later", v -> later(a, "firmware_later", Step.FIRMWARE)));
+            buttons.add(primary = quiet(a, "稍后", v -> later(a, "firmware_later", Step.FIRMWARE)));
             return;
         }
         if (st.firmware) {
-            body.addView(chip(a, "check", "Firmware added", null, Chip.DONE, null), PUi.wrap());
-            buttons.add(quiet(a, "Choose another", v -> LibrarySettings.pickFirmwareSource(a)));
+            body.addView(chip(a, "check", "固件已添加", null, Chip.DONE, null), PUi.wrap());
+            buttons.add(quiet(a, "选择其他", v -> LibrarySettings.pickFirmwareSource(a)));
             buttons.add(primary = next(a, Step.FIRMWARE));
             return;
         }
-        if (state != null && state.startsWith("Firmware not added: add your prod.keys")) {
-            body.addView(chip(a, "warning", "Add your keys first: the firmware is read with them", null, Chip.WARN, null), PUi.wrap());
-            buttons.add(quiet(a, "Later", v -> later(a, "firmware_later", Step.FIRMWARE)));
-            buttons.add(primary = main(a, "Go to keys", "key", v -> go(a, Step.KEYS)));
+        if (state != null && state.startsWith("固件未添加：请先添加 prod.keys")) {
+            body.addView(chip(a, "warning", "请先添加密钥：读取固件要用到它们", null, Chip.WARN, null), PUi.wrap());
+            buttons.add(quiet(a, "稍后", v -> later(a, "firmware_later", Step.FIRMWARE)));
+            buttons.add(primary = main(a, "前往密钥", "key", v -> go(a, Step.KEYS)));
             return;
         }
-        if (state != null && state.startsWith("Waiting for file access")) {
-            View access = chip(a, "lock", "Allow file access: the firmware is read then", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
+        if (state != null && state.startsWith("正在等待文件访问权限")) {
+            View access = chip(a, "lock", "允许文件访问：之后就会读取固件", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
             body.addView(access, PUi.wrap());
             firstChoice = access;
-        } else if (state != null && state.startsWith("Firmware not added")) {
-            body.addView(chip(a, "warning", "Not read. Pick your own console's firmware, the same version as your keys", null, Chip.WARN, null), PUi.wrap());
+        } else if (state != null && state.startsWith("固件未添加")) {
+            body.addView(chip(a, "warning", "未读取。请选择你自己主机的固件，版本要与密钥一致", null, Chip.WARN, null), PUi.wrap());
         }
         LinearLayout tiles = new LinearLayout(a);
         tiles.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        View folder = choice(a, "folder", "A folder", "Its NCA files, unpacked", v -> LibrarySettings.pickFolder(a, LibrarySettings.REQ_FIRMWARE, "Pick your firmware folder"));
-        View zip = choice(a, "pack-in", "A .zip file", "As it comes", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_FIRMWARE_ZIP, "Pick your firmware zip", "application/zip"));
+        View folder = choice(a, "folder", "文件夹", "里面是解压好的 NCA 文件", v -> LibrarySettings.pickFolder(a, LibrarySettings.REQ_FIRMWARE, "选择你的固件文件夹"));
+        View zip = choice(a, "pack-in", ".zip 文件", "原样即可", v -> LibrarySettings.pickFile(a, LibrarySettings.REQ_FIRMWARE_ZIP, "选择你的固件 zip 文件", "application/zip"));
         LinearLayout.LayoutParams f = wide ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         LinearLayout.LayoutParams z = wide ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1) : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (wide) z.setMarginStart(PUi.dp(a, 12)); else z.topMargin = PUi.dp(a, 10);
@@ -530,13 +530,13 @@ final class SetupPage {
         tiles.addView(zip, z);
         PUi.add(body, tiles, body.getChildCount() > 0 ? 12 : 0, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (firstChoice == null) firstChoice = folder;
-        buttons.add(primary = quiet(a, "Later", v -> later(a, "firmware_later", Step.FIRMWARE)));
+        buttons.add(primary = quiet(a, "稍后", v -> later(a, "firmware_later", Step.FIRMWARE)));
     }
 
     private static void games(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         Flow chips = new Flow(a);
         if (!Environment.isExternalStorageManager()) {
-            View access = chip(a, "lock", "Allow file access first", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
+            View access = chip(a, "lock", "先允许文件访问", null, Chip.WARN, v -> LibrarySettings.openAccessSettings(a));
             chips.addView(access);
             firstChoice = access;
         }
@@ -549,12 +549,12 @@ final class SetupPage {
                 chips.addView(c);
             }
         }
-        View add = chip(a, "add", "Add a folder", null, Chip.ADD, v -> LibraryFolders.pick(a, FolderKinds.GAMES, false));
+        View add = chip(a, "add", "添加文件夹", null, Chip.ADD, v -> LibraryFolders.pick(a, FolderKinds.GAMES, false));
         add.setTag("add:games");
         chips.addView(add);
         if (firstChoice == null) firstChoice = add;
         body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View addons = link(a, "update", st.addonFolders == 0 ? "Updates and DLC in a folder of their own? Add it too" : "Add another update and DLC folder",
+        View addons = link(a, "update", st.addonFolders == 0 ? "更新和 DLC 放在单独的文件夹？也加上它" : "再添加一个更新与 DLC 文件夹",
                 v -> LibraryFolders.pick(a, FolderKinds.ADDONS, false));
         addons.setTag("add:addons");
         PUi.add(body, addons, 12, PUi.wrap());
@@ -567,15 +567,15 @@ final class SetupPage {
     /** The end: what is set up, and what was left (Settings › Console has it later); no button, it goes on by itself once the kernels have fallen */
     private static void done(Activity a, LinearLayout body, SetupSteps.State st, List<View> buttons) {
         Flow chips = new Flow(a);
-        if (!st.keys) chips.addView(chip(a, "key", "Keys later: needed before your first build", null, Chip.WARN, null));
-        if (!st.firmware) chips.addView(chip(a, "driver", "Firmware later: needed before your first build", null, Chip.WARN, null));
+        if (!st.keys) chips.addView(chip(a, "key", "稍后再添加密钥：首次构建前必须要有", null, Chip.WARN, null));
+        if (!st.firmware) chips.addView(chip(a, "driver", "稍后再添加固件：首次构建前必须要有", null, Chip.WARN, null));
         if (chips.getChildCount() > 0) body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private static final long COVER_MIN_MS = 1800, COVER_MAX_MS = 10000, COVER_POLL_MS = 200;
 
     /**
-     * The end's kernels have fallen: over the whole window the app's peanut cracks once more with "Setting up Peanuts Native" under it (the cover of switching
+     * The end's kernels have fallen: over the whole window the app's peanut cracks once more with "正在设置 Peanuts Native" under it (the cover of switching
      * users, ProfileButton), the setup is done, and the cover fades once the library has read the folders (at least as long as a user switch shows, at most
      * ten seconds). Touches and keys wait meanwhile
      */
@@ -591,7 +591,7 @@ final class SetupPage {
         mid.setOrientation(LinearLayout.VERTICAL);
         mid.setGravity(Gravity.CENTER_HORIZONTAL);
         mid.addView(new CrackingPeanut(a), new LinearLayout.LayoutParams(PUi.dp(a, 180), PUi.dp(a, 180)));
-        TextView t = PUi.text(a, "Setting up Peanuts Native", 20, R.color.bn_text, 700);
+        TextView t = PUi.text(a, "正在设置 Peanuts Native", 20, R.color.bn_text, 700);
         t.setPadding(0, PUi.dp(a, 12), 0, 0);
         mid.addView(t, PUi.wrap());
         cover.addView(mid, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
@@ -650,55 +650,55 @@ final class SetupPage {
         e.keys = new ArrayList<>();
         switch (s) {
             case WELCOME:
-                e.title = "Welcome"; e.place = "Set up";
-                e.text = "Four steps, about a minute. Everything can be changed later in Settings.";
-                e.rows.add(new CharSequence[] {"File access", "Step 1"});
-                e.rows.add(new CharSequence[] {"Keys", "Step 2"});
-                e.rows.add(new CharSequence[] {"Firmware", "Step 3"});
-                e.rows.add(new CharSequence[] {"Your games", "Step 4"});
-                e.keys.add(new String[] {"A", "Set up"});
+                e.title = "欢迎"; e.place = "开始设置";
+                e.text = "四个步骤，大约一分钟。之后都可以在「设置」里修改。";
+                e.rows.add(new CharSequence[] {"文件访问", "第 1 步"});
+                e.rows.add(new CharSequence[] {"密钥", "第 2 步"});
+                e.rows.add(new CharSequence[] {"固件", "第 3 步"});
+                e.rows.add(new CharSequence[] {"你的游戏", "第 4 步"});
+                e.keys.add(new String[] {"A", "开始设置"});
                 break;
             case ACCESS:
-                e.title = "File access"; e.place = place(s);
-                e.text = "Android lets an app read folders outside its own only with this access. The app reads the folders you add, and nothing leaves this device.";
-                e.rows.add(new CharSequence[] {"Now", st.access ? "Allowed" : "Not allowed yet"});
-                e.rows.add(new CharSequence[] {"Needed for", "Reading your games"});
+                e.title = "文件访问"; e.place = place(s);
+                e.text = "Android 只有在授予这个权限后才允许应用读取它自己目录之外的文件夹。应用只读取你添加的文件夹，任何内容都不会离开这台设备。";
+                e.rows.add(new CharSequence[] {"当前", st.access ? "已允许" : "尚未允许"});
+                e.rows.add(new CharSequence[] {"用途", "查找你的游戏"});
                 break;
             case KEYS:
-                e.title = "Keys"; e.place = place(s);
-                e.text = "An NSP or XCI file is locked with your console's keys. The app reads it with them on this device and never sends them anywhere.";
-                e.rows.add(new CharSequence[] {"Now", st.keys ? "Added" : "Not added yet"});
-                e.rows.add(new CharSequence[] {"Needed for", "Building a game"});
+                e.title = "密钥"; e.place = place(s);
+                e.text = "NSP 或 XCI 文件用你主机的密钥加密。应用在这台设备上用它们读取文件，绝不会把它们发送到任何地方。";
+                e.rows.add(new CharSequence[] {"当前", st.keys ? "已添加" : "尚未添加"});
+                e.rows.add(new CharSequence[] {"用途", "构建游戏"});
                 break;
             case FIRMWARE:
-                e.title = "Firmware"; e.place = place(s);
-                e.text = "Games take their fonts from your console's firmware, and Miis their parts. Without the fonts some games stop at their start.";
-                e.rows.add(new CharSequence[] {"Now", st.firmware ? "Added" : "Not added yet"});
-                e.rows.add(new CharSequence[] {"Needed for", "Building a game"});
+                e.title = "固件"; e.place = place(s);
+                e.text = "游戏从你主机的固件里取字体，Mii 取部件。缺少字体的某些游戏会在启动时停住。";
+                e.rows.add(new CharSequence[] {"当前", st.firmware ? "已添加" : "尚未添加"});
+                e.rows.add(new CharSequence[] {"用途", "构建游戏"});
                 break;
             case GAMES:
-                e.title = "Your games"; e.place = place(s);
-                e.text = "Add every folder you keep games in: the phone, an SD card, both. Open a folder's chip to remove it; its files stay.";
-                e.rows.add(new CharSequence[] {"Game folders", String.valueOf(st.gameFolders)});
-                if (st.addonFolders > 0) e.rows.add(new CharSequence[] {"Update and DLC folders", String.valueOf(st.addonFolders)});
-                e.rows.add(new CharSequence[] {"Games found", String.valueOf(gamesFound())});
+                e.title = "你的游戏"; e.place = place(s);
+                e.text = "把你存放游戏的每个文件夹都加进来：手机、SD 卡、两者都可以。点开文件夹标签可将其移除，文件本身留在原处。";
+                e.rows.add(new CharSequence[] {"游戏文件夹", String.valueOf(st.gameFolders)});
+                if (st.addonFolders > 0) e.rows.add(new CharSequence[] {"更新与 DLC 文件夹", String.valueOf(st.addonFolders)});
+                e.rows.add(new CharSequence[] {"找到的游戏", String.valueOf(gamesFound())});
                 break;
             default:
-                e.title = "All set"; e.place = "Set up";
-                e.text = "Your games show on Home now. Anything here can be changed later in Settings.";
-                e.rows.add(new CharSequence[] {"Keys", st.keys ? "Added" : "Later"});
-                e.rows.add(new CharSequence[] {"Firmware", st.firmware ? "Added" : "Later"});
-                e.rows.add(new CharSequence[] {"Game folders", String.valueOf(st.gameFolders)});
-                e.rows.add(new CharSequence[] {"Games", String.valueOf(gamesFound())});
+                e.title = "全部就绪"; e.place = "开始设置";
+                e.text = "你的游戏现在会显示在主屏。这里的内容之后都可以在「设置」里修改。";
+                e.rows.add(new CharSequence[] {"密钥", st.keys ? "已添加" : "稍后"});
+                e.rows.add(new CharSequence[] {"固件", st.firmware ? "已添加" : "稍后"});
+                e.rows.add(new CharSequence[] {"游戏文件夹", String.valueOf(st.gameFolders)});
+                e.rows.add(new CharSequence[] {"游戏", String.valueOf(gamesFound())});
         }
-        if (s != Step.WELCOME && s != Step.DONE) { e.keys.add(new String[] {"A", "Choose"}); e.keys.add(new String[] {"B", "Back"}); }
+        if (s != Step.WELCOME && s != Step.DONE) { e.keys.add(new String[] {"A", "选择"}); e.keys.add(new String[] {"B", "返回"}); }
         return e;
     }
 
     // ---- Pieces ----
 
     /** "Step 2 of 4" */
-    private static String place(Step s) { return String.format(Locale.ROOT, "Step %d of %d", SetupSteps.number(s), SetupSteps.COUNTED.size()); }
+    private static String place(Step s) { return String.format(Locale.ROOT, "第 %d 步，共 %d 步", SetupSteps.number(s), SetupSteps.COUNTED.size()); }
 
     private enum Chip { NORMAL, ADD, DONE, WARN }
 
@@ -810,7 +810,7 @@ final class SetupPage {
     }
 
     private static View next(Activity a, Step s) {
-        Button b = PUi.button(a, "Continue", PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, v -> {
+        Button b = PUi.button(a, "继续", PUi.Kind.PRIMARY, Haptics.on(Haptics.Word.TICK, v -> {
             if (!SetupSteps.canGoOn(s, state(a))) { Haptics.play(v, Haptics.Word.REJECT); return; }
             go(a, SetupSteps.next(s));
         }));
@@ -822,9 +822,9 @@ final class SetupPage {
     static String shortPath(String path) {
         String p = FolderList.clean(path);
         if (p == null) return "";
-        if (p.startsWith("/storage/emulated/0")) return "Phone" + p.substring("/storage/emulated/0".length());
+        if (p.startsWith("/storage/emulated/0")) return "手机" + p.substring("/storage/emulated/0".length());
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("/storage/[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}(.*)").matcher(p);
-        if (m.matches()) return "SD card" + m.group(1);
+        if (m.matches()) return "SD 卡" + m.group(1);
         return p;
     }
 
@@ -846,12 +846,12 @@ final class SetupPage {
         }
         if (k == FolderKinds.ADDONS) {
             if (updates == 0 && dlc == 0) return null;
-            return updates == 0 ? dlc + " DLC" : dlc == 0 ? count(updates, "update") : count(updates, "update") + ", " + dlc + " DLC";
+            return updates == 0 ? dlc + " 个 DLC" : dlc == 0 ? count(updates, "个更新") : count(updates, "个更新") + "，" + dlc + " 个 DLC";
         }
         return String.valueOf(games);
     }
 
-    private static String count(int n, String what) { return String.format(Locale.ROOT, "%d %s%s", n, what, n == 1 ? "" : "s"); }
+    private static String count(int n, String what) { return String.format(Locale.ROOT, "%d %s", n, what); }
 
     /** Chips side by side, on as many lines as they need */
     private static final class Flow extends ViewGroup {

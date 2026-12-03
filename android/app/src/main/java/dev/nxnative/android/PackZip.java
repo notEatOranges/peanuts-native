@@ -51,14 +51,14 @@ final class PackZip {
 
     private static void files(File dir, String rel, TreeMap<String, File> out) throws IOException {
         String[] names = dir.list();
-        if (names == null) throw new IOException("cannot list " + dir);
+        if (names == null) throw new IOException("无法列出 " + dir);
         for (String n : names) {
             File f = new File(dir, n);
             String r = rel.isEmpty() ? n : rel + "/" + n;
-            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " is a link: a pack holds files and folders only");
+            if (Files.isSymbolicLink(f.toPath())) throw new IOException(r + " 是符号链接：游戏包里只能有文件和文件夹");
             if (Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) files(f, r, out);
             else if (Files.isRegularFile(f.toPath(), LinkOption.NOFOLLOW_LINKS)) out.put(r, f);
-            else throw new IOException(r + " is neither a file nor a folder");
+            else throw new IOException(r + " 既不是文件也不是文件夹");
         }
     }
 
@@ -83,8 +83,8 @@ final class PackZip {
     /** Exports the pack folder as a stored zip into outDir (see the class comment); returns the zip */
     static File export(File packDir, File outDir) throws IOException {
         Pack p = Pack.read(packDir);
-        if (SaveStore.inside(outDir, packDir)) throw new IOException("the zip cannot go inside the pack folder " + packDir);
-        if (!outDir.isDirectory() && !outDir.mkdirs()) throw new IOException("cannot create " + outDir);
+        if (SaveStore.inside(outDir, packDir)) throw new IOException("zip 不能放进游戏包文件夹 " + packDir);
+        if (!outDir.isDirectory() && !outDir.mkdirs()) throw new IOException("无法创建 " + outDir);
         TreeMap<String, File> fl = files(packDir);
         File zip = freeFile(outDir, exportName(p)), tmp = new File(zip.getPath() + PARTIAL);
         TreeMap<String, long[]> want = new TreeMap<>();
@@ -107,7 +107,7 @@ final class PackZip {
                         int k;
                         while ((k = in.read(b)) > 0) { z.write(b, 0, k); n += k; }
                     }
-                    if (n != size) throw new IOException(e.getKey() + " changed while it was written");   // ZipOutputStream checks the CRC too
+                    if (n != size) throw new IOException(e.getKey() + " 在写入期间发生了变化");   // ZipOutputStream checks the CRC too
                     z.closeEntry();
                     want.put(e.getKey(), new long[] {size, c});
                 }
@@ -120,12 +120,12 @@ final class PackZip {
                 for (Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements(); ) {
                     ZipEntry ze = en.nextElement();
                     long[] w = want.get(ze.getName());
-                    if (w == null || w[0] != ze.getSize() || w[1] != ze.getCrc()) throw new IOException("the zip does not match the pack at " + ze.getName());
+                    if (w == null || w[0] != ze.getSize() || w[1] != ze.getCrc()) throw new IOException("zip 与游戏包不一致，位置：" + ze.getName());
                     count++;
                 }
-                if (count != want.size()) throw new IOException("the zip has " + count + " files, the pack " + want.size());
+                if (count != want.size()) throw new IOException("该 zip 中有 " + count + " 个文件，而游戏包有 " + want.size());
             }
-            if (!tmp.renameTo(zip)) throw new IOException("cannot name the zip " + zip);
+            if (!tmp.renameTo(zip)) throw new IOException("无法命名 zip 文件 " + zip);
         } finally {
             if (tmp.exists()) tmp.delete();
         }
@@ -135,11 +135,11 @@ final class PackZip {
     /** A zip entry's name as a path inside the pack (the top folder stripped when the zip has one); null for the top folder itself. Refuses zip slip */
     static String safeName(String name, String prefix) throws IOException {
         if (name.indexOf('\\') >= 0 || name.startsWith("/") || name.indexOf('\0') >= 0 || name.matches("^[A-Za-z]:.*"))
-            throw new IOException("the zip has an entry outside the pack (" + name + "): it is not imported");
+            throw new IOException("该 zip 中含有游戏包之外的条目（" + name + "），因此未导入");
         for (String s : name.split("/", -1))
-            if (s.equals("..") || s.equals(".")) throw new IOException("the zip has an entry outside the pack (" + name + "): it is not imported");
+            if (s.equals("..") || s.equals(".")) throw new IOException("该 zip 中含有游戏包之外的条目（" + name + "），因此未导入");
         if (!prefix.isEmpty()) {
-            if (!name.startsWith(prefix)) throw new IOException("the zip has files beside its top folder (" + name + ")");
+            if (!name.startsWith(prefix)) throw new IOException("zip 顶层文件夹之外还有别的文件（" + name + ")");
             name = name.substring(prefix.length());
         }
         while (name.endsWith("/")) name = name.substring(0, name.length() - 1);
@@ -173,7 +173,7 @@ final class PackZip {
                 ZipEntry e = zf.getEntry(prefix(zf) + "pack.tsv");
                 try (InputStream in = zf.getInputStream(e)) { tsv = Streams.readAll(in); }   // PEANUTS: Android 12 (Streams: the same call from API 33)
             } catch (java.util.zip.ZipException e) {
-                throw new IOException(source.getName() + " is not a zip file (" + e.getMessage() + ")");
+                throw new IOException(source.getName() + " 不是 zip 文件（" + e.getMessage() + ")");
             }
         }
         for (String l : new String(tsv, StandardCharsets.UTF_8).split("\n")) {
@@ -189,18 +189,18 @@ final class PackZip {
             List<ZipEntry> all = new ArrayList<>();
             for (Enumeration<? extends ZipEntry> en = zf.entries(); en.hasMoreElements(); ) all.add(en.nextElement());
             for (ZipEntry e : all) safeName(e.getName(), prefix);   // the whole zip first: nothing is written from a zip with one bad name
-            if (!to.mkdirs()) throw new IOException("cannot create " + to);
+            if (!to.mkdirs()) throw new IOException("无法创建 " + to);
             String root = to.getCanonicalPath() + File.separator;
             byte[] b = new byte[1 << 16];
             for (ZipEntry e : all) {
                 String n = safeName(e.getName(), prefix);
                 if (n == null) continue;
                 File f = new File(to, n);
-                if (!f.getCanonicalPath().startsWith(root)) throw new IOException("the zip has an entry outside the pack (" + e.getName() + "): it is not imported");
-                if (e.isDirectory()) { if (!f.isDirectory() && !f.mkdirs()) throw new IOException("cannot create " + f); continue; }
+                if (!f.getCanonicalPath().startsWith(root)) throw new IOException("该 zip 中含有游戏包之外的条目（" + e.getName() + "），因此未导入");
+                if (e.isDirectory()) { if (!f.isDirectory() && !f.mkdirs()) throw new IOException("无法创建 " + f); continue; }
                 File parent = f.getParentFile();
-                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot create " + parent);
-                if (f.exists()) throw new IOException("the zip has " + n + " twice");
+                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
+                if (f.exists()) throw new IOException("该 zip 中有 " + n + " twice");
                 try (InputStream in = zf.getInputStream(e); OutputStream out = new FileOutputStream(f)) {   // ZipFile checks each entry's CRC as it reads
                     int k;
                     while ((k = in.read(b)) > 0) out.write(b, 0, k);
@@ -208,7 +208,7 @@ final class PackZip {
                 }
             }
         } catch (java.util.zip.ZipException e) {
-            throw new IOException(zip.getName() + " is not a whole zip file (" + e.getMessage() + ")");
+            throw new IOException(zip.getName() + " 不是完整的 zip 文件（" + e.getMessage() + ")");
         }
     }
 
@@ -218,29 +218,29 @@ final class PackZip {
      */
     static Pack stage(File source, File packs, String want) throws IOException {
         String id = titleOf(source);
-        if (!id.matches("[0-9A-F]{16}")) throw new IOException("pack.tsv names the title " + id + ", not a title ID");
+        if (!id.matches("[0-9A-F]{16}")) throw new IOException("pack.tsv names the title " + id + "，不是 title ID");
         String why = Profile.missing(id, null);
         if (why != null) throw new IOException(why);
-        if (want != null && !want.equals(id)) throw new IOException("that pack is for " + id + ", not " + want);
+        if (want != null && !want.equals(id)) throw new IOException("该游戏包对应的游戏是 " + id + "，而非 " + want);
         File target = new File(packs, id), part = new File(packs, id + PARTIAL);
-        if (SaveStore.inside(source, packs) || SaveStore.inside(packs, source)) throw new IOException(source + " is the app's own pack folder (or holds it): nothing to import");
+        if (SaveStore.inside(source, packs) || SaveStore.inside(packs, source)) throw new IOException(source + " 是应用自己的游戏包文件夹（或包含它）：没有可导入的内容");
         if (part.exists()) SaveStore.deleteTree(part);   // an import that stopped: only this code writes there
-        if (part.exists()) throw new IOException("cannot clear " + part);
+        if (part.exists()) throw new IOException("无法清空 " + part);
         try {
             if (source.isDirectory()) {
-                if (!part.mkdirs()) throw new IOException("cannot create " + part);
+                if (!part.mkdirs()) throw new IOException("无法创建 " + part);
                 for (java.util.Map.Entry<String, File> e : files(source).entrySet()) {
                     File f = new File(part, e.getKey());
-                    if (!f.getParentFile().isDirectory() && !f.getParentFile().mkdirs()) throw new IOException("cannot create " + f.getParentFile());
+                    if (!f.getParentFile().isDirectory() && !f.getParentFile().mkdirs()) throw new IOException("无法创建 " + f.getParentFile());
                     SaveStore.copyTree(e.getValue(), f);
                 }
             } else extract(source, part);
             Pack p = Pack.read(part);
             if (!p.titleId.equals(id)) throw new IOException("pack.tsv names " + p.titleId);
-            if (p.simulated) throw new IOException("that pack is a placeholder of the simulated engine, not a pack to play");
+            if (p.simulated) throw new IOException("该游戏包是模拟引擎的占位包，不是可玩的游戏包");
             String m = p.unfinishedModule();
-            if (m != null) throw new IOException("the pack's code is unfinished (" + m + " has no .android.key): prepare it again where it was made");
-            if (Pack.libraryOf(part) == null && Pack.libraryVersions(part).isEmpty()) throw new IOException("the pack has no shader library (shaders/v-<version>/dmsh_vk.lib)");
+            if (m != null) throw new IOException("该游戏包的代码未完成（" + m + " 缺少 .android.key）：请在制作它的地方重新准备");
+            if (Pack.libraryOf(part) == null && Pack.libraryVersions(part).isEmpty()) throw new IOException("该游戏包没有着色器库（shaders/v-<version>/dmsh_vk.lib）");
             return p;
         } catch (IOException | RuntimeException e) {
             SaveStore.deleteTree(part);
@@ -253,10 +253,10 @@ final class PackZip {
         File old = new File(target.getPath() + REPLACED);
         recover(target);
         if (old.exists()) SaveStore.deleteTree(old);   // target is there (recover): a removal that stopped
-        if (target.exists() && !target.renameTo(old)) throw new IOException("cannot move the current pack " + target + " aside");
+        if (target.exists() && !target.renameTo(old)) throw new IOException("无法移走当前的游戏包 " + target + " aside");
         if (!part.renameTo(target)) {
-            if (old.exists() && !old.renameTo(target)) throw new IOException("cannot name the new pack " + target + ", and the old one stays as " + old);
-            throw new IOException("cannot name the new pack " + target + "; the old one is kept");
+            if (old.exists() && !old.renameTo(target)) throw new IOException("无法命名新游戏包 " + target + "，旧包保留在 " + old);
+            throw new IOException("无法命名新游戏包 " + target + "；旧包已保留");
         }
         SaveStore.deleteTree(old);
     }

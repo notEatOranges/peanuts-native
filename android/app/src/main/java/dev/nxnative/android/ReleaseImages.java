@@ -121,12 +121,12 @@ final class ReleaseImages {
                 if (type != null && !type.toLowerCase(Locale.ROOT).startsWith("image/") && !type.toLowerCase(Locale.ROOT).startsWith("application/octet-stream"))
                     throw new IOException("not an image (" + type + ")");
                 long len = c.getContentLengthLong();
-                if (len > MAX_BYTES) throw new IOException("larger than " + MAX_BYTES + " bytes");
+                if (len > MAX_BYTES) throw new IOException("超过 " + MAX_BYTES + " bytes");
                 try (InputStream in = c.getInputStream()) {
                     ByteArrayOutputStream out = new ByteArrayOutputStream(len > 0 ? (int) len : 1 << 16);
                     byte[] buf = new byte[1 << 14]; int k; int n = 0;
                     while ((k = in.read(buf)) > 0) {
-                        if ((n += k) > MAX_BYTES) throw new IOException("larger than " + MAX_BYTES + " bytes");
+                        if ((n += k) > MAX_BYTES) throw new IOException("超过 " + MAX_BYTES + " bytes");
                         out.write(buf, 0, k);
                     }
                     return out.toByteArray();
@@ -170,7 +170,7 @@ final class ReleaseImages {
         for (File x : l) {
             if (total <= DISK_BYTES) break;
             total -= x.length();
-            if (!x.delete()) Log.w(TAG, "could not delete " + x);
+            if (!x.delete()) Log.w(TAG, "无法删除 " + x);
         }
     }
 }

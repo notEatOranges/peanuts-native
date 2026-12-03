@@ -13,7 +13,7 @@ import java.util.List;
  * process there), and those pipelines are made again while the game plays, at every start, their draws skipped until then.
  * <p>
  * Learning on (the tab's switch for this game, {@link #LINE} at the start): each run also keeps the pipelines it used, per game and driver (vka_pso.c sw_*), and
- * the next start makes those first and before the game starts, behind "Preparing shaders", also on that driver, where it stops when memory runs short. Off: the
+ * the next start makes those first and before the game starts, behind "正在准备着色器", also on that driver, where it stops when memory runs short. Off: the
  * host does as upstream's does, and nothing of this is read or written. The numbers come from the list itself through
  * {@link dev.peanuts.Bridge#shaderWatch} (dm/peanuts/peanuts_shaderwatch.c, vka_pso.c vka_pso_watch).
  * <p>
