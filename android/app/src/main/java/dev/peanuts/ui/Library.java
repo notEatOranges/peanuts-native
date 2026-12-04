@@ -2065,18 +2065,14 @@ public final class Library {
         LinearLayout pane = paneBox;
         if (pg != null) pg.setOnScrollChangeListener((v, x, y, ox, oy) -> {   // the pane keeps to the top of the window while the left column scrolls on
             if (pane.getParent() == null) return;
-            // Pushing the pane down by exactly the scroll keeps it where it stands (the window's top, beside the covers) while they go by. Its room is the
-            // window, not the row: the row is as tall as the longer column, hundreds of games, so a pane allowed that much room went off the bottom of the
-            // window and Play was a scroll away. Past the room it simply rests at the window's bottom — the left column scrolling on leaves it there.
-            int room = Math.max(0, pg.getHeight() - pane.getHeight() - PUi.dp(a, 10));
-            pane.setTranslationY(Math.min(room, y));
+            // Pushing the pane down by exactly the scroll keeps it where it stands (the window's top, beside the covers) while they go by. Capping that at the
+            // window's height minus the pane's (as this did) made it drift up a few hundred pixels before it stopped; the page's own scroll range already
+            // ends with the left column, so nothing has to be capped here.
+            pane.setTranslationY(y);
         });
         // A rebuild puts the page back where it was after this (afterRender): no scroll follows, so the pane is placed for that position now, or it would
         // stand at the row's top while the covers beside it start halfway down the list.
-        if (pg != null) {
-            int room = Math.max(0, pg.getHeight() - pane.getHeight() - PUi.dp(a, 10));
-            pane.setTranslationY(Math.min(room, pg.getScrollY()));
-        }
+        if (pg != null) pane.setTranslationY(pg.getScrollY());
     }
 
     /** The pane: the chosen game's cover large, its name, its state and play time, and what A and Y do */
