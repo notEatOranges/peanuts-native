@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 本机拉取 VM106 提交 + 布局编辑器合流（2026-12-04）
+
+### 改了什么
+- 本机仓库 `git fetch vm106`（nec8-ubuntu:~/WorkBuddy/nec8/peanuts-build/peanuts-native，HEAD detached 所以在 VM106 上补了 `vm106-head` 分支指向 925a0bf0），拿到 VM106 独有的 80 个提交：0.1.10c51 基线、0.1.11c53 三方合并汉化、c77 触屏冲刺汉化、2 个游戏封面图。
+- `git merge -X theirs vm106-head`：87 个冲突文件（两边各自做过汉化，同一批 UI Java 文件）全部取 VM106 侧（基于 0.1.11，更新更完整）；本机 584 文件的汉化工作区 + 编辑器四件套大部分被并入或冲掉。
+- **踩坑修复**：`-X theirs` 对 TouchControls.java 整文件取 VM106 版，撤销/重做的**调用点都在但实现（Snap 类、undo/redo 栈、pushUndo/doUndo/doRedo 方法体）丢了**——已补回并单独提交（b816b095）。网格吸附、预设、重叠红警、4 单位步长都在 VM106 版里（本机之前提交过同内容）。
+- VM106 侧 `.git` 权限问题导致它推不了 GitHub（notEatOranges 无 igawa6 写权限）——本机从 VM106 直接 ssh fetch，绕过 GitHub。
+
+### 为什么
+用户令「vm106上提改了些东西 你看看 提交下 然后本机拉取下」；GitHub push 双机都被权限挡，ssh 直拉是唯一通路。
+
+### 影响面
+本机 HEAD 现在包含 VM106 全部工作 + 编辑器四件套；改动只落工作区/本地提交，**没有 push**（规矩 15，且 igawa6 权限本来就不够）。
+
 ## c77 工作区落盘提交 + 打包链三项修复（2026-12-04）
 
 ### 改了什么
