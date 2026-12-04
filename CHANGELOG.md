@@ -4,7 +4,8 @@
 
 ### 改了什么
 - 新增仓库根 `.version-counter`（初值 82，迁移自 VM106 旧计数器）作**版本号唯一真源**，随 Git 双机同步。
-- 新增 `scripts/next-vc.sh`：双机通用（Windows Git Bash 无 flock，故不用 flock），取号永远读 `origin/main:.version-counter`，+1 后立即 commit+push 占位；push 被 non-fast-forward 拒绝（跨机锁，即乐观锁 CAS）→ 自动 pull/rebase 重算重试（最多 8 次）。支持 `--peek`/`--state`/`--set N`/`next`；冲突回退用 `git reset --soft HEAD~1` 只撤 commit 不动用户工作区，无 reset --hard。
+- 新增 `scripts/next-vc.sh`：双机通用（Windows Git Bash 无 flock，故不用 flock），取号永远读 `origin/main:.version-counter`，+1 后 commit+push 占位；push 被 non-fast-forward 拒绝（跨机锁，即乐观锁 CAS）→ 自动重算重试（最多 10 次）。支持 `--peek`/`--state`/`--set N`/`next`。
+- **并发测试抓到并修复的坑**：首版用「本地写 counter → git commit → push，冲突则 reset --soft + pull --rebase」——本机与 VM106 同时取号时，VM106 因本地落后+staged 状态导致 rebase 失败（exit 34），没拿到号。改为 **git plumbing 方案**：取号/占位全部在临时 index 上用 `read-tree`+`hash-object`+`update-index`+`write-tree`+`commit-tree`+`push <commit>:main` 完成，**完全不碰工作区/HEAD/暂存区/用户未提交改动**，本地落后或脏都能取号。跨平台、零工作区依赖。
 - 新增 `docs/VERSION-版本号机制.md`：讲清根因（本机手填 VC、VM106 本地计数器各发各的号）、用法（打包前先 `VC=$(bash scripts/next-vc.sh)` 取号即占位）、跳号属正常、迁移说明。
 
 ### 为什么
