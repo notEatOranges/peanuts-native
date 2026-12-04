@@ -111,8 +111,12 @@ final class TouchControls extends View {
     // right thumb's reach.
     static final int STYLE_CONSOLE = 0, STYLE_MOBILE = 1;
     static final String[] STYLE_NAMES = {"手柄式", "手游式"};
-    /** The games whose mobile layout is the default: Zelda: Breath of the Wild, the first one tuned. Any game can be switched by hand (controlRows) */
-    static final String[] MOBILE_BY_DEFAULT = {"01007EF00011E000"};
+    /**
+     * The games whose mobile layout is the default. Empty (2026-12-05, user's call): the phone layout stays available in the panel, but no game starts on it —
+     * Breath of the Wild was the only entry and its owner asked for the classic pad back, which a hardcoded default would silently undo on a reinstall or a
+     * cleared data (the choice then has nothing saved and falls through to this list). Any game can still be switched by hand (controlRows).
+     */
+    static final String[] MOBILE_BY_DEFAULT = {};
     private int style = STYLE_CONSOLE;
     private String title;
     // The feel, four knobs the panel turns while the game runs and Native.touchTune applies to the host at once: a floating stick's full-tilt distance, its sprint
