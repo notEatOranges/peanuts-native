@@ -55,22 +55,22 @@ import java.util.concurrent.Executors;
 final class Overlay {
     /** The items: the Prefs key and the switch's label */
     static final String[][] ITEMS = {
-            {"fps", "Frame rate and frame time"},
-            {"throttle", "Throttle dot (green / yellow / red)"},
-            {"gpu", "GPU time a frame"},
-            {"cpu", "CPU clock caps"},
-            {"battery", "Battery temperature and level"},
-            {"soc", "SoC temperature (hottest CPU / GPU zone)"},   // PEANUTS: SoC temperature (dev.peanuts.overlay.SocTemp)
-            {"graph", "Frame time graph and 1% low"},   // PEANUTS: frame time table (dev.peanuts.overlay.Hud)
-            {"driver", "GPU driver"},   // PEANUTS: frame time table (Hud)
-            {"tag", "Build tag"},
-            {"memory", "Memory: the game's and the phone's"},
+            {"fps", "帧率与帧时间"},
+            {"throttle", "降频圆点（绿 / 黄 / 红）"},
+            {"gpu", "每帧 GPU 用时"},
+            {"cpu", "CPU 频率上限"},
+            {"battery", "电池温度与电量"},
+            {"soc", "SoC 温度（最热的 CPU / GPU 区域）"},   // PEANUTS: SoC temperature (dev.peanuts.overlay.SocTemp)
+            {"graph", "帧时间曲线与 1% 最低帧"},   // PEANUTS: frame time table (dev.peanuts.overlay.Hud)
+            {"driver", "GPU 驱动"},   // PEANUTS: frame time table (Hud)
+            {"tag", "构建标签"},
+            {"memory", "内存：游戏与手机"},
     };
 
     /** The master switch and, below it, one switch per item (main screen dialog, in-game settings) */
     static void rows(Context c, LinearLayout box, String masterNote) {
         CheckBox master = new CheckBox(c);
-        master.setText("Show the overlay over the game" + (masterNote != null ? masterNote : ""));
+        master.setText("在游戏画面上显示悬浮层" + (masterNote != null ? masterNote : ""));
         master.setChecked(Prefs.overlay(c));
         box.addView(master);
         List<CheckBox> items = new ArrayList<>();
@@ -228,7 +228,7 @@ final class Overlay {
         }
         if (fps && fresh) line(s, String.format(Locale.ROOT, "%.1f ms", rate[2]));
         if (fps && (rate[3] == 1 || rate[3] == 2)) line(s, "LSFG");
-        if (fps && rate[3] < 0) line(s, "no LSFG");
+        if (fps && rate[3] < 0) line(s, "无 LSFG");
         if (gpu && fresh && rate[5] >= 0) line(s, String.format(Locale.ROOT, "GPU %.1f ms", rate[5]));
         if (cpu) caps(s);
         if (soc) dev.peanuts.overlay.SocTemp.append(s);   // PEANUTS: SoC temperature line (SocTemp)

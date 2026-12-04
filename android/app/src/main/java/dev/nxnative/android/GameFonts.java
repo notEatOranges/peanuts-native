@@ -23,7 +23,7 @@ final class GameFonts {
 
     /** Writes data to dir/name unless the file already holds exactly these bytes; through a temporary file, so a game started meanwhile never reads half a font. Returns whether it wrote */
     static boolean place(File dir, String name, byte[] data) throws IOException {
-        if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) throw new IOException("cannot create " + dir);
+        if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) throw new IOException("无法创建 " + dir);
         File f = new File(dir, name);
         if (f.isFile() && f.length() == data.length && Arrays.equals(Files.readAllBytes(f.toPath()), data)) return false;
         File tmp = new File(dir, name + ".part");

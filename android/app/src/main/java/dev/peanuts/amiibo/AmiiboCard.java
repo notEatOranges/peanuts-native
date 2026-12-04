@@ -75,13 +75,13 @@ final class AmiiboCard extends FrameLayout {
         cl.setMarginStart(Look.dp(a, 14));
         line.addView(col, cl);
         col.addView(eyebrow(null));
-        name = text(own.isEmpty() ? "Choose an amiibo" : db.get(own.get(0).id).title(), 20, Look.TEXT, true);
+        name = text(own.isEmpty() ? "选择 amiibo" : db.get(own.get(0).id).title(), 20, Look.TEXT, true);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         nl.topMargin = Look.dp(a, 4);
         col.addView(name, nl);
-        sub = text(own.isEmpty() ? (fits > 0 ? fits + " fit this game" : "Any of the app's list") : why(own.get(0)), 13, Look.QUIET, false);
+        sub = text(own.isEmpty() ? (fits > 0 ? fits + " 个适用于此游戏" : "应用清单里的任意一个") : why(own.get(0)), 13, Look.QUIET, false);
         col.addView(sub);
-        col.addView(buttons(own.isEmpty() ? "Choose" : "Place"));
+        col.addView(buttons(own.isEmpty() ? "选择" : "放置"));
         card.addView(line);
     }
 
@@ -89,7 +89,7 @@ final class AmiiboCard extends FrameLayout {
         LinearLayout head = new LinearLayout(a);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(eyebrow(null), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        head.addView(text(own.size() + " of yours fit", 12, Look.QUIET, false));
+        head.addView(text(own.size() + " 个适用于此游戏", 12, Look.QUIET, false));
         card.addView(head);
         LinearLayout row = new LinearLayout(a);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -119,7 +119,7 @@ final class AmiiboCard extends FrameLayout {
         card.addView(name, nl);
         sub = text("", 13, Look.QUIET, false);
         card.addView(sub);
-        card.addView(buttons("Place"));
+        card.addView(buttons("放置"));
         select(0);
     }
 
@@ -138,7 +138,7 @@ final class AmiiboCard extends FrameLayout {
 
     private String why(AmiiboStore.Own o) {
         long[] p = AmiiboStore.placedIn(o, titleId);
-        return p[0] > 0 ? "Last placed in this game" : "Fits this game";
+        return p[0] > 0 ? "上次在这个游戏里放置" : "适用于此游戏";
     }
 
     private View eyebrow(String s) {
@@ -148,7 +148,7 @@ final class AmiiboCard extends FrameLayout {
         Drawable d = Look.icon(a, "amiibo", Look.Ink.MENU);
         if (d != null) ic.setImageDrawable(d);
         l.addView(ic, new LinearLayout.LayoutParams(Look.dp(a, 16), Look.dp(a, 16)));
-        TextView t = text(s != null ? s : "Looking for an amiibo", 11.5f, Look.TAN, true);
+        TextView t = text(s != null ? s : "正在寻找 amiibo", 11.5f, Look.TAN, true);
         t.setAllCaps(true);
         t.setLetterSpacing(0.06f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -162,7 +162,7 @@ final class AmiiboCard extends FrameLayout {
         b.setGravity(Gravity.CENTER_VERTICAL);
         View ok = button("A", yes, true, v -> { if (own.isEmpty()) act.choose(); else act.place(own.get(at)); });
         b.addView(ok);
-        View no = button("B", "Not now", false, v -> act.notNow());
+        View no = button("B", "暂不", false, v -> act.notNow());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMarginStart(Look.dp(a, 8));
         b.addView(no, lp);

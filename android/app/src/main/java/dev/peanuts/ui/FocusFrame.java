@@ -19,6 +19,13 @@ public final class FocusFrame extends Drawable {
     private final View view;
     private final Drawable frame;
 
+    /**
+     * A view tagged with this draws its own focus ring and PadFocus.watch leaves its foreground alone. The frame's corners are fixed at 14 dp for buttons and
+     * tabs; a Library cover cell's ring instead follows the cover's own corners (a 20 dp ring 4 dp outside the 16 dp cover, concentric, FullBounds), which the
+     * frame cut across: the poster's rounded corner stuck out past the frame's tighter one at every corner.
+     */
+    public static final String OWN_RING = "dev.peanuts.own_ring";
+
     private FocusFrame(View view, Drawable frame) {
         this.view = view;
         this.frame = frame;

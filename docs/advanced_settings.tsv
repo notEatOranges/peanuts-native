@@ -95,11 +95,11 @@ DM_FPSLOCKER_PLAN	developer	Performance			text			both
 DM_FPS_DECOUPLE	developer	Performance			text			both						
 DM_FPS_HOLD	developer	Performance			text			both						
 DM_FPS_HOLD60	developer	Performance			text			both						
-DM_FPS_LIMIT	advanced	Performance	Frame rate cap		toggle			game		Game settings > Frame rate cap				
+DM_FPS_LIMIT	advanced	Performance	帧率上限		toggle			game		Game settings > 帧率上限				
 DM_FPS_PATIENCE	developer	Performance			text			both						
 DM_FPS_PIN	developer	Performance			text			both						
 DM_FPS_RETRY	developer	Performance			text			both						
-DM_FPS_TARGET	advanced	Performance	Frame rate cap		toggle			game		Game settings > Frame rate cap				
+DM_FPS_TARGET	advanced	Performance	帧率上限		toggle			game		Game settings > 帧率上限				
 DM_FS	developer	Diagnostics			text			both						
 DM_FSLOG	developer	Diagnostics			text			both						
 DM_FSLOG_HASH	developer	Diagnostics			text			both						
@@ -110,7 +110,7 @@ DM_GAMES_FIRST	developer	Game			text			both
 DM_GAME_ARGS_ADD	developer	Game			text			both						
 DM_GAME_ENV	developer	Game			text			both						
 DM_GFX_FIXTURE_OUT	internal	Diagnostics			text			both						test harness
-DM_GFX_QUALITY	internal	Graphics	Graphics quality	the game looks too plain (Quality) or runs too slowly (Performance)	choice	Performance=performance;Quality=quality	Performance	game						render_cfg profiles only; Peanuts has none [PEANUTS]
+DM_GFX_QUALITY	internal	Graphics	画面质量	画面过于素净（Quality）或游戏运行过慢（Performance）	choice	Performance=performance;Quality=quality	Performance	game						render_cfg profiles only; Peanuts has none [PEANUTS]
 DM_GLSLC_CAPTURE	developer	Diagnostics			text			both						
 DM_GL_CAPTURE	developer	Diagnostics			text			both						
 DM_GL_DRAWLOG	developer	Diagnostics			text			both						
@@ -139,7 +139,7 @@ DM_IN_PROCESS	internal	Packing			text			both						Set by the packer for a tool i
 DM_KBD	developer	Game			text			both						
 DM_KBD_PLAYER	internal	Game			text			both						Mac or iOS only
 DM_KEYS	developer	Input			text			both						
-DM_LANG	advanced	Game	Game language		toggle			game		Game settings > Game language				
+DM_LANG	advanced	Game	游戏语言		toggle			game		Game settings > 游戏语言				
 DM_LAUNCHER	internal	Game			text			both						Mac or iOS only
 DM_LINK_VTICK	internal	Game			text			both						Mac or iOS only
 DM_LOADHASH	developer	Diagnostics			text			both						
@@ -161,7 +161,7 @@ DM_MEASURE_LOCK	developer	Diagnostics			text			both
 DM_MEMSTAT	internal	Diagnostics			text			both						Mac or iOS only
 DM_MEMSTAT_DUMP	developer	Diagnostics			text			both						
 DM_MEM_CAP_GB	internal	Memory			text			both						Mac or iOS only
-DM_MEM_FILEBACK	advanced	Memory	RAM saver		toggle			game		Game settings > RAM saver				
+DM_MEM_FILEBACK	advanced	Memory	内存节省		toggle			game		Game settings > 内存节省				
 DM_MEM_FILEBACK_KINDS	developer	Memory			text			both						
 DM_MEM_FILEBACK_MB	developer	Memory			text			both						
 DM_MEM_FILEBACK_RAM_GB	developer	Memory			text			both						
@@ -178,7 +178,7 @@ DM_MOTION_DEADZONE	developer	Input			text			both
 DM_MOTION_GAIN	developer	Input			text			both						
 DM_MOTION_HID	internal	Input			text			both						Mac or iOS only
 DM_MOTION_LOG	developer	Diagnostics			text			both						
-DM_MOTION_SENS	advanced	Input	Motion sensitivity		toggle			game		Game settings > Motion sensitivity				
+DM_MOTION_SENS	advanced	Input	体感灵敏度		toggle			game		Game settings > 体感灵敏度				
 DM_MOVIE_RGBA_NEON	developer	Diagnostics			text			both						
 DM_MOVIE_SKIP	developer	Diagnostics			text			both						
 DM_MOVIE_TRACE	developer	Diagnostics			text			both						
@@ -231,7 +231,7 @@ DM_NVN_GEO_HOIST	developer	Graphics			text			both
 DM_NVN_GEO_LEAN	developer	Graphics			text			both						
 DM_NVN_GEO_MESH	developer	Graphics			text			both						
 DM_NVN_GPUPROF	internal	Diagnostics			text			both						Mac or iOS only
-DM_NVN_GPU_TS	advanced	Performance	GPU timing		toggle			game		Game settings > GPU timing				
+DM_NVN_GPU_TS	advanced	Performance	GPU 计时		toggle			game		Game settings > GPU 计时				
 DM_NVN_HILITE	developer	Diagnostics			text			both						
 DM_NVN_INDLOG	developer	Diagnostics			text			both						
 DM_NVN_IXCLOG	developer	Diagnostics			text			both						
@@ -377,7 +377,7 @@ DM_QOS_EDGES	developer	Game			text			both
 DM_QOS_MAP	developer	Game			text			both						
 DM_REC	developer	Diagnostics			text			both						
 DM_REGIONS	developer	Diagnostics			text			both						
-DM_RENDER_PCT	internal	Graphics	Render size	the picture is too soft (raise it) or the game is too slow (lower it)	choice	33 %=33;50 %=50;59 %=59;67 %=67;100 %=100	50 %	game						render_cfg profiles only; Peanuts has none [PEANUTS]
+DM_RENDER_PCT	internal	Graphics	渲染分辨率	画面偏糊（调高）或游戏过慢（调低）	choice	33 %=33;50 %=50;59 %=59;67 %=67;100 %=100	50 %	game						render_cfg profiles only; Peanuts has none [PEANUTS]
 DM_RENDER_SCALE	developer	Graphics			text			both						
 DM_RENDER_UNCAPPED	developer	Diagnostics			text			both						
 DM_RESOURCE_AOC	internal	Diagnostics			text			both						Mac or iOS only
@@ -406,7 +406,7 @@ DM_RT	developer	Diagnostics			text			both
 DM_RT_COMP	developer	Game			text			both						
 DM_RT_POOL_MB	developer	Diagnostics			text			both						
 DM_RT_VALUES	developer	Diagnostics			text			both						
-DM_RUMBLE	advanced	Input	Rumble		toggle			game		Settings > Rumble				
+DM_RUMBLE	advanced	Input	震动		toggle			game		Settings > 震动				
 DM_RUMBLE_GAIN	developer	Input			text			both						
 DM_RUMBLE_LOG	developer	Diagnostics			text			both						
 DM_RUMBLE_MIN	developer	Input			text			both						
@@ -507,7 +507,7 @@ DM_VK_BLEND_COPY	developer	Graphics			text			both
 DM_VK_CAPTURE	internal	Diagnostics			text			both						Mac or iOS only
 DM_VK_CHUNK	developer	Graphics			text			both						
 DM_VK_CHUNK_PASS	developer	Graphics			text			both						
-DM_VK_CLASSIC_RP	advanced	Performance	Classic render passes		toggle			game		Game settings > Classic render passes				
+DM_VK_CLASSIC_RP	advanced	Performance	经典渲染通道		toggle			game		Game settings > 经典渲染通道				
 DM_VK_COALESCE_PCT	developer	Graphics			text			both						
 DM_VK_COMPILE_TRACE	developer	Diagnostics			text			both						
 DM_VK_CRT	developer	Graphics			text			both						
@@ -539,7 +539,7 @@ DM_VK_DLSS_UNJITTER	developer	Diagnostics			text			both
 DM_VK_DONE_LAST	developer	Diagnostics			text			both						
 DM_VK_DRAW	developer	Diagnostics			text			both						
 DM_VK_DRAW_SKIP_KEY	developer	Diagnostics			text			both						
-DM_VK_DRIVER	advanced	Graphics	GPU driver		toggle			game		Settings > GPU driver				
+DM_VK_DRIVER	advanced	Graphics	GPU 驱动		toggle			game		Settings > GPU 驱动				
 DM_VK_DRV_MEMO	developer	Memory			text			both						
 DM_VK_DRV_STAMP	developer	Graphics			text			both						
 DM_VK_DS_FIRST_HERE	developer	Graphics			text			both						
@@ -628,7 +628,7 @@ DM_VK_IMG_RESERVE_MB	developer	Memory			text			both
 DM_VK_IMG_RETYPE	developer	Memory			text			both						
 DM_VK_IMG_SPV	internal	Diagnostics			text			both						test harness
 DM_VK_IMG_UPGRADE	developer	Memory			text			both						
-DM_VK_INSTANCE	advanced	Performance	Instanced draws		toggle			game		Game settings > Instanced draws				
+DM_VK_INSTANCE	advanced	Performance	实例化绘制		toggle			game		Game settings > 实例化绘制				
 DM_VK_INSTANCE_FAST	developer	Diagnostics			text			both						
 DM_VK_LC_GLOBAL	developer	Graphics			text			both						
 DM_VK_LEVEL_SHARE	developer	Graphics			text			both						
@@ -655,7 +655,7 @@ DM_VK_MESH_IND	developer	Graphics			text			both
 DM_VK_MESH_LOG	developer	Diagnostics			text			both						
 DM_VK_MESH_PREPASS_DEPTH	developer	Graphics			text			both						
 DM_VK_MESH_PREPASS_SIDE	developer	Graphics			text			both						
-DM_VK_MESH_PREPASS_SKIP	friendly	Graphics	Mesh prepass workaround	the picture shows spikes or flicker on models (it is a workaround for Qualcomm's driver)	toggle	Off=0;On=1	On with Qualcomm's driver when its mesh shaders are on, else off	both						
+DM_VK_MESH_PREPASS_SKIP	friendly	Graphics	网格预通道绕过	模型画面出现尖刺或闪烁（这是针对高通驱动的绕过方案）	toggle	Off=0;On=1	高通驱动且其网格着色器开启时为开，否则为关	both						
 DM_VK_MESH_SKIP	developer	Diagnostics			text			both						
 DM_VK_NANSCAN	developer	Diagnostics			text			both						
 DM_VK_NANSCAN_BIG	developer	Diagnostics			text			both						
@@ -721,7 +721,7 @@ DM_VK_PREWARM_SEED	developer	Graphics			text			both
 DM_VK_PREWARM_WHY	developer	Diagnostics			text			both						
 DM_VK_PROF	developer	Diagnostics			text			both						
 DM_VK_PRUNE_MS	developer	Graphics			text			both						
-DM_VK_PSO_ASYNC	advanced	Performance	Background pipelines		toggle			game		Game settings > Background pipelines				
+DM_VK_PSO_ASYNC	advanced	Performance	后台管线编译		toggle			game		Game settings > 后台管线编译				
 DM_VK_PSO_FAIR_MS	developer	Performance			text			both						
 DM_VK_PSO_LINK_NOW	developer	Performance			text			both						
 DM_VK_PSO_ORDER	developer	Performance			text			both						
@@ -779,7 +779,7 @@ DM_VK_SHPOOL_LOG	developer	Diagnostics			text			both
 DM_VK_SHUFFLE_LDS	developer	Graphics			text		1 (shuffles through workgroup memory) with Turnip, 0 with other drivers	both						
 DM_VK_SKIP_FS	developer	Graphics			text			both						
 DM_VK_SKIP_NDVE	developer	Diagnostics			text			both						
-DM_VK_SKIP_WARN	advanced	Diagnostics	Skipped-work notice	the notice "Part of the picture is not drawn" appears and you want it off (0) or only for larger gaps	number	0..100 %|0,5,10,25	5 %	both						
+DM_VK_SKIP_WARN	advanced	Diagnostics	跳帧提示	出现「画面部分未绘制」提示后想关掉（0）或只在缺口较大时提示	number	0..100 %|0,5,10,25	5 %	both						
 DM_VK_SPARSE_DENSE_MB	developer	Graphics			text			both						
 DM_VK_SPARSE_LEVELS	developer	Graphics			text			both						
 DM_VK_SPARSE_PLAIN_ALL	developer	Graphics			text			both						
@@ -810,8 +810,8 @@ DM_VK_TEX_PEEK	developer	Diagnostics			text			both
 DM_VK_TEX_PEEK_FROM	developer	Diagnostics			text			both						
 DM_VK_TEX_PEEK_LINES	developer	Diagnostics			text			both						
 DM_VK_TEX_RETYPE	developer	Graphics			text			both						
-DM_VK_TEX_SOFT	advanced	Memory	Soft textures	the game runs out of memory; large textures lose their finest level and look a little softer	toggle	Off=0;On=1	The game's profile decides	game	Textures look slightly softer. Not measured on every game.				lmk-kill;killed;out of memory	
-DM_VK_TEX_SOFT_LEVELS	advanced	Memory	Soft texture levels	the game still runs out of memory with Soft textures on (more levels save more, textures get softer)	choice	1 level=1;2 levels=2;3 levels=3	1 level	game	Textures look softer with more levels.					
+DM_VK_TEX_SOFT	advanced	Memory	柔化纹理	游戏内存不足；大纹理会丢失最精细一级，画面略微变柔	toggle	Off=0;On=1	由游戏配置决定	game	纹理会略微变柔，并非每款游戏都经过实测。				lmk-kill;killed;out of memory	
+DM_VK_TEX_SOFT_LEVELS	advanced	Memory	柔化纹理层数	开启柔化纹理后仍内存不足（层数越多越省内存，但纹理越柔）	choice	1 层=1;2 层=2;3 层=3	1 层	game	层数越多纹理越柔。					
 DM_VK_TEX_SPV	internal	Diagnostics			text			both						test harness
 DM_VK_TEX_STATS	developer	Diagnostics			text			both						
 DM_VK_TEX_STATS_DRAWS	developer	Diagnostics			text			both						
@@ -842,7 +842,7 @@ DM_VK_UPLOAD_MT_MIN	developer	Graphics			text			both
 DM_VK_VALIDATE	developer	Diagnostics			text			both						
 DM_VK_VATTR_CLEAR	developer	Graphics			text			both						
 DM_VK_VB_FILTER	developer	Graphics			text			both						
-DM_VK_VEGETATION	advanced	Graphics	Full vegetation		toggle			game		Game settings > Full vegetation				
+DM_VK_VEGETATION	advanced	Graphics	完整植被		toggle			game		Game settings > 完整植被				
 DM_VK_VIEW_LEARN	developer	Graphics			text			both						
 DM_VK_VIN_DYN	developer	Graphics			text		On where the device has it; off with Qualcomm's driver before 512.800	both						
 DM_VK_VIN_SKIP	developer	Graphics			text			both						

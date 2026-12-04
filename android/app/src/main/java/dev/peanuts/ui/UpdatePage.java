@@ -44,7 +44,7 @@ public final class UpdatePage extends Activity {
     public static boolean onStart(Activity a, Updates.Source src, boolean available) {
         source = src;
         Updates.onStart(a, src, available && dev.peanuts.PeanutsPrefs.setupDone(a), () -> { Updates.shown(a); open(a); });   // marked before it opens, so a page that fails comes once, not at every start; not over the first-run setup
-        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Peanuts Native " + BuildConfig.VERSION_NAME + " is installed. Its changelog is in Settings, App.", "updated"));
+        if (Updates.justUpdated(a)) a.getWindow().getDecorView().post(() -> Popups.success(a, "Peanuts Native " + BuildConfig.VERSION_NAME + " 已安装，更新日志在 设置 › 应用 › 更新日志 里。", "updated"));
         return true;
     }
 
@@ -87,7 +87,7 @@ public final class UpdatePage extends Activity {
         try { build(); }
         catch (RuntimeException | LinkageError e) {   // the page comes at a start: nothing in it may close the app
             Log.e(TAG, "the update page did not open", e);
-            android.widget.Toast.makeText(this, "The update page could not be shown. The newest version is on the project's releases page.", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, "无法显示更新页面。最新版本在项目的发布页面里。", android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -149,8 +149,8 @@ public final class UpdatePage extends Activity {
         root.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         View back = PUi.back(this, v -> finish());
         if (notesOnly) back.setFocusedByDefault(true);   // else a controller starts on the first text and the page has scrolled to it
-        LinearLayout header = PUi.header(this, back, notesOnly ? "Changelog" : "Update", notesOnly ? "Peanuts Native " + BuildConfig.VERSION_NAME : null, null);
-        TextView whats = PUi.section(this, "What's new");
+        LinearLayout header = PUi.header(this, back, notesOnly ? "更新日志" : "更新", notesOnly ? "Peanuts Native " + BuildConfig.VERSION_NAME : null, null);
+        TextView whats = PUi.section(this, "更新内容");
         notes = PUi.card(this);
         int p = PUi.dp(this, 10);
         notes.setPadding(p, p, p, p);
@@ -230,7 +230,7 @@ public final class UpdatePage extends Activity {
         return card;
     }
 
-    private static String have() { return "You have " + BuildConfig.VERSION_NAME + "."; }
+    private static String have() { return "你目前的版本是 " + BuildConfig.VERSION_NAME + "."; }
 
     private void update() {
         if (notesOnly || isFinishing()) return;
@@ -240,15 +240,15 @@ public final class UpdatePage extends Activity {
         if (!sig.equals(shown)) { shown = sig; state(o, p); }
         numbers();
         if (headTitle != null && !wide) {
-            headTitle.setText(o == null ? "Peanuts Native " + BuildConfig.VERSION_NAME : "Version " + o.version);
+            headTitle.setText(o == null ? "Peanuts Native " + BuildConfig.VERSION_NAME : "版本 " + o.version);
             headLine.setText(o == null ? "" : facts(o));
             headLine.setVisibility(o == null ? View.GONE : View.VISIBLE);
         }
-        if (o != null && !o.tag.equals(notesOf)) { notesOf = o.tag; notes(o.notes, o.tag); }
+        if (o != null && !o.tag.equals(notesOf)) { notesOf = o.tag; notes(dev.peanuts.update.NotesZh.of(this, o.tag, o.notes), o.tag); }
         else if (o == null && notesOf == null && Updates.phase() != Updates.Phase.CHECKING) { notesOf = ""; changelog(); }
     }
 
-    private String facts(Offer o) { return have() + " " + Problem.mb(o.apk.size) + " from " + o.sourceName + ". Games, builds, saves, mods and settings stay."; }
+    private String facts(Offer o) { return have() + " " + Problem.mb(o.apk.size) + "，来自 " + o.sourceName + "。游戏、构建、存档、Mod 和设置都会保留。"; }
 
     // ---- The state: its words and its buttons
 
@@ -262,38 +262,38 @@ public final class UpdatePage extends Activity {
         primaryWord = "";
         switch (Updates.phase()) {
             case CHECKING:
-                words("Checking for updates", null);
+                words("正在检查更新", null);
                 ProgressBar wait = Strip.card(this);
                 wait.setIndeterminate(true);
                 PUi.add(state, wait, 14);
                 break;
             case NONE:
-                words("You have the newest version", have());
-                buttons(main("Check again", () -> { if (source != null) Updates.check(this, source); }));
+                words("你已是最新版本", have());
+                buttons(main("重新检查", () -> { if (source != null) Updates.check(this, source); }));
                 break;
             case FOUND:
-                if (wide) words("Version " + o.version, facts(o));   // else the card over the notes says it
-                buttons(main("Update", () -> Updates.download(this, false)), other("Later", this::finish), other("Skip " + o.version, () -> { Updates.skip(this); finish(); }));
+                if (wide) words("版本 " + o.version, facts(o));   // else the card over the notes says it
+                buttons(main("更新", () -> Updates.download(this, false)), other("稍后", this::finish), other("Skip " + o.version, () -> { Updates.skip(this); finish(); }));
                 break;
             case RUNNING:
-                words("Downloading " + o.version, null);
+                words("正在下载 " + o.version, null);
                 progress();
-                PUi.add(state, PUi.small(this, "You can leave this page. The download goes on while the app is open."), 10);
-                buttons(other("Pause", Updates::pause));
-                primaryWord = "Pause";
+                PUi.add(state, PUi.small(this, "你可以离开这个页面。应用打开期间下载会继续。"), 10);
+                buttons(other("暂停", Updates::pause));
+                primaryWord = "暂停";
                 break;
             case PAUSED:
-                words("Paused", "What is downloaded is kept, also when you close the app.");
+                words("已暂停", "已下载的内容会保留，关闭应用也不例外。");
                 progress();
-                buttons(main("Go on", () -> Updates.download(this, false)), other("Delete download", () -> Updates.discard(this)));
+                buttons(main("继续", () -> Updates.download(this, false)), other("删除下载", () -> Updates.discard(this)));
                 break;
             case READY:
-                words("Downloaded and checked", "Android asks once. Then the app closes, and the next start is " + o.version + ".");
-                buttons(main("Install", () -> Updates.install(this)), other("Later", this::finish));
+                words("已下载并校验", "Android 会询问一次。之后应用会关闭，下次启动就是 " + o.version + "。");
+                buttons(main("安装", () -> Updates.install(this)), other("稍后", this::finish));
                 break;
             case INSTALLING:
-                words(Updates.asks() ? "Android asks you now" : "Handing it to Android", Updates.asks() ? "Confirm the installation there. Nothing is installed without your yes." : "The download is checked once more.");
-                if (Updates.asks()) buttons(main("Ask again", () -> Updates.install(this)));
+                words(Updates.asks() ? "Android 正在询问你" : "正交给 Android", Updates.asks() ? "请在系统弹窗中确认安装。未经你同意，不会安装任何内容。" : "会再校验一次下载的文件。");
+                if (Updates.asks()) buttons(main("再次询问", () -> Updates.install(this)));
                 else { ProgressBar w = Strip.card(this); w.setIndeterminate(true); PUi.add(state, w, 14); }
                 break;
             default:
@@ -310,16 +310,16 @@ public final class UpdatePage extends Activity {
         boolean check = Updates.failedIn() == Updates.Phase.CHECKING, install = Updates.failedIn() == Updates.Phase.INSTALLING;
         if (!check && !install && Updates.done() > 0 && Updates.done() < Updates.total()) progress();
         Runnable again = check ? () -> { if (source != null) Updates.check(this, source); } : install ? () -> Updates.install(this) : () -> Updates.download(this, false);
-        String word = check ? "Check again" : install ? "Install" : Updates.done() > 0 ? "Go on" : "Try again";
-        View page = o != null && o.page != null ? other("Open release page", () -> Updates.openPage(this)) : null;
+        String word = check ? "重新检查" : install ? "安装" : Updates.done() > 0 ? "继续" : "重试";
+        View page = o != null && o.page != null ? other("打开发布页", () -> Updates.openPage(this)) : null;
         switch (p.why.next) {
-            case ANYWAY: buttons(main("Download now", () -> Updates.download(this, true)), other("Not now", this::finish)); break;
-            case STORAGE: buttons(main("Open storage", () -> Updates.openStorage(this)), other(word, again)); break;
-            case AGAIN: buttons(main("Download again", () -> Updates.download(this, false)), page); break;
-            case PAGE: buttons(page != null ? main("Open release page", () -> Updates.openPage(this)) : main(word, again), p.why == Problem.Why.BLOCKED ? other("Install", again) : null); break;
+            case ANYWAY: buttons(main("立即下载", () -> Updates.download(this, true)), other("暂不", this::finish)); break;
+            case STORAGE: buttons(main("打开存储空间", () -> Updates.openStorage(this)), other(word, again)); break;
+            case AGAIN: buttons(main("重新下载", () -> Updates.download(this, false)), page); break;
+            case PAGE: buttons(page != null ? main("打开发布页", () -> Updates.openPage(this)) : main(word, again), p.why == Problem.Why.BLOCKED ? other("安装", again) : null); break;
             default:
-                if (p.why == Problem.Why.NOT_ALLOWED) buttons(main("Open Android settings", () -> Updates.openPermission(this)));
-                else if (p.why == Problem.Why.BUILD_RUNS) buttons(main("Install", again), other("Open Builds", this::builds));
+                if (p.why == Problem.Why.NOT_ALLOWED) buttons(main("打开 Android 设置", () -> Updates.openPermission(this)));
+                else if (p.why == Problem.Why.BUILD_RUNS) buttons(main("安装", again), other("打开构建", this::builds));
                 else buttons(main(word, again), p.why == Problem.Why.ABORTED || p.why == Problem.Why.GAME_RUNS ? null : page);
                 break;
         }
@@ -358,9 +358,9 @@ public final class UpdatePage extends Activity {
         long all = Math.max(1, Updates.total()), n = Math.min(Updates.done(), all);
         bar.setProgress((int) (n * 1000 / all));
         if (percent != null) percent.setText(n * 100 / all + "%");
-        amount.setText((wide ? "" : n * 100 / all + "%, ") + Math.round(n / 1048576.0) + " of " + Problem.mb(all));
+        amount.setText((wide ? "" : n * 100 / all + "%, ") + Math.round(n / 1048576.0) + " / 共 " + Problem.mb(all));
         long s = Updates.left();
-        left.setText(s < 0 ? "" : s < 50 ? "Less than a minute left" : s < 90 ? "About a minute left" : "About " + (s + 30) / 60 + " minutes left");
+        left.setText(s < 0 ? "" : s < 50 ? "不到一分钟" : s < 90 ? "还剩约 1 分钟" : "还剩约 " + (s + 30) / 60 + " 分钟");
         left.setVisibility(s < 0 ? View.GONE : View.VISIBLE);
         explain(Updates.offer(), Updates.problem());
     }
@@ -401,27 +401,27 @@ public final class UpdatePage extends Activity {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "update:" + Updates.phase();
         e.icon = "update";
-        e.place = "Update";
+        e.place = "更新";
         switch (Updates.phase()) {
             case FOUND:
-                e.title = "Download and install " + o.version;
-                e.text = "Downloads " + Problem.mb(o.apk.size) + " and checks the file. Android then asks once before it installs. Nothing is installed without your yes.";
+                e.title = "下载并安装 " + o.version;
+                e.text = "将下载 " + Problem.mb(o.apk.size) + " 并校验文件。Android 会在安装前询问一次。未经你同意，不会安装任何内容。";
                 break;
             case RUNNING:
-                e.title = "Downloading " + o.version;
+                e.title = "正在下载 " + o.version;
                 e.value = Updates.done() * 100 / Math.max(1, Updates.total()) + " %";
-                e.text = "If the app or the network closes, the download goes on from here next time. The file is checked before Android gets it.";
+                e.text = "如果应用或网络中断，下次会从这里继续下载。文件交给 Android 之前会先校验。";
                 break;
-            case READY: e.title = "Install " + o.version; e.text = "Games, builds, saves, mods and settings stay. The app closes, and the next start is the new version."; break;
+            case READY: e.title = "安装 " + o.version; e.text = "游戏、构建、存档、Mod 和设置都会保留。应用会关闭，下次启动就是新版本。"; break;
             case FAILED: e.title = p.why.title; e.text = p.text; break;
-            case PAUSED: e.title = "Paused"; e.text = "What is downloaded is kept, also when you close the app."; break;
-            case INSTALLING: e.title = "Android asks you"; e.text = "Confirm the installation there. Nothing is installed without your yes."; break;
-            case CHECKING: e.title = "Checking for updates"; e.text = "The app asks GitHub for a newer version."; break;
-            default: e.title = "You have the newest version"; e.text = have(); break;
+            case PAUSED: e.title = "已暂停"; e.text = "已下载的内容会保留，关闭应用也不例外。"; break;
+            case INSTALLING: e.title = "Android 正在询问你"; e.text = "请在系统弹窗中确认安装。未经你同意，不会安装任何内容。"; break;
+            case CHECKING: e.title = "正在检查更新"; e.text = "应用正在向 GitHub 查询是否有新版本。"; break;
+            default: e.title = "你已是最新版本"; e.text = have(); break;
         }
         List<String[]> keys = new ArrayList<>();
         if (!primaryWord.isEmpty()) keys.add(new String[] {"A", primaryWord});
-        keys.add(new String[] {"B", "Back"});
+        keys.add(new String[] {"B", "返回"});
         e.keys = keys;
         BottomScreen.pageExplain(e);
     }
@@ -430,6 +430,8 @@ public final class UpdatePage extends Activity {
 
     /** The running version's, from this device or, the first time, from the releases */
     private void changelog() {
+        String zh = dev.peanuts.update.NotesZh.raw(this, BuildConfig.VERSION_NAME);   // 内置中文译文优先，离线也能看
+        if (zh != null) { notes(zh, BuildConfig.VERSION_NAME); return; }
         notes.removeAllViews();
         ProgressBar wait = Strip.card(this);
         wait.setIndeterminate(true);
@@ -439,15 +441,15 @@ public final class UpdatePage extends Activity {
             if (bad == null) { notes(md, BuildConfig.VERSION_NAME); return; }
             notes.removeAllViews();
             PUi.add(notes, PUi.heading(this, bad.why.title), 0);
-            PUi.add(notes, PUi.body(this, bad.why == Problem.Why.CHECK_OFFLINE ? "The changelog comes from GitHub and is kept after that. Connect, then try again." : bad.text), 4);
-            PUi.add(notes, main("Try again", this::changelog), 14, PUi.wrap());
+            PUi.add(notes, PUi.body(this, bad.why == Problem.Why.CHECK_OFFLINE ? "更新日志来自 GitHub，之后会保留。请先联网，再重试。" : bad.text), 4);
+            PUi.add(notes, main("重试", this::changelog), 14, PUi.wrap());
         });
     }
 
     private void notes(String md, String of) {
         notes.removeAllViews();
         if (md == null || md.trim().isEmpty()) {
-            notes.addView(PUi.small(this, notesOnly || of.isEmpty() || Updates.offer() == null ? "The notes of this version are on its release page." : "This release has no notes."));
+            notes.addView(PUi.small(this, notesOnly || of.isEmpty() || Updates.offer() == null ? "这个版本的说明在它的发布页面上。" : "此版本没有更新说明。"));
             return;
         }
         ProgressBar wait = Strip.card(this);
@@ -463,7 +465,7 @@ public final class UpdatePage extends Activity {
                 catch (RuntimeException e) {   // the notes are extra: whatever is in them, the page and its buttons stay
                     Log.e(TAG, "the notes did not show", e);
                     into.removeAllViews();
-                    into.addView(PUi.small(this, "The notes could not be shown. They are on the release page."));
+                    into.addView(PUi.small(this, "无法显示更新说明。它们在发布页面上。"));
                 }
             });
         }, "release-notes").start();

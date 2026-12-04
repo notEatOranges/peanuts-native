@@ -22,7 +22,7 @@ import java.util.Set;
  * <li>A game Build still imports from an NSP or XCI has no file to compare: the pack's version must be the one Build will use, the update chosen on the
  *     sheet or else the base ({@link #versionProblem}). Build then makes the .nup and takes the pack.</li>
  * </ul>
- * A refusal says what to do next and ends in "Nothing was changed." (the import writes into a .partial folder beside the pack folder and only renames it
+ * A refusal says what to do next and ends in "未做任何更改。" (the import writes into a .partial folder beside the pack folder and only renames it
  * in once every check passed: PackZip.stage, PackZip.swapIn).
  */
 public final class FirstImport {
@@ -108,11 +108,11 @@ public final class FirstImport {
     /** The version in the sheet's words: "v3" for 196608 (the release in the upper 16 bits), else the number */
     public static String versionText(long v) { return v == 0 ? "v0" : (v & 0xFFFF) == 0 ? "v" + (v >> 16) : "v" + v; }
 
-    /** "the base game", "the base game (1.0.0)", "update 1.2.0", "update v3" */
+    /** "本体游戏", "本体游戏（1.0.0）", "更新 1.2.0", "更新 v3" */
     public static String label(long v, Map<Long, String> builds) {
         String d = builds.get(v);
-        if (v == 0) return d == null ? "the base game" : "the base game (" + d + ")";
-        return "update " + (d != null ? d : versionText(v));
+        if (v == 0) return d == null ? "本体游戏" : "游戏本体 (" + d + ")";
+        return "更新 " + (d != null ? d : versionText(v));
     }
 
     // ---- The checks' sentences ----
@@ -126,18 +126,18 @@ public final class FirstImport {
         long v = parse(packVersion);
         if (v < 0 || v == g.version) return null;
         String made = label(v, g.builds), uses = label(g.version, g.builds);
-        String next = v != 0 && g.updates.contains(v) ? "Choose " + made + " under Update, then import the pack again."
-                : v == 0 ? "Import a pack made from " + uses + "."
-                : "Import a pack made from " + uses + ", or add the file of " + made + " to your update folder.";
-        return "That pack was made from " + made + " of " + g.name + ", and Build uses " + uses + " here. " + next;
+        String next = v != 0 && g.updates.contains(v) ? "在“更新”下选择 " + made + "，然后再次导入游戏包。"
+                : v == 0 ? "导入基于 " + uses + "。"
+                : "该游戏包基于 " + uses + " 制作，或者将 " + made + " 的文件添加到您的更新文件夹。";
+        return "该游戏包制作自 " + made + " / " + g.name + "，「构建」在此使用 " + uses + "。 " + next;
     }
 
     /** For a game with a dump folder or .nup: a pack made from another build than that file (BuildCheck's OTHER_BUILD and MISSING) */
     public static String otherBuild(Game g, String packVersion) {
         long v = parse(packVersion);
-        return (v < 0 ? "That pack was made from another build of " + g.name + " than the game file here."
-                : "That pack was made from " + label(v, g.builds) + " of " + g.name + ", another build than the game file here.")
-                + " Import a pack made from this game file, or use Build.";
+        return (v < 0 ? "该游戏包制作自另一个 " + g.name + " 构建，与这里的游戏文件不符。"
+                : "该游戏包制作自 " + label(v, g.builds) + " / " + g.name + "，与这里的游戏文件构建不同。")
+                + " 请导入由此游戏文件制作的游戏包，或使用“构建”。";
     }
 
     /** Where the game a pack is for stands in the library: not in it, in it and not built (its sheet has Import pack…), built (its page's Storage tab has it) */
@@ -145,33 +145,33 @@ public final class FirstImport {
 
     /** A pack of another game. otherName: the other game's name (null when this app does not know the title) */
     public static String otherTitle(Game g, String otherId, String otherName, Other where) {
-        if (otherName == null) return "That pack is for a game this app version does not include (" + otherId + "), not " + g.name + ".";
-        String next = where == Other.BUILT ? "Import it on " + otherName + "'s page, on its Storage tab."
-                : where == Other.TO_BUILD ? "Import it from " + otherName + "'s sheet."
-                : "Add " + otherName + "'s game file to your game folder, then import the pack from its sheet.";
-        return "That pack is for " + otherName + ", not " + g.name + ". " + next;
+        if (otherName == null) return "此游戏包对应的应用版本未包含该游戏（" + otherId + "），而非 " + g.name + "。";
+        String next = where == Other.BUILT ? "请在 " + otherName + " 的页面（存储页签）导入它。"
+                : where == Other.TO_BUILD ? "请在 " + otherName + " 的详情页导入它。"
+                : "请将 " + otherName + " 的游戏文件添加到您的游戏文件夹，然后在其详情页导入该游戏包。";
+        return "该游戏包对应的是 " + otherName + "，而非 " + g.name + ". " + next;
     }
 
     /** A Prepare job of the game that did not finish: the next Build would go on with it and not use the pack */
     public static String stoppedBuild(Game g, boolean running) {
-        if (running) return g.name + " is being built now. Wait for it to finish.";
-        return "A build of " + g.name + " stopped part way, and the next Build would go on with it instead of using the build you picked. "
-                + "Delete its working files first (the folder is under Details), then import the pack.";
+        if (running) return g.name + " 正在构建中。请等待其完成。";
+        return g.name + " 有一次未完成的构建，下次「构建」会接着它进行，而不是使用您选择的游戏包。"
+                + "请先删除其工作文件（文件夹见「详情」），然后导入游戏包。";
     }
 
     /** The pack folder is the one another list entry of the same game plays from (a second game file of the title) */
     public static String inUse(Game g) {
-        return "Another copy of " + g.name + " in your list plays from this pack folder. Import the pack on that game's page, on its Storage tab.";
+        return "列表中 " + g.name + " 的另一个副本正在使用此游戏包文件夹。请在那个游戏的页面（存储页签）导入游戏包。";
     }
 
     /** A game of the title is running: the pack folder may be in use */
-    public static String running(Game g) { return g.name + " is running: stop it first (its game menu, Stop the game)."; }
+    public static String running(Game g) { return g.name + " 正在运行：请先停止它（游戏菜单中的「停止游戏」）。"; }
 
     /** Another import or export of the game's pack is working */
-    public static String busy(Game g) { return "An export or import of " + g.name + "'s pack is still working."; }
+    public static String busy(Game g) { return "正在导出或导入 " + g.name + " 的游戏包，请稍候。"; }
 
     /** Not enough free space for the pack and the import's spare room */
-    public static String lowSpace(long need, long free) { return "The pack needs " + size(need + SPARE) + " free, and its folder's storage has " + size(free) + "."; }
+    public static String lowSpace(long need, long free) { return "游戏包需要 " + size(need + SPARE) + " 可用空间，但其所在文件夹的存储只有 " + size(free) + "。"; }
 
     /**
      * What Build prepares for a game, whose working folder (DumpCheck.workOf: its folder's &lt;title ID&gt;-work) holds the job Build would go on with: the game
@@ -195,8 +195,8 @@ public final class FirstImport {
 
     /** The new pack could not be renamed in, and the pack that was there could not be renamed back (PackZip.swapIn): it is kept beside its folder */
     public static String swapFailed(Game g) {
-        return "The new pack of " + g.name + " could not be put in place, and the pack that was there could not be put back: it is kept under the name in Details. "
-                + "Import the pack again, or give that folder its name back.";
+        return g.name + " 的新游戏包无法就位，原有的游戏包也无法放回：它以详情中显示的名称保留。 "
+                + "请重新导入游戏包，或将该文件夹的名称改回。";
     }
 
     /** Whether need bytes fit into free with the spare room */
@@ -204,9 +204,9 @@ public final class FirstImport {
 
     /** A refusal for the player: capital first letter, one full stop, and what happened to the files */
     public static String refusal(String why) {
-        String s = why == null || why.trim().isEmpty() ? "The pack could not be read" : why.trim();
+        String s = why == null || why.trim().isEmpty() ? "无法读取游戏包" : why.trim();
         s = s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
-        return s + (s.endsWith(".") ? "" : ".") + " Nothing was changed.";
+        return s + (s.endsWith(".") ? "" : ".") + "未做任何更改。";
     }
 
     /**
@@ -215,17 +215,17 @@ public final class FirstImport {
      */
     public static String imported(Game g, boolean listed, String libraryProblem, boolean older) {
         if (listed) {
-            if (libraryProblem == null) return "It fits " + g.name + "'s game file and has this app's shaders: ready to play.";
-            return "It fits " + g.name + "'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.";
+            if (libraryProblem == null) return "它与 " + g.name + " 的游戏文件匹配，并带有本应用的着色器：可随时游玩。";
+            return "它与 " + g.name + "'s game file. Its shaders are of an older version: the game plays with them while the app updates them, as after an app update.";
         }
-        String build = g.file == null ? "Build makes the game's .nup from your files and uses this pack" : "Build uses this pack";
+        String build = g.file == null ? "「构建」会根据您的文件生成该游戏的 .nup 并使用此游戏包" : "「构建」使用此游戏包";
         if (libraryProblem == null) return build + ", so its shaders are not made again.";
         if (older) return build + ". Its shaders are of an older version: Build brings them up to date.";
         return build + ". " + libraryProblem + " Build makes them again for this app.";
     }
 
     /** The pack is in, and what should have followed it failed (the log has why): Build finds it where it is */
-    public static String importedOnly(Game g) { return "The pack is in " + g.name + "'s pack folder. Build uses what fits of it."; }
+    public static String importedOnly(Game g) { return "游戏包已放入 " + g.name + " 的游戏包文件夹。构建时会使用其中可用的部分。"; }
 
     /** Whether the game gets its list entry after the import: a dump folder or .nup the pack fits, with shaders the app plays (this version's or an older one) */
     public static boolean lists(Game g, String libraryProblem, boolean older) { return g.file != null && (libraryProblem == null || older); }

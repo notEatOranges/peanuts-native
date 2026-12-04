@@ -87,7 +87,7 @@ public final class CheatSources {
             return out;
         }
 
-        @Override public String toString() { return id + "(" + name + (enabled ? "" : ", off") + ")"; }
+        @Override public String toString() { return id + "(" + name + (enabled ? "" : "，关") + ")"; }
     }
 
     static File root(File folder) { return new File(folder, "sources"); }
@@ -114,11 +114,11 @@ public final class CheatSources {
 
     static void write(File f, String text) throws IOException {
         File dir = f.getParentFile();
-        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
         if (!tmp.renameTo(f)) {
-            if (!f.delete() || !tmp.renameTo(f)) { tmp.delete(); throw new IOException("cannot write " + f); }
+            if (!f.delete() || !tmp.renameTo(f)) { tmp.delete(); throw new IOException("无法写入 " + f); }
         }
     }
 
@@ -170,7 +170,7 @@ public final class CheatSources {
     static String uniqueName(List<Source> have, String name) {
         Set<String> low = new HashSet<>();
         for (Source s : have) low.add(s.name.toLowerCase(Locale.ROOT));
-        String n = name.trim().isEmpty() ? "Cheats" : name.trim();
+        String n = name.trim().isEmpty() ? "金手指" : name.trim();
         if (n.length() > 60) n = n.substring(0, 60).trim();
         String base = n;
         for (int k = 2; low.contains(n.toLowerCase(Locale.ROOT)); k++) n = base + " " + k;
@@ -210,7 +210,7 @@ public final class CheatSources {
     public static Source add(File folder, String name, String from, Map<String, String> byBuild, long now) throws IOException {
         String n = uniqueName(list(folder), name), id = idFor(folder, n);
         File dir = new File(root(folder), id);
-        if (!dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (!dir.mkdirs()) throw new IOException("无法创建 " + dir);
         try {
             for (Map.Entry<String, String> e : byBuild.entrySet()) write(new File(dir, e.getKey().toUpperCase(Locale.ROOT) + ".txt"), e.getValue().replace("\r\n", "\n"));
             Map<String, String> s = new LinkedHashMap<>();
@@ -264,7 +264,7 @@ public final class CheatSources {
             Map<String, String> files = new LinkedHashMap<>();
             files.put(p.build, text);
             out.add(add(folder, f.getName().replaceFirst("(?i)\\.txt$", ""), FROM_EARLIER, files, now + k++));
-            if (!f.delete()) throw new IOException("cannot remove " + f);
+            if (!f.delete()) throw new IOException("无法删除 " + f);
         }
         new File(folder, "imported").delete();
         return out;
@@ -403,7 +403,7 @@ public final class CheatSources {
 
     /**
      * The sources' files of this build as one .zip in upstream's export format (Cheats.exportZip / readZip): cheats/&lt;source&gt;.txt, each starting with a line
-     * "build &lt;ID&gt;", and toggles.json {"title_id", "build", "cheats" (the game's switch), "on" (the toggles' keys)}. Upstream's Import cheats… takes it back,
+     * "build &lt;ID&gt;", and toggles.json {"title_id", "build", "cheats" (the game's switch), "开" (the toggles' keys)}. Upstream's Import cheats… takes it back,
      * and so does an import of the zip as a cheat file (CheatImport: a "build" line). Returns how many files went in
      */
     public static int exportZip(java.io.OutputStream os, String titleId, String build, File folder, boolean master, Set<String> on) throws IOException {
@@ -451,7 +451,7 @@ public final class CheatSources {
 
     /** A file's text with "build &lt;ID&gt;" as its first line (an earlier build line, and empty lines before it, left out) */
     static String withBuild(String text, String build) {
-        StringBuilder sb = new StringBuilder("build ").append(build).append('\n');
+        StringBuilder sb = new StringBuilder("构建 ").append(build).append('\n');
         boolean first = true;
         for (String line : text.replace("\r\n", "\n").split("\n", -1)) {
             if (first && line.trim().isEmpty()) continue;
@@ -494,7 +494,7 @@ public final class CheatSources {
      */
     public static List<Block> blocks(File folder, String appText, boolean appOn, String build, long textEnd) {
         List<Block> out = new ArrayList<>();
-        if (appText != null && !appText.isEmpty()) out.add(new Block(APP, "Comes with the app", appOn, CheatFile.parse(appText, textEnd)));
+        if (appText != null && !appText.isEmpty()) out.add(new Block(APP, "应用自带", appOn, CheatFile.parse(appText, textEnd)));
         for (Source s : list(folder)) {
             try {
                 String t = s.text(build);

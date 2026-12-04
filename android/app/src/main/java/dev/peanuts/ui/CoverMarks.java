@@ -43,12 +43,12 @@ final class CoverMarks {
     }
 
     /**
-     * "New" on a game the library saw less than two weeks ago and that was never started (HomeOrder.isNew): a small banana pill at the cover's top left, the
+     * "新" on a game the library saw less than two weeks ago and that was never started (HomeOrder.isNew): a small banana pill at the cover's top left, the
      * state's mark keeping the top right. Its height is the mark's; an edge in the letter's colour on a letter cover, as the yellow marks have
      */
     static TextView newPill(Context c, int markDp, boolean edged) {
         TextView t = new TextView(c);
-        t.setText("New");
+        t.setText("新");
         t.setAllCaps(false);
         t.setTextColor(PUi.col(c, R.color.bn_on_banana));
         t.setTypeface(PUi.face(800));

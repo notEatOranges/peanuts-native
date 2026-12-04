@@ -1,0 +1,13 @@
+// PeanutsNative 汉化 · 双机同步排除表（Windows 桌面 ↔ VM106）
+// 原则：只同步源码/汉化文本/资源，不同步 git 元数据与任何构建产物。
+.git
+android/app/build
+android/app/out
+android/app/.cxx
+android/app/.gradle
+.gradle
+build
+.pytest_cache
+local.properties
+*.apk
+*.aab

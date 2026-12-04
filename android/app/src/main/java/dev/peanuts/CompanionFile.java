@@ -49,8 +49,8 @@ public final class CompanionFile {
         Info(String titleId, String version, String name, String fileName, String filePackage, int minRuntime) {
             this.titleId = titleId; this.version = version; this.name = name; this.fileName = fileName; this.filePackage = filePackage; this.minRuntime = minRuntime;
         }
-        /** The companion's own name, else "the companion" */
-        public String label() { return name.isEmpty() ? "the companion" : name; }
+        /** The companion's own name, else "副屏伴侣" */
+        public String label() { return name.isEmpty() ? "副屏伴侣" : name; }
     }
 
     /** What installing it does: a first install, a newer version, the installed version again (nothing changes), an older version (asked first) */
@@ -78,7 +78,7 @@ public final class CompanionFile {
                     md.update(buf, 0, k);
                     size += k;
                     if (text != null) {
-                        if (size > MAX_JSON) throw new Refused(Refused.DAMAGED, damaged(n + " is far too large"));
+                        if (size > MAX_JSON) throw new Refused(Refused.DAMAGED, damaged(n + " 的大小远超正常范围"));
                         text.write(buf, 0, k);
                     }
                 }
@@ -97,8 +97,8 @@ public final class CompanionFile {
         if (pkgTitle != null && !TITLE.matcher(pkgTitle).matches()) pkgTitle = null;
         if (manTitle != null && manTitle.startsWith("0x")) manTitle = manTitle.substring(2);
         if (manTitle != null && !TITLE.matcher(manTitle).matches()) manTitle = null;
-        if (pkgTitle == null && manTitle == null) throw new Refused(Refused.NOT_COMPANION, "This file names no game, so it is not a dual-screen companion. Pick a .dsmod.zip file.");
-        if (pkgTitle != null && manTitle != null && !pkgTitle.equalsIgnoreCase(manTitle)) throw new Refused(Refused.DAMAGED, damaged("its package.json and manifest name different games"));
+        if (pkgTitle == null && manTitle == null) throw new Refused(Refused.NOT_COMPANION, "此文件未标明所属游戏，不是副屏伴侣。请选择 .dsmod.zip 文件。");
+        if (pkgTitle != null && manTitle != null && !pkgTitle.equalsIgnoreCase(manTitle)) throw new Refused(Refused.DAMAGED, damaged("其 package.json 与 manifest 声明的游戏不同"));
         String title = (manTitle != null ? manTitle : pkgTitle).toUpperCase(Locale.ROOT);
 
         String base = fileName == null ? null : new File(fileName).getName();
@@ -106,7 +106,7 @@ public final class CompanionFile {
         boolean named = m != null && m.matches() && m.group(1).equalsIgnoreCase(title);
         String version = field(pkgJson, "version");
         if (version == null && named) version = m.group(3);
-        if (version == null || !VERSION.matcher(version).matches() || version.contains("..")) throw new Refused(Refused.DAMAGED, damaged("it names no version"));
+        if (version == null || !VERSION.matcher(version).matches() || version.contains("..")) throw new Refused(Refused.DAMAGED, damaged("未标明版本"));
         String filePackage = named ? m.group(2) : null;
 
         // The module's library for this device (dm/peanuts/rt/mods/mod_module.cpp checks the same sha256 when it loads): a missing or changed one is damage
@@ -115,8 +115,8 @@ public final class CompanionFile {
             String path = field(lib.group(1), "path"), want = field(lib.group(1), "sha256");
             if (path != null && want != null) {
                 String got = hashes.get("dualscreen/" + path);   // the path is the manifest folder's (the host reads it from dualscreen/)
-                if (got == null) throw new Refused(Refused.DAMAGED, damaged(path + " is missing"));
-                if (!got.equalsIgnoreCase(want)) throw new Refused(Refused.DAMAGED, damaged(path + " does not match its checksum"));
+                if (got == null) throw new Refused(Refused.DAMAGED, damaged(path + " 缺失"));
+                if (!got.equalsIgnoreCase(want)) throw new Refused(Refused.DAMAGED, damaged(path + " 与其校验和不符"));
             }
         }
         int min = Math.max(number(pkgJson, "min_runtime"), number(manifest, "min_runtime"));
@@ -131,14 +131,14 @@ public final class CompanionFile {
      */
     public static Kind decide(Info info, String wantTitle, String wantName, String have, int runtime, boolean allowOlder) throws Refused {
         if (wantTitle != null && !wantTitle.equalsIgnoreCase(info.titleId))
-            throw new Refused(Refused.WRONG_TITLE, "This companion is for another game (title ID " + info.titleId + "), not " + (wantName == null || wantName.isEmpty() ? wantTitle : wantName) + ".");
+            throw new Refused(Refused.WRONG_TITLE, "此副屏伴侣属于另一个游戏（title ID " + info.titleId + "），而非 " + (wantName == null || wantName.isEmpty() ? wantTitle : wantName) + ".");
         if (info.minRuntime > runtime)
-            throw new Refused(Refused.NEEDS_NEWER_APP, "This companion needs a newer version of the app (companion runtime " + info.minRuntime + ", this app has " + runtime + "). Update the app first.");
+            throw new Refused(Refused.NEEDS_NEWER_APP, "此副屏伴侣需要更新版本的应用（副屏伴侣运行时 " + info.minRuntime + "，本应用为 " + runtime + ")。请先更新应用。");
         if (have == null) return Kind.INSTALL;
         if (have.equals("?")) return Kind.UPDATE;
         int c = compareVersions(info.version, have);
         if (c >= 0) return info.version.equals(have) ? Kind.SAME : Kind.UPDATE;   // 1.0 against 1.0.0 (the same number written another way) goes in as the file has it
-        if (!allowOlder) throw new Refused(Refused.OLDER, "Version " + info.version + " is older than the installed version " + have + ".");
+        if (!allowOlder) throw new Refused(Refused.OLDER, "版本 " + info.version + " 低于已安装的版本 " + have + ".");
         return Kind.OLDER;
     }
 
@@ -149,9 +149,9 @@ public final class CompanionFile {
         return info.filePackage != null ? info.filePackage : "DualScreen-" + info.titleId;
     }
 
-    private static Refused notCompanion() { return new Refused(Refused.NOT_COMPANION, "This file is not a dual-screen companion. Pick a .dsmod.zip file."); }
+    private static Refused notCompanion() { return new Refused(Refused.NOT_COMPANION, "此文件不是副屏伴侣。请选择 .dsmod.zip 文件。"); }
 
-    private static String damaged(String why) { return "This companion file is damaged (" + why + "). Download it again."; }
+    private static String damaged(String why) { return "此副屏伴侣文件已损坏（" + why + "）。请重新下载。"; }
 
     /** The first 4 KiB, where the runtime looks for the manifest's title_id (dm/peanuts/peanuts.c rt_scan_root, CompanionSection.packageFor) */
     private static String head(String s) { return s.length() > 4095 ? s.substring(0, 4095) : s; }
@@ -187,7 +187,7 @@ public final class CompanionFile {
             byte[] buf = new byte[1 << 16];
             for (int n; (n = in.read(buf)) > 0; ) {
                 total += n;
-                if (total > max) throw new IOException("the file is larger than any companion (" + (max >> 20) + " MB)");
+                if (total > max) throw new IOException("文件大小超过任何副屏伴侣的上限（" + (max >> 20) + " MB)");
                 o.write(buf, 0, n);
             }
         }

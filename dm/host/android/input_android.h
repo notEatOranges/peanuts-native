@@ -40,6 +40,12 @@ NXHOST_API void nxhost_touch_controls_state(uint64_t *pressed, int max, float st
 // The launcher's own layout (it draws the controls; the host still decides what each touch drives): n controls in the units above, at most NXT_MAX; n <= 0 or NULL brings
 // the default layout back. Touches held on the old layout are let go. Returns the number of controls now
 NXHOST_API int nxhost_touch_controls_set(const nxhost_touch_control *c, int n);
+// PEANUTS(upstream-candidate) begin: the sticks' feel, the launcher's settings (input_map.h holds what they mean)
+NXHOST_API void nxhost_touch_sens(float left, float right);             // stick output multiplier per stick (1: as the touch sits), at most 3, at most full tilt
+NXHOST_API void nxhost_touch_autorun(int on, int sprint, float thresh); // the auto run: on, sprint mode (holds B as well), the release deflection that latches it (0.3..1)
+NXHOST_API int nxhost_touch_autorun_state(void);                        // 1 while the auto run is latched (the launcher draws its badge)
+NXHOST_API void nxhost_touch_autorun_cancel(void);                      // the latch drops now (the launcher's sprint timer: the touch layer cannot see the stamina wheel)
+// PEANUTS(upstream-candidate) end
 
 // ---- Motion ----
 // The phone's gyro and accelerometer through ASensorManager, at 100 Hz, as player 1's six-axis sensor, and phone shakes as DM_BTN_SHAKE. Start in onResume, stop in onPause.

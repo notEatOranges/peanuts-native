@@ -19,7 +19,7 @@ final class CrtFilter {
     private CrtFilter() {}
 
     /** The choices in the order shown; the index is DM_VK_CRT's value. New choices go at the end: the stored choice is an index into this list */
-    static final String[] MODES = {"Off", "Scanlines", "CRT (scanlines, mask, vignette)", "Curved CRT (as CRT, with a curved screen)"};
+    static final String[] MODES = {"关", "扫描线（仅横向暗线）", "CRT（扫描线、荫罩、暗角）", "曲面 CRT（同 CRT，屏幕呈曲面）"};
     static final int OFF = 0;
 
     /** The default for every game (Settings › Graphics › Picture) */
@@ -47,7 +47,7 @@ final class CrtFilter {
         } catch (IOException e) { Native.note("[RED] CRT filter: the setting could not be sent to the game (" + e.getMessage() + "); it applies at the next start"); }
     }
 
-    /** The in-game panel's rows (Display tab, under its "CRT filter" heading): one choice, applied at once and kept for this game */
+    /** The in-game panel's rows (Display tab, under its "CRT 滤镜" heading): one choice, applied at once and kept for this game */
     static void rows(Context c, LinearLayout box, String titleId) {
         RadioGroup g = new RadioGroup(c);
         for (int i = 0; i < MODES.length; i++) { RadioButton b = new RadioButton(c); b.setText(MODES[i]); b.setId(3400 + i); g.addView(b); if (i == mode(c, titleId)) b.setChecked(true); }

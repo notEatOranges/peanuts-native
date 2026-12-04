@@ -16,7 +16,7 @@ final class Native {
     /** Loads the host of a game this APK runs (Profile). Throws IllegalStateException with a sentence for the user when it has none, or another game's is loaded */
     static synchronized void load(String titleId) {
         if (titleId.equals(loaded)) return;
-        if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + ", not " + titleId);
+        if (loaded != null) throw new IllegalStateException("this process runs the host of " + loaded + "，而非 " + titleId);
         String why = Profile.missing(titleId, null);
         if (why != null) throw new IllegalStateException(why);
         try {
@@ -25,7 +25,7 @@ final class Native {
             if (BuildConfig.NX_GENERIC_HOST) { System.loadLibrary("nxhost"); System.loadLibrary("nxlaunch"); }
             else { System.loadLibrary("nxhost_" + titleId); System.loadLibrary("nxlaunch_" + titleId); }
         } catch (UnsatisfiedLinkError e) {
-            throw new IllegalStateException("The host of " + titleId + " cannot be loaded: " + e.getMessage());
+            throw new IllegalStateException("宿主程序 " + titleId + " 无法加载：" + e.getMessage());
         }
         loaded = titleId;
     }
@@ -62,11 +62,26 @@ final class Native {
     static native void touchControlsEnable(boolean on);
 
     /** The on-screen controls' layout, six floats per control: kind (0 button, 1 stick, 2 D-pad), buttons (DM_BTN_* bits), stick (0 left, 1 right), x, y (normalized
-     *  to the view), r (in units of the view's height). The number the host kept; -1 when this host has no such entry point (no controls are drawn). */
+     *  to the view), r (in units of the view's height), grab (how far a touch may sit from a stick's centre to take it, in radii; 0: the host's default).
+     *  The number the host kept; -1 when this host has no such entry point (no controls are drawn). */
     static native int touchControlsSet(float[] controls);
 
     /** What each control holds now (DM_BTN_* bits) and the sticks (lx, ly, rx, ry; -1..1, y up). */
     static native void touchControlsState(long[] pressed, float[] stick);
+
+    // PEANUTS(upstream-candidate) begin: the sticks' feel and the auto run (TouchControls' settings, live; no-ops on an older host)
+    /** The sticks' output multiplier (left, right; 1 = as the touch sits, at most 3), the in-game panel's sensitivity rows. */
+    static native void touchSens(float left, float right);
+
+    /** The auto run: on, sprint mode (holds B as well, the game's dash), and the release deflection (0.3..1, straight up or close to it) that latches it. */
+    static native void touchAutorun(boolean on, boolean sprint, float thresh);
+
+    /** Whether the auto run is latched now (the left stick sits locked at full tilt up), for its badge over the controls. */
+    static native boolean touchAutorunState();
+
+    /** The auto run's latch drops now (the sprint timer: the touch layer cannot see the stamina wheel, the launcher counts the time). */
+    static native void touchAutorunCancel();
+    // PEANUTS(upstream-candidate) end
 
     /** One sample of a gamepad's own accelerometer (m/s², Android's specific force) and gyroscope (rad/s), PadMotion: the player's six-axis sensor. False: the host takes none (DM_MOTION=0 / DM_PAD_MOTION=0, or no such entry point). */
     static native boolean padMotion(int device, float ax, float ay, float az, float gx, float gy, float gz);
@@ -199,6 +214,6 @@ final class Native {
     static native String skipStatus();
     static native long prewarmProgress();   // PEANUTS: startup shader progress
     static native void prewarmSkip();       // PEANUTS: Play anyway: the preparing step stops where it is
-    /** PEANUTS: the "Preparing graphics" notice (vka_exec.c nxhost_warm_status; dev.peanuts.ui.WarmNotice): pipelines still being made while draws are skipped for them, 0 = none, -1 = this host cannot say */
+    /** PEANUTS: the "正在准备图形" notice (vka_exec.c nxhost_warm_status; dev.peanuts.ui.WarmNotice): pipelines still being made while draws are skipped for them, 0 = none, -1 = this host cannot say */
     static native int warmStatus();
 }

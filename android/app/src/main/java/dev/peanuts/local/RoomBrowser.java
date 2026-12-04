@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Peanuts Local: the rooms on this network (CONTRACT C3), in the launcher process while "Join a room" shows. NsdManager browses _peanuts-local._tcp and
+ * Peanuts Local: the rooms on this network (CONTRACT C3), in the launcher process while "加入房间" shows. NsdManager browses _peanuts-local._tcp and
  * resolves each room: from Android 14 (API 34) with registerServiceInfoCallback, which keeps the room up to date; before it with resolveService, one at a
  * time (Android 13's NsdService keeps one resolve per app and answers a second with FAILURE_ALREADY_ACTIVE, so a busy one is tried again shortly after).
  * A room is listed when its record fits (RoomTxt.decode), its address is IPv4 in the module's LAN scope, and it is not this device's own room (its
@@ -340,7 +340,7 @@ public final class RoomBrowser {
             Field name = profile.getDeclaredField("name");
             name.setAccessible(true);
             Object n = name.get(p);
-            return n == null || n.toString().isEmpty() ? null : n.toString();
+            return n == null || n.toString().isEmpty() ? null : dev.peanuts.GameNames.of(titleId, n.toString());   // PEANUTS: the official Chinese name when known
         } catch (ReflectiveOperationException | RuntimeException e) {
             Log.w(TAG, "profile name " + titleId + ": " + e);
             return null;
@@ -348,7 +348,7 @@ public final class RoomBrowser {
     }
 
     /**
-     * How many rooms of this title the list has, whatever their version, mods or players (Play together's "1 room nearby"; a tap in the list says why one
+     * How many rooms of this title the list has, whatever their version, mods or players (Play together's "1 个附近的房间"; a tap in the list says why one
      * cannot be joined): records of protocol 1 with this title ID. Reads nothing
      */
     public static int nearby(List<Found> rooms, String titleId) {
@@ -387,7 +387,7 @@ public final class RoomBrowser {
     }
 
     /**
-     * Which rooms "Rooms nearby" would show, for the test control (dev.peanuts.ctl): browses for that many seconds (1 to 60), then hands over one map per
+     * Which rooms "附近的房间" would show, for the test control (dev.peanuts.ctl): browses for that many seconds (1 to 60), then hands over one map per
      * listed room with name, host, port, count, max, compat, display ("-" unknown), found_ms and resolve_ms. done runs on the main thread.
      */
     public static void snapshotForCtl(Context c, String titleId, int seconds, Consumer<List<Map<String, Object>>> done) {

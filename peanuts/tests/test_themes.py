@@ -92,13 +92,24 @@ class ThemeColours(unittest.TestCase):
     def test_java_knows_every_theme_and_its_mark(self):
         java = THEMES_JAVA.read_text(encoding='utf-8')
         keys = re.findall(r'(\w+) = "([a-z]+)"', java.split('ALL')[0])
-        names = {'classic': 'Classic', 'black': 'Black', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
-                 'mono': 'Monochrome', 'frost': 'Liquid frost', 'iridescent': 'Iridescent', 'gameart': 'Game art', 'custom': 'Custom', 'winter': 'Winter'}
+        names = {'classic': '经典', 'black': '黑色', 'aurora': 'Aurora', 'contours': 'Contours', 'horizon': 'Horizon', 'paper': 'Paper',
+                 'mono': 'Monochrome', 'frost': 'Liquid frost', 'iridescent': 'Iridescent', 'gameart': 'Game art', 'custom': '自定义', 'winter': 'Winter'}
         self.assertEqual(sorted(v for _, v in keys), sorted(names))
         for k, n in names.items():
-            self.assertIn('return "%s";' % n, java) if k != 'classic' else None
-            if k != 'classic':
+            self.assertIn('return "%s";' % n, java)
+            if k not in ('classic', 'black', 'custom'):
                 self.assertTrue((RES / 'drawable' / ('pn_icon_%s.xml' % k)).is_file(), k)
+
+    def test_style_is_a_resource_name_not_the_name_on_screen(self):
+        """Themes.style feeds getIdentifier("PeanutsColors." + style): a translated display name gives 0, every bn_* attribute stays unset,
+        and Android paints them magenta"""
+        java = THEMES_JAVA.read_text(encoding='utf-8')
+        body = re.search(r'static String style\(String k\) \{(.*?)\n    \}', java, re.S).group(1)
+        returns = set(re.findall(r'return "([A-Za-z]+)";', body))
+        known = set(styles())
+        self.assertTrue(returns, body)
+        self.assertLessEqual(returns, known, returns - known)
+        self.assertNotRegex(body, r'[\u4e00-\u9fff]')
 
 
 class Readable(unittest.TestCase):

@@ -28,7 +28,7 @@ public final class GitHubText {
     }
 
     /**
-     * One block. level: a heading's 1 to 6, a list item's depth (0 at the top). label: a numbered item's "1.", an alert's "Warning", "head" on a
+     * One block. level: a heading's 1 to 6, a list item's depth (0 at the top). label: a numbered item's "1.", an alert's "警告", "head" on a
      * table's first row. A ROW's cells are split by tabs, a CODE block keeps its lines as written. From parseRelease only: an IMAGE has its https address
      * in url (text is its alternative text), a DETAILS its folded blocks in inside (text is its summary)
      */

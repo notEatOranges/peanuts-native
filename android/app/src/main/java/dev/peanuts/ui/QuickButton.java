@@ -25,7 +25,7 @@ public final class QuickButton {
     /** The row's value: the button, or that none is set */
     public static String label(Context c) {
         int k = key(c);
-        return k == 0 ? "Not set: hold Home (on the AYN Thor: Back) for the quick menu" : "Opens the quick menu in a game: " + name(k);
+        return k == 0 ? "未设置：长按 Home 键（AYN Thor 上为返回键）打开快捷菜单" : "在游戏中打开快捷菜单：" + name(k);
     }
 
     /** A button's name as players know it */
@@ -39,21 +39,21 @@ public final class QuickButton {
             case KeyEvent.KEYCODE_BUTTON_R1: return "R";
             case KeyEvent.KEYCODE_BUTTON_L2: return "ZL";
             case KeyEvent.KEYCODE_BUTTON_R2: return "ZR";
-            case KeyEvent.KEYCODE_BUTTON_THUMBL: return "Left stick press";
-            case KeyEvent.KEYCODE_BUTTON_THUMBR: return "Right stick press";
+            case KeyEvent.KEYCODE_BUTTON_THUMBL: return "左摇杆按下";
+            case KeyEvent.KEYCODE_BUTTON_THUMBR: return "右摇杆按下";
             case KeyEvent.KEYCODE_BUTTON_START: return "+ (Start)";
             case KeyEvent.KEYCODE_BUTTON_SELECT: return "− (Select)";
             case KeyEvent.KEYCODE_BUTTON_C: return "C";
             case KeyEvent.KEYCODE_BUTTON_Z: return "Z";
-            case KeyEvent.KEYCODE_DPAD_UP: return "D-pad up";
-            case KeyEvent.KEYCODE_DPAD_DOWN: return "D-pad down";
-            case KeyEvent.KEYCODE_DPAD_LEFT: return "D-pad left";
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return "D-pad right";
-            case KeyEvent.KEYCODE_DPAD_CENTER: return "D-pad centre";
+            case KeyEvent.KEYCODE_DPAD_UP: return "十字键上";
+            case KeyEvent.KEYCODE_DPAD_DOWN: return "十字键下";
+            case KeyEvent.KEYCODE_DPAD_LEFT: return "十字键左";
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return "十字键右";
+            case KeyEvent.KEYCODE_DPAD_CENTER: return "十字键中";
             default:
-                if (k >= KeyEvent.KEYCODE_BUTTON_1 && k <= KeyEvent.KEYCODE_BUTTON_16) return "Button " + (k - KeyEvent.KEYCODE_BUTTON_1 + 1);
+                if (k >= KeyEvent.KEYCODE_BUTTON_1 && k <= KeyEvent.KEYCODE_BUTTON_16) return "按键 " + (k - KeyEvent.KEYCODE_BUTTON_1 + 1);
                 String s = KeyEvent.keyCodeToString(k).replace("KEYCODE_", "").replace("BUTTON_", "").replace('_', ' ').toLowerCase(java.util.Locale.ROOT);
-                return s.isEmpty() ? "Button " + k : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+                return s.isEmpty() ? "按键 " + k : Character.toUpperCase(s.charAt(0)) + s.substring(1);
         }
     }
 
@@ -78,9 +78,9 @@ public final class QuickButton {
 
     /** Why a button cannot be it, null when it can */
     static String refused(int k) {
-        if (k == KeyEvent.KEYCODE_BUTTON_MODE) return "Home opens the game menu already, and held the quick menu.";
-        if (k == KeyEvent.KEYCODE_HOME || k == KeyEvent.KEYCODE_APP_SWITCH || k == KeyEvent.KEYCODE_POWER) return "Android keeps that button for itself.";
-        if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return "That button sets the volume.";
+        if (k == KeyEvent.KEYCODE_BUTTON_MODE) return "Home 键单击已打开游戏菜单，长按打开快捷菜单。";
+        if (k == KeyEvent.KEYCODE_HOME || k == KeyEvent.KEYCODE_APP_SWITCH || k == KeyEvent.KEYCODE_POWER) return "该按键由 Android 系统保留。";
+        if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return "该按键用于调节音量。";
         return null;
     }
 
@@ -99,27 +99,27 @@ public final class QuickButton {
         int k = key(a);
         if (k == 0) { setUp(a, done); return; }
         new AlertDialog.Builder(a)
-                .setTitle("Quick menu button: " + name(k))
-                .setItems(new CharSequence[] {"Change the button", "Remove it"}, (d, w) -> {
+                .setTitle("快捷菜单按钮：" + name(k))
+                .setItems(new CharSequence[] {"更改按钮", "移除"}, (d, w) -> {
                     if (w == 0) setUp(a, done);
                     else { PeanutsPrefs.quickKey(a, 0); if (done != null) done.run(); }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("取消", null)
                 .show();
     }
 
     /** Waits for the button: the controller's next press is it (Back cancels); a button games use asks first */
     public static void setUp(Activity a, Runnable done) {
         AlertDialog d = new AlertDialog.Builder(a)
-                .setTitle("Press a button")
-                .setMessage("Press the button on your controller that should open the quick menu in a game. Back cancels.")
-                .setNegativeButton("Cancel", null)
+                .setTitle("按下按钮")
+                .setMessage("按下你希望在游戏中用于打开快捷菜单的手柄按钮。按返回键取消。")
+                .setNegativeButton("取消", null)
                 .create();
         d.setOnKeyListener((dlg, k, e) -> {
             if (k == KeyEvent.KEYCODE_BACK || !fromController(e)) return false;   // Back cancels; a keyboard's keys and the screen's work the dialog
             if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() > 0) return true;
             String no = refused(k);
-            if (no != null) { d.setMessage(no + " Press another button, or Back to cancel."); return true; }
+            if (no != null) { d.setMessage(no + " 请按其他按钮，或按返回键取消。"); return true; }
             d.dismiss();
             if (games(k)) warn(a, k, done); else take(a, k, done);
             return true;
@@ -130,17 +130,17 @@ public final class QuickButton {
     /** A button games use: taken only when the player says so */
     private static void warn(Activity a, int k, Runnable done) {
         new AlertDialog.Builder(a)
-                .setTitle(name(k) + " is a button games use")
-                .setMessage("While it opens the quick menu, the game no longer gets this button: whatever the game does with it stops working. "
-                        + "A button games leave free, such as an extra button on the back of the controller, is better.")
-                .setPositiveButton("Use it anyway", (x, w) -> take(a, k, done))
-                .setNegativeButton("Pick another", (x, w) -> setUp(a, done))
+                .setTitle(name(k) + " 是游戏使用的按钮")
+                .setMessage("当它用于打开快捷菜单时，游戏将不再收到该按钮输入：游戏中对应的功能会失效。"
+                        + "最好选用游戏不使用的按钮，例如手柄背面的额外按键。")
+                .setPositiveButton("仍然使用", (x, w) -> take(a, k, done))
+                .setNegativeButton("另选一个", (x, w) -> setUp(a, done))
                 .show();
     }
 
     private static void take(Activity a, int k, Runnable done) {
         PeanutsPrefs.quickKey(a, k);
-        Toast.makeText(a, name(k) + " now opens the quick menu in a game", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, name(k) + " 现可在游戏中打开快捷菜单", Toast.LENGTH_SHORT).show();
         if (done != null) done.run();
     }
 }

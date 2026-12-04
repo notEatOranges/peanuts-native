@@ -68,10 +68,10 @@ public final class CheatStatus {
 
     public static String chip(Look l, CheatFile.Cheat c) {
         switch (l) {
-            case NOT_POSSIBLE: return "Not possible here";
-            case NEXT_START: return "Next start";
+            case NOT_POSSIBLE: return "此处不可用";
+            case NEXT_START: return "下次启动";
             case HOLD: return c.holdLabel();
-            case RUNNING: return "Running";
+            case RUNNING: return "运行中";
             default: return c.kind.label;
         }
     }
@@ -83,9 +83,9 @@ public final class CheatStatus {
     public static String line(CheatFile.Cheat c, boolean bad, boolean inHost, String reason, long number) {
         if (bad) return why(reason, c);
         String d = CheatFile.describe(c, number);
-        if (!inHost) return d + " It is in the game from the next start.";
-        if (reason.startsWith("wait:")) return d + " Its change waits for a moment when the game can be stopped.";
-        if (reason.startsWith("access:")) return d + " It found nothing to change yet: the game has not made that part.";
+        if (!inHost) return d + "它将从下次启动游戏时生效。";
+        if (reason.startsWith("wait:")) return d + "其改动会等游戏来到可安全暂停的时机再生效。";
+        if (reason.startsWith("access:")) return d + "尚未找到可改动的内容：游戏还没有生成那部分数据。";
         return d;
     }
 
@@ -94,11 +94,11 @@ public final class CheatStatus {
         if (c.reason != null) return MncfWords.reason(c.reason);   // a cheat of a source's check data that does not run on this build: why, before the game ran
         String token = reason == null ? "" : reason.contains(":") ? reason.substring(0, reason.indexOf(':')) : reason;
         switch (token) {
-            case "rewritten": return "Peanuts rewrote this place of the game's code while building it, so this cheat cannot change it.";
-            case "nolist": return "This build of the game does not list the places Peanuts rewrote. Build the game again to use code cheats.";
-            case "region": return "It writes a part of the game's memory this host does not give it.";
-            case "unsupported": return "It uses a part of the cheat format Peanuts does not run" + (c.why != null ? " (" + c.why + ")" : "") + ".";
-            default: return "The game stopped this cheat. The others go on.";
+            case "rewritten": return "构建时 Peanuts 重写了游戏代码的这一位置，因此该金手指无法改动它。";
+            case "nolist": return "此游戏构建未列出 Peanuts 重写过的位置。请重新构建游戏以使用代码类金手指。";
+            case "region": return "它要写入的游戏内存区域是本宿主未开放的。";
+            case "unsupported": return "它用到了 Peanuts 不支持的金手指格式部分" + (c.why != null ? "（" + CheatFile.whyWords(c.why) + "）" : "") + "。";
+            default: return "游戏停止了这个金手指，其余继续运行。";
         }
     }
 }

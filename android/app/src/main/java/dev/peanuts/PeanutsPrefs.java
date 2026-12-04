@@ -232,7 +232,7 @@ public final class PeanutsPrefs {
     }
     /** What those games show there: their live stats (dev.peanuts.ui.StatsView, the default) or their cover */
     public static final String GAMES_STATS = "stats", GAMES_COVER = "cover";
-    /** A player who had "Games without a companion" on before the stats page existed keeps the cover they had; turning it on later starts on the stats page */
+    /** A player who had "无副屏伴侣的游戏" on before the stats page existed keeps the cover they had; turning it on later starts on the stats page */
     public static String bottomScreenGamesPage(Context c) {
         SharedPreferences p = of(c);
         if (!p.contains("bottom_screen_games_page") && p.getBoolean("bottom_screen_games", false)) { p.edit().putString("bottom_screen_games_page", GAMES_COVER).apply(); return GAMES_COVER; }
@@ -367,7 +367,7 @@ public final class PeanutsPrefs {
     public static List<String> skipDlc(Context c, String titleId) { return strings(c, key(titleId, "dlc_out")); }
     public static void skipDlc(Context c, String titleId, List<String> ids) { of(c).edit().putString(key(titleId, "dlc_out"), new JSONArray(ids).toString()).apply(); }
 
-    /** The newer update and add-ons found beside a built game that the player answered "Not now" for (dev.peanuts.build.UpdateFound.Found.key): those ask no more */
+    /** The newer update and add-ons found beside a built game that the player answered "暂不" for (dev.peanuts.build.UpdateFound.Found.key): those ask no more */
     public static String foundSeen(Context c, String titleId) { return of(c).getString(key(titleId, "found_seen"), ""); }
     public static void foundSeen(Context c, String titleId, String found) { put(c, key(titleId, "found_seen"), found); }
 

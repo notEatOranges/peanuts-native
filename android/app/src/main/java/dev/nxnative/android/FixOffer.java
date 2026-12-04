@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The fix finder on the exit notice and its "What it means" page (ExitWatch): FixFinder's pick for the run's end, shown as a line and a button "Try: &lt;row&gt;". A tap sets
+ * The fix finder on the exit notice and its "含义说明" page (ExitWatch): FixFinder's pick for the run's end, shown as a line and a button "Try: &lt;row&gt;". A tap sets
  * the Advanced row for the game (AdvancedSettings.set), the line says it applies at the next start and the button becomes Undo (Auto again). A fix is offered once per row
  * and game: it is remembered as offered when the notice shows it.
  */
@@ -64,7 +64,7 @@ final class FixOffer {
             set[0] = !set[0];
             AdvancedSettings.set(c, f.name, target, set[0] ? f.value : null);
             line.setText(set[0] ? FixFinder.doneText(r, f, rec.get("name")) : FixFinder.offerText(r, f));
-            btn[0].setText(set[0] ? "Undo" : FixFinder.button(r));
+            btn[0].setText(set[0] ? "撤销" : FixFinder.button(r));
         }), 8);
         b.setView(box);
     }

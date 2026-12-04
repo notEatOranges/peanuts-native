@@ -75,7 +75,7 @@ public final class PrepareCover extends FrameLayout {
         col.addView(art, new LinearLayout.LayoutParams(-2, -2));
 
         if (name != null && !name.isEmpty() && !"null".equals(name)) {
-            TextView title = PUi.text(a, name, 22, R.color.bn_text, 700);
+            TextView title = PUi.text(a, dev.peanuts.GameNames.of(titleId, name), 22, R.color.bn_text, 700);
             title.setGravity(Gravity.CENTER);
             title.setMaxLines(2);
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(PUi.dp(a, 420), -2);
@@ -86,17 +86,17 @@ public final class PrepareCover extends FrameLayout {
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(PUi.dp(a, 340), -2);
         bp.topMargin = PUi.dp(a, 16);
         col.addView(bar, bp);
-        count = PUi.text(a, "Preparing shaders", 15, R.color.bn_text, 500);
+        count = PUi.text(a, "正在准备着色器", 15, R.color.bn_text, 500);
         count.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
         cp.topMargin = PUi.dp(a, 10);
         col.addView(count, cp);
-        TextView drv = PUi.text(a, driver == null ? "For the system's graphics driver" : "For the graphics driver " + driver, 14, R.color.bn_text_2, 500);
+        TextView drv = PUi.text(a, driver == null ? "对应系统图形驱动" : "对应图形驱动 " + driver, 14, R.color.bn_text_2, 500);
         drv.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-2, -2);
         dp.topMargin = PUi.dp(a, 6);
         col.addView(drv, dp);
-        TextView once = PUi.small(a, "This happens once for each graphics driver. After that the game starts right away.");
+        TextView once = PUi.small(a, "每个图形驱动只需进行一次。之后游戏即可直接启动。");
         once.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-2, -2);
         op.topMargin = PUi.dp(a, 14);
@@ -108,15 +108,15 @@ public final class PrepareCover extends FrameLayout {
         LinearLayout actions = new LinearLayout(a);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         final View[] play = new View[1];
-        play[0] = Library.headerAction(a, R.drawable.ic_play, "Play anyway", "Play anyway: start the game now and prepare the rest next time", null, v -> {
+        play[0] = Library.headerAction(a, R.drawable.ic_play, "仍然游玩", "仍然游玩：立即启动游戏，其余下次再准备", null, v -> {
             if (skipped) return;
             skipped = true;
             play[0].setAlpha(0.4f);
-            count.setText("Finishing the shader in progress, then the game starts");   // (a large one can take most of a minute)
+            count.setText("正在完成进行中的着色器，随后游戏启动");   // (a large one can take most of a minute)
             playAnyway.run();
         });
         actions.addView(play[0], PUi.wrap());
-        View shut = Library.headerAction(a, R.drawable.ic_close, "Close", "Close: leave the game. Shaders prepared up to the last half minute are kept", null, v -> { if (closed) return; closed = true; close.run(); });
+        View shut = Library.headerAction(a, R.drawable.ic_close, "关闭", "关闭：退出游戏。最近半分钟内已准备好的着色器会保留", null, v -> { if (closed) return; closed = true; close.run(); });
         LinearLayout.LayoutParams sp = PUi.wrap();
         sp.leftMargin = PUi.dp(a, 14);
         actions.addView(shut, sp);
@@ -131,7 +131,7 @@ public final class PrepareCover extends FrameLayout {
         if (done > total) done = total;
         bar.setMax(total);
         bar.setProgress(done);
-        count.setText(PUi.joined("Preparing shaders", String.format(Locale.US, "%,d of %,d", done, total), (int) (100L * done / total) + "%"));
+        count.setText(PUi.joined("正在准备着色器", String.format(Locale.US, "%,d／%,d", done, total), (int) (100L * done / total) + "%"));
         peanut.open(done / (float) total);
     }
 

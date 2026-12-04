@@ -50,27 +50,27 @@ final class ReleasePage {
         LinearLayout content = Ui.page(a, pageFrame, 640, true);
         Runnable close = () -> host.removeView(overlay);
 
-        content.addView(Ui.header(a, Ui.back(a, v -> close.run()), "Update available", a.getString(R.string.app_name) + " " + UpdateCheck.text(u.version), null));   // PEANUTS: the app's own name on its update page
+        content.addView(Ui.header(a, Ui.back(a, v -> close.run()), "有可用更新", a.getString(R.string.app_name) + " " + UpdateCheck.text(u.version), null));   // PEANUTS: the app's own name on its update page
         LinearLayout head = Ui.add(content, Ui.card(a), 8);
-        head.addView(Ui.heading(a, "Version " + UpdateCheck.text(u.version) + " is available"));
-        Ui.add(head, Ui.body(a, "You have " + have + ". Install over it: saves, packs and settings are kept."), 4);
-        Ui.add(head, Ui.small(a, u.apk.name + " · " + UpdateCheck.mb(u.apk.size) + " · from " + u.release.source.name), 8);
+        head.addView(Ui.heading(a, "版本 " + UpdateCheck.text(u.version) + " 现已可用"));
+        Ui.add(head, Ui.body(a, "你目前的版本是 " + have + "。覆盖安装即可：存档、游戏包和设置都会保留。"), 4);
+        Ui.add(head, Ui.small(a, u.apk.name + " · " + UpdateCheck.mb(u.apk.size) + " · 来自 " + u.release.source.name), 8);
 
         List<ReleaseNotes.Block> blocks = ReleaseNotes.parse(u.release.body);
-        Ui.add(content, Ui.section(a, "What's new"), Ui.SECTION_GAP);
+        Ui.add(content, Ui.section(a, "更新内容"), Ui.SECTION_GAP);
         LinearLayout notes = Ui.add(content, Ui.card(a), 8);
         fill(a, notes, blocks, u.release.source);
-        if (notes.getChildCount() == 0) notes.addView(Ui.small(a, "This release has no notes."));
+        if (notes.getChildCount() == 0) notes.addView(Ui.small(a, "此版本没有更新说明。"));
 
         View line = new View(a);
         line.setBackgroundColor(Ui.col(a, R.color.bn_card_stroke));
         root.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 1)));
         LinearLayout bar = Ui.row(a);
         bar.setBackgroundColor(Ui.col(a, R.color.bn_bg));
-        bar.addView(Ui.button(a, "Later", Ui.Kind.TONAL, v -> close.run()), Ui.weight());
+        bar.addView(Ui.button(a, "稍后", Ui.Kind.TONAL, v -> close.run()), Ui.weight());
         View gap = new View(a);
         bar.addView(gap, new LinearLayout.LayoutParams(Ui.dp(a, 12), 1));
-        bar.addView(Ui.button(a, "Update", Ui.Kind.PRIMARY, v -> { close.run(); onUpdate.run(); }), Ui.weight());
+        bar.addView(Ui.button(a, "更新", Ui.Kind.PRIMARY, v -> { close.run(); onUpdate.run(); }), Ui.weight());
         bar.setOnApplyWindowInsetsListener((v, in) -> {
             android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             int w = a.getResources().getDisplayMetrics().widthPixels;
@@ -119,7 +119,7 @@ final class ReleasePage {
 
     private static void picture(Activity a, LinearLayout card, ReleaseNotes.Block b, UpdateCheck.Source source) {
         String alt = b.text.isEmpty() ? null : b.text;
-        TextView hold = Ui.small(a, alt != null ? alt : "Loading picture…");
+        TextView hold = Ui.small(a, alt != null ? alt : "图片加载中…");
         hold.setGravity(Gravity.CENTER);
         hold.setMinHeight(Ui.dp(a, 96));
         hold.setPadding(Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
@@ -156,7 +156,7 @@ final class ReleasePage {
         ImageView v = new ImageView(a);
         v.setImageBitmap(pic.bitmap);
         v.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        v.setContentDescription(alt != null ? alt : "Picture from the release notes");
+        v.setContentDescription(alt != null ? alt : "更新说明中的图片");
         float r = Ui.dp(a, 12);
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline o) { o.setRoundRect(0, 0, view.getWidth(), view.getHeight(), r); }
@@ -169,9 +169,9 @@ final class ReleasePage {
     /** A sample body for trying the page (test builds only: adb --ez release_page_sample true, MainActivity.fromIntent): headings, a list, two pictures */
     static UpdateCheck.Update sample(Activity a) {
         String body = "## What's new in the sample\n\nA page for the notes, with **bold**, *italic*, `code` and a [link](https://example.org/).\n\n"
-                + "### Highlights\n\n- A full page in place of the small dialog\n- Pictures from the notes, below their text\n  - loaded on their own, never blocking Update\n"
+                + "### 亮点\n\n- 以完整页面取代小对话框\n- 更新说明中的图片，显示在文字下方\n  - 独立加载，绝不阻塞更新\n"
                 + "- A bar with Later and Update that stays in reach\n\n![The first picture](https://raw.githubusercontent.com/github/explore/main/topics/android/android.png)\n\n"
-                + "1. A numbered item\n2) Another one that is long enough to wrap onto a second line so that the page shows how a wrapped item looks under its number\n\n"
+                + "1. 一个编号条目\n2) 另一条足够长的条目，会折行到第二行，以便页面展示编号下折行条目的外观\n\n"
                 + "<img src=\"https://raw.githubusercontent.com/github/explore/main/topics/java/java.png\" alt=\"The second picture (HTML)\">\n\n"
                 + "![A picture that is not there](https://raw.githubusercontent.com/github/explore/main/does-not-exist.png)\n\n"
                 + "![Refused host](https://example.org/x.png)\n\nThe end of the sample.";

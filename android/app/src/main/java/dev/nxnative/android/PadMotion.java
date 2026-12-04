@@ -21,11 +21,14 @@ import java.util.Map;
  */
 final class PadMotion {
     private static final int PERIOD_US = 5000;
-    // PEANUTS begin: Nintendo's controllers (USB vendor 0x057e: Pro Controller, Joy-Con) through the kernel's hid-nintendo report the controller's own IMU frame (X toward
-    // the triggers, Y to the left, Z up out of the buttons; the driver turns the right Joy-Con to match), which is the six-axis sensor's frame turned half a turn about Z:
-    // yaw was right, pitch and roll came inverted (issue #117). X and Y of both sensors are negated, a rotation, so the accelerometer's gravity stays consistent with the gyro
+    // PEANUTS begin: Nintendo's controllers (USB vendor 0x057e: Pro Controller, Joy-Con) through the kernel's hid-nintendo report the controller's own IMU frame: X toward
+    // the triggers (forward, away from the player), Y to the left, Z up out of the buttons (the driver turns the right Joy-Con to match). The six-axis sensor wants x right,
+    // y forward (away), z up. So hid (x, y, z) -> switch (-y, x, z): yaw alone was right, but pitch and roll were swapped and inverted (issue #117). The old fix negated X
+    // and Y only (a half turn about Z), which leaves the pitch/roll axes exchanged: a nod then moved the "right" axis instead of the "forward" one, so leaning the pad back
+    // and forth did almost nothing in game. This is a signed permutation of determinant +1 (a proper rotation), so acceleration and rotation are mapped alike and gravity
+    // stays consistent with the gyro (motion_fusion.h's motion_map_apply applies the same map to both)
     static final int NINTENDO_VENDOR = 0x057e;
-    static boolean halfTurn(int vendorId) { return vendorId == NINTENDO_VENDOR; }
+    static boolean nintendoFrame(int vendorId) { return vendorId == NINTENDO_VENDOR; }
     // PEANUTS end
     private final Map<Integer, Pad> pads = new HashMap<>();   // main thread only
     private volatile HandlerThread thread;
@@ -35,16 +38,34 @@ final class PadMotion {
     /** One pad: its sensors, and the last accelerometer sample (the gyroscope sample is sent with it) */
     private final class Pad implements SensorEventListener {
         final int id; final String name; final SensorManager sm; final Sensor acc, gyro;
-        final float s;   // PEANUTS: -1 turns X and Y half a turn about Z (halfTurn), else 1
+        final boolean nintendo;   // PEANUTS: hid-nintendo's frame: map (-y, x, z) instead of (x, y, z)
         private final float[] a = new float[3]; private boolean haveA, dead;   // handler thread
         private volatile boolean registered;
-        Pad(int id, String name, SensorManager sm, Sensor acc, Sensor gyro, boolean halfTurn) { this.id = id; this.name = name; this.sm = sm; this.acc = acc; this.gyro = gyro; this.s = halfTurn ? -1f : 1f; }
+        Pad(int id, String name, SensorManager sm, Sensor acc, Sensor gyro, boolean nintendo) { this.id = id; this.name = name; this.sm = sm; this.acc = acc; this.gyro = gyro; this.nintendo = nintendo; }
+
+        /**
+         * PEANUTS: the controller's frame to the six-axis sensor's (acc and gyro alike). hid-nintendo: x = forward, y = left, z = up; the sensor wants x = right, y = forward,
+         * z = up, i.e. switch = (-hidY, +hidX, +hidZ). Anyone else's pad is taken as already being in the sensor's frame.
+         */
+        private void mapIn(float[] v) {
+            if (!nintendo) return;
+            float x = v[0], y = v[1];
+            v[0] = -y; v[1] = x;
+        }
+
         @Override public void onSensorChanged(SensorEvent e) {
             if (dead) return;
-            if (e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) { a[0] = s * e.values[0]; a[1] = s * e.values[1]; a[2] = e.values[2]; haveA = true; }   // PEANUTS: s
-            else if (e.sensor.getType() == Sensor.TYPE_GYROSCOPE && haveA && !Native.padMotion(id, a[0], a[1], a[2], s * e.values[0], s * e.values[1], e.values[2])) {   // PEANUTS: s
-                dead = true;   // the host takes no controller motion: stop asking
-                if (handler != null) handler.post(() -> unregister(this));
+            if (e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+                a[0] = e.values[0]; a[1] = e.values[1]; a[2] = e.values[2];
+                mapIn(a);   // PEANUTS
+                haveA = true;
+            } else if (e.sensor.getType() == Sensor.TYPE_GYROSCOPE && haveA) {
+                float[] g = { e.values[0], e.values[1], e.values[2] };
+                mapIn(g);   // PEANUTS
+                if (!Native.padMotion(id, a[0], a[1], a[2], g[0], g[1], g[2])) {
+                    dead = true;   // the host takes no controller motion: stop asking
+                    if (handler != null) handler.post(() -> unregister(this));
+                }
             }
         }
         @Override public void onAccuracyChanged(Sensor s, int accuracy) {}
@@ -59,15 +80,15 @@ final class PadMotion {
         Sensor acc = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), gyro = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
         if (acc == null || gyro == null) {
             List<Sensor> all = sm == null ? null : sm.getSensorList(Sensor.TYPE_ALL);
-            Native.note("padmotion: " + d.getName() + " has no " + (gyro == null ? "gyroscope" : "accelerometer") + " through Android (sensors: " + (all == null || all.isEmpty() ? "none" : all.size()) + ")");
+            Native.note("padmotion: " + d.getName() + " 没有 " + (gyro == null ? "gyroscope" : "accelerometer") + " through Android (sensors: " + (all == null || all.isEmpty() ? "none" : all.size()) + ")");
             pads.put(deviceId, null);   // asked once
             return;
         }
-        boolean turn = halfTurn(d.getVendorId());   // PEANUTS
+        boolean turn = nintendoFrame(d.getVendorId());   // PEANUTS
         Pad p = new Pad(deviceId, d.getName(), sm, acc, gyro, turn);
         pads.put(deviceId, p);
         Native.note("padmotion: " + p.name + ": gyroscope " + gyro.getName() + ", accelerometer " + acc.getName()
-                + (turn ? "; Nintendo controller: X and Y turned half a turn about Z (hid-nintendo's frame)" : ""));   // PEANUTS
+                + (turn ? "; Nintendo controller: hid-nintendo's frame (x forward, y left, z up) mapped to the six-axis sensor's (-y, x, z)" : ""));   // PEANUTS
         if (on) register(p);
     }
 

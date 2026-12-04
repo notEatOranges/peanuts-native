@@ -26,7 +26,7 @@ import java.util.Map;
  * c=&lt;count&gt;/&lt;max&gt; or -           players in the room, - until the game opened it
  * p=&lt;1..65535&gt;                   the room's control port
  * d=&lt;display version&gt; or -        the version of the game the host runs as players know it ("4.0.1"), - when the host does not know it. Optional: a
- *                                record without it reads as unknown, and "Other version" then shows without numbers
+ *                                record without it reads as unknown, and "版本不同" then shows without numbers
  * </pre>
  *
  * Everything read from the network is untrusted: {@link #decode} checks every field's length, characters and range and returns null for a record that does

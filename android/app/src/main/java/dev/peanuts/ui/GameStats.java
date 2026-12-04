@@ -63,7 +63,7 @@ public final class GameStats {
     /** "4h 40m", "38m"; empty for -1 */
     public static String duration(int minutes) {
         if (minutes < 0) return "";
-        return minutes >= 60 ? String.format(Locale.ROOT, "%dh %02dm", minutes / 60, minutes % 60) : minutes + "m";
+        return minutes >= 60 ? String.format(Locale.ROOT, "%d 小时 %02d 分", minutes / 60, minutes % 60) : minutes + "m";
     }
 
     /** The run's clock: "12:04", "1:05:09" */
@@ -97,7 +97,7 @@ public final class GameStats {
     /** "4h30", "38m": the short form for a tile's label; empty for -1 */
     public static String shortDuration(int minutes) {
         if (minutes < 0) return "";
-        return minutes >= 60 ? String.format(Locale.ROOT, "%dh%02d", minutes / 60, minutes % 60) : minutes + "m";
+        return minutes >= 60 ? String.format(Locale.ROOT, "%d小时%02d分", minutes / 60, minutes % 60) : minutes + "m";
     }
 
     /**

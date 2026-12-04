@@ -83,18 +83,18 @@ final class DumpCheck {
         try {
             r.free = new StatFs(probe.getPath()).getAvailableBytes();
         } catch (IllegalArgumentException e) {
-            r.detail = "Cannot read the free space of " + probe + ".";   // PEANUTS: build text in the player's words (0.1.8)
-            return "The app cannot check the free space next to the game files. Check that All files access is on for the app.";
+            r.detail = "无法读取 " + probe + " 的剩余空间。";   // PEANUTS: build text in the player's words (0.1.8)
+            return "应用无法检查游戏文件旁的剩余空间。请确认已授予应用「所有文件访问」权限。";
         }
         if (needFree && r.free < NEED_BYTES) {
-            r.detail = String.format(Locale.ROOT, "%s has %.2f GB free; a build needs %.1f GB.", probe, r.free / 1073741824.0, NEED_BYTES / 1073741824.0);
-            return String.format(Locale.ROOT, "Building needs %.1f GB free next to the game files, and there is %.2f GB. Free some space, then try again.",
+            r.detail = String.format(Locale.ROOT, "%s 剩余 %.2f GB；构建需要 %.1f GB。", probe, r.free / 1073741824.0, NEED_BYTES / 1073741824.0);
+            return String.format(Locale.ROOT, "构建需要游戏文件旁有 %.1f GB 剩余空间，当前只有 %.2f GB。请先释放一些空间，再重试。",
                     NEED_BYTES / 1073741824.0, r.free / 1073741824.0);
         }
         File od = new File(r.work, "ondevice");
         if (!od.isDirectory() && !od.mkdirs()) {
-            r.detail = "Cannot make " + od + ".";
-            return "The app cannot write to the folder next to the game files. Check that All files access is on for the app, or move the game files to a folder the app can write to.";
+            r.detail = "无法创建 " + od + "。";
+            return "应用无法写入游戏文件旁的文件夹。请确认已授予应用「所有文件访问」权限，或将游戏文件移到应用可写的文件夹。";
         }
         return null;
     }

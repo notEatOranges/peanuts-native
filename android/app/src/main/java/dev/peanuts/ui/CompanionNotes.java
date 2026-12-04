@@ -43,7 +43,7 @@ final class CompanionNotes {
     }
 
     /** One line for the versions list: the first thing the release says that is not the game sentence, a credit ("🥇 Commissioned by …", "By …") or a
-     *  label ("Fixes:"); the first line at all when it says nothing else */
+     *  label ("修复："); the first line at all when it says nothing else */
     static String summary(String notes) {
         List<GitHubText.Block> bs = GitHubText.parse(body(notes));
         for (GitHubText.Block b : bs) {

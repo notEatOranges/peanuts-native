@@ -25,7 +25,7 @@ import java.util.Locale;
 /**
  * Custom GPU drivers (android/README.md "Custom GPU drivers"): a Vulkan driver zip in the layout Eden and other Android emulators use (the driver .so, anything it loads, and a
  * meta.json whose "libraryName" names the .so) is unpacked into the app's private files, gpu_drivers/<name>/, the only place a library can be loaded from (DriverZip). The one
- * picked here goes to the host as DM_VK_DRIVER=<that folder> (vka_driver.c loads it through libadrenotools); "System" passes nothing. A DM_VK_DRIVER line in env.txt wins.
+ * picked here goes to the host as DM_VK_DRIVER=<that folder> (vka_driver.c loads it through libadrenotools); "系统" passes nothing. A DM_VK_DRIVER line in env.txt wins.
  * The choice takes effect when the game starts. Driver binaries are never part of the APK or the repository. A zip comes from the system picker, Download… (DriverFetch),
  * the app's own Android/data/<app>/files/gpu_drivers/ or adb; the launcher never opens files in other folders (Download, …) by itself. Installs run off the UI thread
  * and a failed one is a message, never a crash.
@@ -33,7 +33,7 @@ import java.util.Locale;
 final class GpuDriver {
     private GpuDriver() {}
 
-    /** The driver the picker marks " (recommended)": an installed one whose meta.json name starts with this; empty = none marked. Empty on purpose: on the PNM-N49 System
+    /** The driver the picker marks "（推荐）": an installed one whose meta.json name starts with this; empty = none marked. Empty on purpose: on the PNM-N49 System
      *  stays fastest (44 fps vs 20-22 on Turnip, android/README.md "Custom GPU drivers"); the best Turnip measured is T30 (Mr_Purple, PurpleVK 26.3) */
     static final String RECOMMENDED_NAME_PREFIX = "";
     static boolean recommended(Info i) { return !RECOMMENDED_NAME_PREFIX.isEmpty() && i.name.startsWith(RECOMMENDED_NAME_PREFIX); }
@@ -101,7 +101,7 @@ final class GpuDriver {
         Info i = selected(c, titleId);
         if (i == null) return "GPU driver: system";
         env.add("DM_VK_DRIVER=" + i.dir.getPath());
-        return "GPU driver: " + i.label() + " (" + i.dir + ")";
+        return "GPU 驱动：" + i.label() + " (" + i.dir + ")";
     }
 
     // PEANUTS begin: match the launch driver's overrides before creating a Vulkan device.
@@ -154,13 +154,13 @@ final class GpuDriver {
     static Info install(Context c, InputStream zin, String fallbackName) throws IOException {
         File dir = DriverZip.install(root(c), zin, fallbackName, GpuDriver::metaFields);
         JSONObject m = meta(new File(dir, "meta.json"));
-        if (m == null) throw new IOException("cannot read the installed " + dir + "/meta.json");
+        if (m == null) throw new IOException("无法读取已安装的 " + dir + "/meta.json");
         return new Info(dir, m);
     }
 
     static Info install(Context c, Uri uri) throws IOException {
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("cannot open " + uri);
+            if (in == null) throw new IOException("无法打开 " + uri);
             String last = uri.getLastPathSegment();
             return install(c, in, last == null ? "driver" : last.replaceAll(".*[/:]", "").replaceAll("\\.zip$", ""));
         }
@@ -202,7 +202,7 @@ final class GpuDriver {
      *  thread, also after a failure; may be null). Nothing it throws reaches the app: a failed install is a message and changes no pick. */
     static void installInBackground(Activity a, String what, Job job, Runnable after) {
         Context app = a.getApplicationContext();
-        AlertDialog wait = new PadFocus.Builder(a).setMessage("Installing " + what + "…").setCancelable(false).create();
+        AlertDialog wait = new PadFocus.Builder(a).setMessage("正在安装 " + what + "…").setCancelable(false).create();
         wait.show();
         new Thread(() -> {
             Info got = null; String fail = null;
@@ -211,7 +211,7 @@ final class GpuDriver {
             final Info i = got; final String f = fail;
             UI.post(() -> {
                 if (!a.isFinishing() && !a.isDestroyed()) { try { wait.dismiss(); } catch (RuntimeException ignored) { /* its window is gone */ } }
-                Toast.makeText(app, f != null ? "GPU driver not installed: " + f : "GPU driver installed and picked: " + i.label(), Toast.LENGTH_LONG).show();
+                Toast.makeText(app, f != null ? "GPU 驱动未安装：" + f : "GPU 驱动已安装并选用：" + i.label(), Toast.LENGTH_LONG).show();
                 if (after != null) after.run();
             });
         }, "driver-install").start();
@@ -225,7 +225,7 @@ final class GpuDriver {
             Info sel = null;
             for (Info d : installed(a)) if (d.dir.getName().equals(pick)) sel = d;
             select(a, sel);
-            Toast.makeText(a, "GPU driver: " + (sel == null ? "system" : sel.label()), Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, "GPU 驱动：" + (sel == null ? "system" : sel.label()), Toast.LENGTH_SHORT).show();
         };
         if (zip != null) installInBackground(a, new File(zip).getName(), () -> install(a, new File(zip)), doPick);
         else if (doPick != null) doPick.run();
@@ -236,34 +236,34 @@ final class GpuDriver {
         List<Info> inst = installed(a);
         Info sel = selected(a);
         List<String> labels = new ArrayList<>();
-        labels.add("System (the phone's own driver)");
+        labels.add("系统（手机自带驱动）");
         int checked = 0;
         for (int k = 0; k < inst.size(); k++) {
             String bad = problemText(a, inst.get(k));   // PEANUTS: a known bad build says so (KnownDrivers)
-            labels.add(inst.get(k).label() + (recommended(inst.get(k)) ? " (recommended)" : "") + (bad != null ? "\n" + bad : ""));   // PEANUTS: bad
+            labels.add(inst.get(k).label() + (recommended(inst.get(k)) ? "（推荐）" : "") + (bad != null ? "\n" + bad : ""));   // PEANUTS: bad
             if (sel != null && inst.get(k).dir.equals(sel.dir)) checked = k + 1;
         }
-        new PadFocus.Builder(a).setTitle("GPU driver (takes effect at the next game start)")
+        new PadFocus.Builder(a).setTitle("GPU 驱动（下次启动游戏时生效）")
                 .setSingleChoiceItems(labels.toArray(new String[0]), checked, (d, w) -> { select(a, w == 0 ? null : inst.get(w - 1)); d.dismiss(); })
-                .setPositiveButton("Install…", (d, w) -> installDialog(a, request))
-                .setNeutralButton(sel != null ? "Remove picked…" : "Close", (d, w) -> {
+                .setPositiveButton("安装…", (d, w) -> installDialog(a, request))
+                .setNeutralButton(sel != null ? "移除所选…" : "关闭", (d, w) -> {
                     if (sel == null) return;
-                    Ui.confirmDanger(a, "Remove " + sel.label() + "?", "Deleted: this driver's copy inside the app (" + sel.dir + ").\n\nKept: the zip you installed it from, "
-                            + "your games, packs and saves. The game uses the phone's own driver until you pick another.", "Remove driver", () -> {
+                    Ui.confirmDanger(a, "移除 " + sel.label() + "?", "将删除：应用内该驱动的副本（" + sel.dir + "）。\n\n将保留：你安装驱动所用的 zip 文件、"
+                            + "你的游戏、游戏包与存档不受影响。在你选择其他驱动之前，游戏将使用手机自带驱动。", "移除驱动", () -> {
                         DriverZip.deleteTree(sel.dir); select(a, null);
-                        Toast.makeText(a, "Removed " + sel.label() + "; the system driver is used", Toast.LENGTH_LONG).show();
+                        Toast.makeText(a, "已移除 " + sel.label() + "；此后使用系统驱动", Toast.LENGTH_LONG).show();
                     });
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton("取消", null).show();
     }
 
     private static void installDialog(Activity a, int request) {
         List<File> zips = found(a);   // names only, in the app's own folder
         List<String> labels = new ArrayList<>();
-        for (File f : zips) labels.add(f.getName() + "  (the app's gpu_drivers folder)");
-        labels.add("Pick a zip…");
-        labels.add("Download…");   // DriverFetch: GitHub releases, only on a tap
-        new PadFocus.Builder(a).setTitle("Install a driver zip (with meta.json)")
+        for (File f : zips) labels.add(f.getName() + "  （应用的 gpu_drivers 文件夹）");
+        labels.add("选择 zip 文件…");
+        labels.add("下载…");   // DriverFetch: GitHub releases, only on a tap
+        new PadFocus.Builder(a).setTitle("安装驱动 zip（含 meta.json）")
                 .setItems(labels.toArray(new String[0]), (d, w) -> {
                     if (w == zips.size() + 1) { DriverFetch.dialog(a, request); return; }
                     if (w == zips.size()) {
@@ -273,12 +273,12 @@ final class GpuDriver {
                     }
                     File z = zips.get(w);
                     installInBackground(a, z.getName(), () -> install(a, z), null);
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton("取消", null).show();
     }
 
     /** The picker's result (MainActivity.onActivityResult) */
     static void picked(Activity a, Uri uri) {
         String last = uri.getLastPathSegment();
-        installInBackground(a, last == null ? "the driver" : last.replaceAll(".*[/:]", ""), () -> install(a, uri), null);
+        installInBackground(a, last == null ? "驱动文件" : last.replaceAll(".*[/:]", ""), () -> install(a, uri), null);
     }
 }

@@ -14,6 +14,8 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import dev.peanuts.ui.UiFont;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -74,7 +76,7 @@ public final class SectionUi {
             t.setAllCaps(true);
             t.setLetterSpacing(0.08f);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            t.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, 700, false));
+            t.setTypeface(UiFont.face(c, 700));
             t.setPadding(dp(4), 0, 0, 0);
             return t;
         }
@@ -118,7 +120,7 @@ public final class SectionUi {
             TextView t = new TextView(c);
             t.setText(title);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            t.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, 600, false));
+            t.setTypeface(UiFont.face(c, 600));
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             col.addView(t);

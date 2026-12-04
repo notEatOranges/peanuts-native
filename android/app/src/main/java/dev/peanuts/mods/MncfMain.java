@@ -108,7 +108,7 @@ public final class MncfMain {
         if (key > data && key < end) end = key;   // the key page the loader puts after the data: not the game's
         end = Math.min(end, bin.length());
         if (end <= data) throw new IOException("main.patched.bin ends before main's data");
-        if (end > MAX_IMAGE) throw new IOException("main is larger than the app reads (" + end + " bytes)");
+        if (end > MAX_IMAGE) throw new IOException("main is larger than the app reads (" + end + " 字节）");
         byte[] image = new byte[(int) end];
         try (RandomAccessFile f = new RandomAccessFile(bin, "r")) { f.readFully(image); }
         List<CodeModule.Run> runs = changed(pack), exclude = null;

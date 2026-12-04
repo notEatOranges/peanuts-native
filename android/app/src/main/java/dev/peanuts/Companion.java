@@ -441,7 +441,7 @@ public final class Companion {
         home = displayOf(game);
         movedHomeAt = 0;
         perDisplay = perDisplayFocus();
-        Screens.log(game, "the game starts on display " + home);
+        Screens.log(game, "游戏在显示屏 " + home + " 上启动");
         DisplayManager dm = (DisplayManager) game.getSystemService(Activity.DISPLAY_SERVICE);
         listener = new DisplayManager.DisplayListener() {
             @Override public void onDisplayAdded(int id) {
@@ -521,7 +521,7 @@ public final class Companion {
             return;
         }
         if (state == Bridge.RT_FAILED) Log.w(TAG, "a companion package was found but the runtime refused it (see earlier \"peanuts\" logs); " +
-                (developerReadout ? "showing the developer readout instead" : "second display left to Android"));
+                (developerReadout ? "改为显示开发者读数" : "副屏交由 Android 处理"));
         allowed = true;
         show(game, decidingGameName, dm);
         CompanionBeside.update();   // no screen took it: beside the game, with a controller
@@ -539,7 +539,7 @@ public final class Companion {
                 screenOpenedAt = SystemClock.uptimeMillis();
                 startScreen(game, gameName);   // over the black screen of a game on the TV: the same activity takes the page (CompanionScreen.onNewIntent)
                 Log.i(TAG, "companion on the built-in display (the game is on another one" + (wasBlack ? ", the black screen gives way" : "") + "; per-display focus "
-                        + (perDisplay ? "on" : "off: this display stays on top, the controller goes to the game through it") + ")");
+                        + (perDisplay ? "开" : "关：此屏幕保持在最前，手柄输入经它传给游戏") + "）。");
                 wanted = -1;
                 GameScreen.close();
                 tell(game, "shown");
@@ -605,11 +605,11 @@ public final class Companion {
 
     /** Why the in-game menu's Companion row cannot open the page now, for the row to show; null: it can ({@link #openHere}) */
     public static String notHere(Activity game) {
-        if (game != decidingGame || stopped || away || game.isFinishing()) return "Not now";
+        if (game != decidingGame || stopped || away || game.isFinishing()) return "暂不";
         if (shown != null) return "On the TV";   // Companion on a TV
         if (CompanionBeside.on()) return "Beside the game";
         if (screenUp && screenPage) return "On the device's screen";   // the game is on the TV
-        if (!allowed) return Bridge.rtStateSafe() == Bridge.RT_PENDING ? "Still loading" : "Did not load";
+        if (!allowed) return Bridge.rtStateSafe() == Bridge.RT_PENDING ? "Still loading" : "未加载";
         return null;
     }
 

@@ -33,7 +33,7 @@ public final class GamePagePort {
         }
         dev.peanuts.ui.GamePage.Facts f = new dev.peanuts.ui.GamePage.Facts();
         f.titleId = g.titleId;
-        f.name = g.name;
+        f.name = dev.peanuts.GameNames.of(g.titleId, g.name);   // 详情页标题与分区说明用官方中文名；gameDir/titleId 等技术串不变
         f.gameDir = g.gameDir;
         f.packDir = g.packDir;
         f.missing = Profile.missing(g.titleId, g.name);
@@ -47,7 +47,7 @@ public final class GamePagePort {
             java.util.List<Recommend.State> st = Prefs.recStates(a, g.titleId);
             if (Recommend.line(st, (s, v) -> Prefs.recCardName(a, g.titleId, s, v)) != null) f.recommended = Recommend.changedCount(st) == 0;
         }
-        f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "save").replace(" of " + g.name, "") : null;
+        f.savesLine = UserSaves.several(a, g) ? UserSaves.saveOf(a, g, "存档").replace(" / " + g.name, "") : null;
         f.meta = done -> GameMeta.loadControl(new File(g.gameDir), Edition.control(a, g), m -> done.meta(m.icon, m.version, m.publisher));
         f.sheet = dev.peanuts.ui.GameSheet.forPage(a, g.titleId, g.name);   // PEANUTS: its Build area
         String area = dev.peanuts.ui.GamePage.area(g.titleId);

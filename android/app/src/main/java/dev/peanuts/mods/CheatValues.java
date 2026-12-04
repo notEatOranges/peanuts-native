@@ -158,7 +158,7 @@ public final class CheatValues {
     /** text into f through a file beside it, so a reader never sees half of it */
     public static void write(File f, String text) throws IOException {
         File dir = f.getParentFile();
-        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (dir != null && !dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
         Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

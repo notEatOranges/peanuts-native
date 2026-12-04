@@ -12,15 +12,15 @@ public final class DeviceScreens {
     private DeviceScreens() {}
 
     /** Screens' groups (SettingsSections), where a screen of the picture leads */
-    public static final String SECOND = "Second screen", COMPANION = "Companion", TV = "TV", DISPLAY = "Display";
+    public static final String SECOND = "副屏", COMPANION = "双屏伴侣", TV = "TV", DISPLAY = "显示";
 
     /** The kind of device: its name, Screens' icon on it, and the word the page uses for it ("this phone") */
     public enum Kind {
-        TWO_SCREENS("Two screens", "companion", "device"),
-        FOLDABLE("Foldable", "foldable", "foldable"),
-        HANDHELD("Handheld", "handheld", "handheld"),
-        TABLET("Tablet", "tablet", "tablet"),
-        PHONE("Phone", "phone", "phone");
+        TWO_SCREENS("双屏", "companion", "双屏设备"),
+        FOLDABLE("折叠屏", "foldable", "折叠屏设备"),
+        HANDHELD("掌机", "handheld", "掌机"),
+        TABLET("平板", "tablet", "平板"),
+        PHONE("手机", "phone", "手机");
         public final String label, icon, noun;
         Kind(String label, String icon, String noun) { this.label = label; this.icon = icon; this.noun = noun; }
     }
@@ -76,9 +76,9 @@ public final class DeviceScreens {
     /** Companion on a TV takes a connected TV only while the game is not there (Companion.companionOnTv) */
     private static boolean companionOnTv(State s) { return s.tv && s.tvCompanion && !s.tvPlay; }
 
-    private static String builtInIs(State s) { return s.clipOn ? "Bottom" : "Top"; }
+    private static String builtInIs(State s) { return s.clipOn ? "下屏" : "上屏"; }
 
-    private static String secondIs(State s) { return s.clipOn ? "Top" : "Bottom"; }
+    private static String secondIs(State s) { return s.clipOn ? "上屏" : "下屏"; }
 
     /** The boxes of the picture, back to front */
     public static List<Box> picture(Kind k, State s) {
@@ -86,63 +86,62 @@ public final class DeviceScreens {
         if (k == Kind.TWO_SCREENS) {
             // the built-in screen on top and the second one below it (the Thor), or a clip-on screen on top of the built-in one
             float[] builtIn = s.clipOn ? BELOW_IT : TOP, second = s.clipOn ? CLIP_ON : BOTTOM;
-            String builtInIs = builtInIs(s) + " screen", secondIs = secondIs(s) + " screen";
+            String builtInIs = builtInIs(s), secondIs = secondIs(s);
             if (gameOnTv(s)) {   // the game on the TV, the companion on the second screen, the built-in one black (Companion.cover)
-                out.add(box(builtIn, Look.OFF, "Off", TV, builtInIs + ": off while the game is on the TV"));
-                out.add(box(second, Look.COMPANION, "Companion", COMPANION, secondIs + ": the companion"));
+                out.add(box(builtIn, Look.OFF, "关", TV, builtInIs + "：游戏在电视上时关闭"));
+                out.add(box(second, Look.COMPANION, "双屏伴侣", COMPANION, secondIs + "：双屏伴侣"));
             } else {
                 float[] game = s.swap ? second : builtIn, other = s.swap ? builtIn : second;
                 String gameIs = s.swap ? secondIs : builtInIs, otherIs = s.swap ? builtInIs : secondIs;
-                out.add(box(game, Look.GAME, "Game", SECOND, gameIs + ": the game"));
+                out.add(box(game, Look.GAME, "游戏", SECOND, gameIs + "：游戏"));
                 // with the companion on a TV, Peanuts closes its page on the other screen (Companion.show): Android's own screen is there
-                if (companionOnTv(s)) out.add(box(other, Look.ANDROID, "Android", SECOND, otherIs + ": Android's own screen"));
-                else out.add(box(other, Look.COMPANION, "Companion", COMPANION, otherIs + ": the companion"));
+                if (companionOnTv(s)) out.add(box(other, Look.ANDROID, "Android", SECOND, otherIs + "：交给 Android 自身的界面"));
+                else out.add(box(other, Look.COMPANION, "双屏伴侣", COMPANION, otherIs + "：双屏伴侣"));
             }
         } else {
             float[] body = BODY[k.ordinal()], screen = SCREEN[k.ordinal()];
-            String here = "This " + k.noun;
+            String here = "这台" + k.noun;
             out.add(box(body, Look.SHELL, null, null, null));
-            if (gameOnTv(s)) out.add(box(screen, Look.COMPANION, "Companion", COMPANION, here + ": the companion"));
+            if (gameOnTv(s)) out.add(box(screen, Look.COMPANION, "双屏伴侣", COMPANION, here + "：双屏伴侣"));
             else if (s.beside && !companionOnTv(s)) {   // CompanionBeside, as BesideLayout lays it out: side by side, or on a foldable stacked
                 float gx = k == Kind.FOLDABLE ? screen[2] : screen[0] + Math.round((screen[2] - screen[0]) * 0.61f);
                 float gy = k == Kind.FOLDABLE ? screen[1] + Math.round((screen[2] - screen[0]) * 9 / 16f) : screen[3];
-                out.add(box(new float[] {screen[0], screen[1], gx, gy}, Look.GAME, "Game", DISPLAY, here + ": the game"));
+                out.add(box(new float[] {screen[0], screen[1], gx, gy}, Look.GAME, "Game", DISPLAY, here + "：游戏"));
                 float[] page = k == Kind.FOLDABLE ? new float[] {screen[0], gy + 1, screen[2], screen[3]} : new float[] {gx + 1, screen[1], screen[2], screen[3]};
-                out.add(box(page, Look.COMPANION, "Companion", COMPANION, here + ": the companion beside the game, with a controller"));
-            } else out.add(box(screen, Look.GAME, "Game", DISPLAY, here + ": the game"));
+                out.add(box(page, Look.COMPANION, "双屏伴侣", COMPANION, here + "：接上手柄后，伴侣显示在游戏旁边"));
+            } else out.add(box(screen, Look.GAME, "游戏", DISPLAY, here + "：游戏"));
             if (k == Kind.FOLDABLE) out.add(box(new float[] {62.5f, screen[1], 63.5f, screen[3]}, Look.FOLD, null, null, null));
         }
-        if (!s.tv) out.add(box(TV_AT, Look.NO_TV, "No TV", TV, "No TV or monitor connected"));
+        if (!s.tv) out.add(box(TV_AT, Look.NO_TV, "无电视", TV, "没有连接电视或显示器"));
         else {
             out.add(box(new float[] {163, 55, 171, 63}, Look.STAND, null, null, null));
             out.add(box(new float[] {153, 62, 181, 66}, Look.STAND, null, null, null));
-            if (gameOnTv(s)) out.add(box(TV_AT, Look.GAME, "Game", TV, "TV: the game"));
-            else if (companionOnTv(s)) out.add(box(TV_AT, Look.COMPANION, "Companion", COMPANION, "TV: the companion"));
-            else out.add(box(TV_AT, Look.ANDROID, "Android", TV, "TV: what Android sends it"));
+            if (gameOnTv(s)) out.add(box(TV_AT, Look.GAME, "游戏", TV, "电视：游戏画面"));
+            else if (companionOnTv(s)) out.add(box(TV_AT, Look.COMPANION, "双屏伴侣", COMPANION, "电视：双屏伴侣"));
+            else out.add(box(TV_AT, Look.ANDROID, "Android", TV, "电视：Android 送过去的内容"));
         }
         return out;
     }
 
     /** One sentence of what the picture shows */
     public static String line(Kind k, State s) {
-        String here = "this " + k.noun;
+        String here = "这台" + k.noun;
         if (k == Kind.TWO_SCREENS) {
-            String builtIn = builtInIs(s).toLowerCase(java.util.Locale.ROOT), second = secondIs(s).toLowerCase(java.util.Locale.ROOT);
-            if (gameOnTv(s)) return "While you play, the game is on the TV and its companion on the " + second + " screen. The " + builtIn + " screen is off.";
+            String builtIn = builtInIs(s), second = secondIs(s);
+            if (gameOnTv(s)) return "游玩时，游戏画面在电视上，伴侣在" + second + "，" + builtIn + "是关闭的。";
             String game = s.swap ? second : builtIn, other = s.swap ? builtIn : second;
-            if (companionOnTv(s)) return "While you play, the game is on the " + game + " screen and its companion on the TV.";
-            return "While you play, the game is on the " + game + " screen and its companion on the " + other + " one.";
+            if (companionOnTv(s)) return "游玩时，游戏画面在" + game + "，伴侣在电视上。";
+            return "游玩时，游戏画面在" + game + "，伴侣在" + other + "。";
         }
-        if (gameOnTv(s)) return "While you play, the game is on the TV and its companion on " + here + ".";
-        if (companionOnTv(s)) return "While you play, the game is on " + here + " and its companion on the TV.";
-        if (s.beside) return "With a controller connected, the game shares the screen with its companion. Without one, the game has the whole screen and "
-                + "Companion in the in-game menu opens the companion over it.";
-        return "The game has the whole screen. Companion in the in-game menu opens its companion over it.";
+        if (gameOnTv(s)) return "游玩时，游戏画面在电视上，伴侣在" + here + "。";
+        if (companionOnTv(s)) return "游玩时，游戏在" + here + "，伴侣在电视上。";
+        if (s.beside) return "接上手柄时，游戏和它的伴侣共用屏幕；没接手柄时游戏独占整屏，可从游戏内菜单的「伴侣」在画面上层打开它。";
+        return "游戏独占整屏。从游戏内菜单的「伴侣」可以在画面上层打开它的伴侣。";
     }
 
     /** The line at the end of Screens about the rows a device without a second screen does not show; null on a device with one */
     public static String missing(Kind k) {
         if (k == Kind.TWO_SCREENS) return null;
-        return "Bottom screen, Games without a companion and Swap screens are for a second screen built into the device. This " + k.noun + " has none.";
+        return "「下屏」「无副屏伴侣的游戏」「互换屏幕」是给设备自带的第二块屏幕用的。这台" + k.noun + "没有。";
     }
 }

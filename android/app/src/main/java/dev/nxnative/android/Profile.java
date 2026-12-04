@@ -409,10 +409,10 @@ final class Profile {
         String r = scalePick(choice);
         if (r == null || r.startsWith(choice + "=")) return name;
         String c = r.substring(0, r.indexOf('='));
-        return size(c) == null ? name : name + " \u00b7 draws " + c + " here";
+        return size(c) == null ? name : name + " · 此处实际绘制 " + c + " here";
     }
 
-    static final String[] MODE_NAMES = {"Docked", "Handheld"};
+    static final String[] MODE_NAMES = {"主机模式（Docked）", "掌机模式（Handheld）"};
 
     /**
      * The two-choice form of Game resolution: a game whose graphics_scale rows are one console row and one handheld row, both sizes (the game's docked and handheld
@@ -621,7 +621,7 @@ final class Profile {
     }
 
     /**
-     * Whether a pick shows the one line "This change will apply on game restart." (render_restart_note): it needs another render target pool than the one that matters now.
+     * Whether a pick shows the one line "此更改将在游戏重启后生效。" (render_restart_note): it needs another render target pool than the one that matters now.
      * In the in-game panel (running: the setting the game started with): the pick's render size is above the started pool's cap, so the host clamps it until the next start
      * (hle_render.c pend_set). In Game settings (running null, no game runs; before: the setting stored before the pick): the pick needs another pool size than the stored one
      */
@@ -643,6 +643,10 @@ final class Profile {
         this.shaderInputs = shaderInputs;
         this.builds = builds;
     }
+
+    /** PEANUTS: the game's official Chinese name for what the player reads (dev.peanuts.GameNames); {@link #name} stays as upstream's table has it, so nothing that
+     *  compares names or names folders changes (LauncherJvmTest reads name too) */
+    String zh() { return dev.peanuts.GameNames.of(titleId, name); }
 
     /** The profiles of a BuildConfig.NX_PROFILES table; a malformed line is skipped */
     static List<Profile> parse(String table) {
@@ -734,14 +738,14 @@ final class Profile {
         if (of(titleId) != null) return null;
         Profile other = otherPrograms(titleId).isEmpty() ? null : otherPrograms(titleId).get(0);
         if (other != null)   // a dump of the game alone, whose other program (a Switch 2 Edition) this APK runs: say what the dump lacks (Pack.playableIdOf)
-            return "These game files hold only the Switch game. This app version runs " + other.name + ", which they do not hold. Dump the game again with its "   // PEANUTS: build text in the player's words (0.1.8)
-                    + "Nintendo Switch 2 Edition upgrade, then add the new game files.";
+            return "这些游戏文件只包含 Switch 版游戏。本应用版本运行的是" + other.zh() + "，但这些文件中并未包含它。请连同其"   // PEANUTS: build text in the player's words (0.1.8)
+                    + "Nintendo Switch 2 Edition 升级内容重新转储游戏，然后添加新的游戏文件。";
         return notIncluded(titleId, name);
     }
 
     /** missing's sentence for a title this APK has no profile of, whatever else it has (a dump that holds the other program says only this: DumpLayout.find) */
     static String notIncluded(String titleId, String name) {
-        return "This app version does not include " + (name == null || name.isEmpty() || name.equals(titleId) ? "this game, " + titleId : name) + ". Install an app version that includes it.";   // PEANUTS: build text in the player's words (0.1.8)
+        return "此应用版本不包含 " + (name == null || name.isEmpty() || name.equals(titleId) ? "这款游戏 " + titleId : name) + "。请安装包含该游戏的版本。";   // PEANUTS: build text in the player's words (0.1.8)
     }
 
     /** A title ID without its platform byte (01 Switch, 04 Switch 2): scripts/pack_dump.py TITLE_NUMBER */
@@ -772,7 +776,7 @@ final class Profile {
     }
 
     /** A version of a dump in words: 0 is the base game itself (no update installed; Mario Kart World 1.8.0's supported build), any other an update */
-    static String versionName(long version) { return version == 0 ? "the base game" : "update " + version; }
+    static String versionName(long version) { return version == 0 ? "本体游戏" : "更新 " + version; }
 
     /** A version for a card's main text: "version 1.8.0" when game.tsv names it, else "" (versionName's "update 458752" is for Details only) */   // PEANUTS: build text in the player's words (0.1.8)
     static String shownVersion(String titleId, long version) {
@@ -785,21 +789,21 @@ final class Profile {
     String supported() {
         List<String> all = new ArrayList<>();
         for (Long v : buildMap().keySet()) all.add(buildName(v));
-        return "This app supports " + name + " (" + titleId + ") " + String.join(" or ", all) + " only.";
+        return "本应用仅支持 " + name + " (" + titleId + ") " + String.join(" 或 ", all) + " only.";
     }
 
     /** The builds this APK supports, in the player's words only ("1.8.0", "update 458752 or the base game"), for a refusal's main text (supported() has the build IDs) */
     String supportedShort() {
         List<String> all = new ArrayList<>();
         for (Long v : buildMap().keySet()) { String d = display(v); all.add(d != null ? d : versionName(v)); }
-        return String.join(" or ", all);
+        return String.join(" 或 ", all);
     }
 
     /** One of the profile's builds in words: "1.8.0 (the base game, version 0, main d00e4f399e411d06…)", "update 458752 (main e25c90c1c1366388…)" */
     String buildName(long v) {
         String d = display(v), main = buildMap().getOrDefault(v, Map.of()).get("main");
         String ids = main == null ? "" : "main " + main.substring(0, Math.min(16, main.length())) + "…";
-        if (d != null) return d + " (" + (v == 0 ? "the base game, version 0" : "update " + v) + (ids.isEmpty() ? "" : ", " + ids) + ")";
+        if (d != null) return d + " (" + (v == 0 ? "游戏本体，版本 0" : "更新 " + v) + (ids.isEmpty() ? "" : ", " + ids) + ")";
         return versionName(v) + (ids.isEmpty() ? "" : " (" + ids + ")");
     }
 

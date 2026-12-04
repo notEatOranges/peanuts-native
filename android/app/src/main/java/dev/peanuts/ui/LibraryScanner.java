@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
 
+import dev.peanuts.GameNames;
 import dev.peanuts.PeanutsPrefs;
 
 import org.json.JSONArray;
@@ -86,7 +87,10 @@ final class LibraryScanner {
     /** A game of the library: its base and what belongs to it, where its files live, its status */
     static final class Title {
         final String titleId;
+        /** Display name: the scanned NACP name mapped to its official Chinese release title when one exists */
         String name = "";
+        /** The untouched scanned name, for paths, write-back and anything a translation must not reach */
+        String rawName = "";
         Source base;
         final List<Source> updates = new ArrayList<>(), dlcs = new ArrayList<>();
         /** The original base dumps (NSP/XCI) of a game whose base is a .nup made from them: the game no longer needs them to play or rebuild, only to take a
@@ -159,6 +163,8 @@ final class LibraryScanner {
             if (t.name == null) t.name = profiles.get(t.titleId);
             if (t.name == null) for (Upstream.Entry e : list) if (e.titleId.equals(t.titleId) && !e.name.isEmpty()) { t.name = e.name; break; }
             if (t.name == null || t.name.isEmpty()) t.name = t.titleId;
+            t.rawName = t.name;   // keep the scanned name before it becomes a display title
+            t.name = GameNames.of(t.titleId, t.name);
             // the status
             if (!profiles.containsKey(t.titleId)) t.status = Status.NO_PROFILE;
             else {
@@ -513,10 +519,10 @@ final class LibraryScanner {
         File tmp = null;
         try {
             File dir = out.getParentFile();
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
             tmp = File.createTempFile(out.getName() + ".", ".tmp", dir);
-            try (FileOutputStream o = new FileOutputStream(tmp)) { if (!bm.compress(Bitmap.CompressFormat.PNG, 100, o)) throw new IOException("the PNG encoder refused it"); }
-            if (!tmp.renameTo(out)) throw new IOException("cannot rename " + tmp.getName());
+            try (FileOutputStream o = new FileOutputStream(tmp)) { if (!bm.compress(Bitmap.CompressFormat.PNG, 100, o)) throw new IOException("PNG 编码器拒绝了该图片"); }
+            if (!tmp.renameTo(out)) throw new IOException("无法重命名 " + tmp.getName());
             tmp = null;
             return true;
         } catch (IOException | RuntimeException e) {

@@ -79,11 +79,11 @@ final class NupIcon {
         if (dir == null || len < PNG.length || len > MAX) return false;
         byte[] b = Files.readAllBytes(from.toPath());
         if (!isPng(b)) return false;
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         File tmp = File.createTempFile("." + to.getName() + ".", ".tmp", dir);
         try {
             Files.write(tmp.toPath(), b);
-            if (!tmp.renameTo(to)) throw new IOException("cannot rename " + tmp.getName() + " to " + to.getName());
+            if (!tmp.renameTo(to)) throw new IOException("无法重命名 " + tmp.getName() + " 至 " + to.getName());
             tmp = null;
             return true;
         } finally {

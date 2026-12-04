@@ -60,8 +60,8 @@ final class UserSaveDirs {
             }
         }
         if (done.isEmpty() && left.isEmpty()) return null;
-        return (done.isEmpty() ? "" : "a stopped restore into another user's save was finished first: " + String.join(", ", done))
-                + (done.isEmpty() || left.isEmpty() ? "" : "; ") + (left.isEmpty() ? "" : "left as it is, its restore cannot be finished: " + String.join(", ", left));
+        return (done.isEmpty() ? "" : "已先完成先前中断、写入其他用户存档的恢复：" + String.join(", ", done))
+                + (done.isEmpty() || left.isEmpty() ? "" : "; ") + (left.isEmpty() ? "" : "保持原样，其恢复无法完成：" + String.join(", ", left));
     }
 
     /** A user's name in a zip's file name: letters, digits, '.', '_' and '-' kept, every other character '_', at most 32; "" for none */

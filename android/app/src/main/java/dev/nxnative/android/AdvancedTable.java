@@ -7,14 +7,22 @@ import java.util.Locale;
 /**
  * docs/advanced_settings.tsv as the launcher reads it (the APK's assets/advanced/; build.gradle copies it; dm/tools/advanced_switches.py writes and checks it, the columns are
  * described there; pure Java: dm/tools/tests/test_android_advanced.py runs it on the JVM). One row for each switch of docs/env_switches.tsv: the tier decides whether and where the
- * Advanced pages show it, the type and choices say what a player may set, and "Auto" (nothing written) is always the first choice.
+ * Advanced pages show it, the type and choices say what a player may set, and "自动" (nothing written) is always the first choice.
  */
 final class AdvancedTable {
     private AdvancedTable() {}
 
     static final String ASSET = "advanced/advanced_settings.tsv", MEANINGS_ASSET = "advanced/env_switches.tsv";
     static final int SEARCH_MAX = 50;
-    static final String[] AREAS = {"Graphics", "Performance", "Memory", "Input", "Audio", "Packing", "Game", "Diagnostics"};
+    static final String[] AREAS = {"画面", "性能", "内存", "输入", "音频", "封装", "游戏", "诊断"};
+    /** The TSV's area column is English; map it to the Chinese shown (an unknown area keeps its own name) */
+    static String areaName(String area) {
+        switch (area) {
+            case "Graphics": return "画面"; case "Performance": return "性能"; case "Memory": return "内存"; case "Input": return "输入";
+            case "Audio": return "音频"; case "Packing": return "封装"; case "Game": return "游戏"; case "Diagnostics": return "诊断";
+            default: return area;
+        }
+    }
 
     static final class Row {
         String name = "", tier = "", area = "", label = "", tryIf = "", type = "", choices = "", deflt = "", scope = "", warn = "", owner = "", profileKey = "", games = "", fixes = "", reason = "";

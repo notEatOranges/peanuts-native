@@ -59,7 +59,7 @@ void nxin_stick_ex(float x, float y, float deadzone, float anti_deadzone, int32_
 // so circles stay round on any aspect ratio. Touches that land on a control drive it; every other touch inside the game's picture is a touchscreen finger
 enum { NXT_BUTTON = 0, NXT_STICK = 1, NXT_DPAD = 2 };
 #define NXT_MAX 24
-typedef struct { int kind; uint64_t buttons; int stick; float x, y, r; char label[8]; } nxhost_touch_control;   // stick: 0 left, 1 right (NXT_STICK only)
+typedef struct { int kind; uint64_t buttons; int stick; float x, y, r; char label[8]; float grab; } nxhost_touch_control;   // stick: 0 left, 1 right (NXT_STICK only); grab: how far a touch may sit from the centre to take it, in radii (0: the kind's default)
 typedef struct { int id, ctl, slot; float x, y; } nxin_pointer;   // ctl: control index, or -1 for a touchscreen finger in slot (dm_touch id), -2 for a touch outside both
 typedef struct {
     nxhost_touch_control c[NXT_MAX]; int n;
@@ -69,6 +69,12 @@ typedef struct {
     nxin_pointer p[16]; int np;
     uint64_t pressed[NXT_MAX];      // what each control holds now (buttons), for the launcher's drawing
     float sx[2], sy[2];             // stick deflection, -1..1, y up
+    // PEANUTS(upstream-candidate) begin: the auto run and the sticks' sensitivity (the launcher's settings)
+    int autorun;                    // the left stick is latched at full tilt up (the auto run: the finger is gone, the game still runs)
+    int ar_on, ar_sprint;           // the auto run: the feature is on; sprint mode holds B as well (the game's dash, its stamina drains)
+    float ar_thresh;                // the deflection at the release that latches the run (0.3..1, straight up or close to it)
+    float sens[2];                  // stick output multiplier per stick (left, right; 1: as the touch sits), at most full tilt
+    // PEANUTS(upstream-candidate) end
 } nxin_touch;
 void nxin_touch_init(nxin_touch *t);              // the default layout, enabled, 16:9 screen, picture full screen
 void nxin_touch_default_layout(nxin_touch *t);

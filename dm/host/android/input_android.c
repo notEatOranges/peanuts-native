@@ -265,6 +265,37 @@ int nxhost_touch_controls_set(const nxhost_touch_control *c, int n) {
     LOG("input: on-screen controls: %d, %s layout", kept, c && n > 0 ? "the launcher's" : "the default");
     return kept;
 }
+// PEANUTS(upstream-candidate) begin
+void nxhost_touch_sens(float left, float right) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    g_touch.sens[0] = left > 0.1f ? left > 3 ? 3 : left : 1;
+    g_touch.sens[1] = right > 0.1f ? right > 3 ? 3 : right : 1;
+    pthread_mutex_unlock(&g_mu);
+    LOG("input: on-screen controls: stick sensitivity %.2f, %.2f", g_touch.sens[0], g_touch.sens[1]);
+}
+void nxhost_touch_autorun(int on, int sprint, float thresh) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    g_touch.ar_on = on != 0; g_touch.ar_sprint = sprint != 0;
+    g_touch.ar_thresh = thresh < 0.3f ? 0.3f : thresh > 1 ? 1 : thresh;
+    int was = g_touch.autorun;
+    if (!g_touch.ar_on && was) { g_touch.autorun = 0; publish_touch_pad(); }   // a latched run does not survive the feature going off
+    pthread_mutex_unlock(&g_mu);
+    LOG("input: on-screen controls: auto run %s%s, latch at %.2f", g_touch.ar_on ? "on" : "off", g_touch.ar_sprint ? " + sprint (B)" : "", g_touch.ar_thresh);
+}
+int nxhost_touch_autorun_state(void) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    int a = g_touch.autorun;
+    pthread_mutex_unlock(&g_mu);
+    return a;
+}
+void nxhost_touch_autorun_cancel(void) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    int was = g_touch.autorun;
+    g_touch.autorun = 0;
+    if (was) publish_touch_pad();   // the stick and B go back to what the controls hold (nothing)
+    pthread_mutex_unlock(&g_mu);
+}
+// PEANUTS(upstream-candidate) end
 int nxhost_touch_controls(nxhost_touch_control *out, int max) {
     pthread_mutex_lock(&g_mu); touch_once();
     int n = g_touch.n < max ? g_touch.n : max; if (out && n > 0) memcpy(out, g_touch.c, (size_t)n * sizeof *out);

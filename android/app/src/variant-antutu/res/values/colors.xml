@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The share build's icon background: deep indigo instead of the release icon's leaf green, so the two
+         apps are told apart at a glance on the launcher (the peanut art on top is shared). -->
+    <color name="ic_launcher_background">#FF1D2B53</color>
+</resources>

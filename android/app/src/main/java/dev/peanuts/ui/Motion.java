@@ -47,8 +47,9 @@ final class Motion {
     static final Interpolator OUT = new PathInterpolator(0.2f, 0f, 0f, 1f), IN = new PathInterpolator(0.3f, 0f, 1f, 1f),
             OVERSHOOT = new OvershootInterpolator(1.6f), LINEAR = new LinearInterpolator();
 
-    /** A focused tile's scale: 3.5 % of a cover is under the 4 dp its cell keeps free on each side for the focus ring, so nothing is clipped */
-    private static final float FOCUSED = 1.035f, PRESSED = 0.97f, POP_LOW = 0.95f, POP_HIGH = 1.04f;
+    /** A focused tile is not scaled: its cell keeps 4 dp for the focus ring, and a 3.5 % growth takes more than that, so the cover's corners showed outside
+     *  the ring. The ring and the name's colour say the focus; the press still dips (a shrink never leaves the cell) */
+    private static final float FOCUSED = 1f, PRESSED = 0.97f, POP_LOW = 0.95f, POP_HIGH = 1f;
     private static final long RAPID_MS = 120;   // two focus changes closer than this are a held direction, whatever moved the focus
     private static final int MAX_ROWS = 3, MAX_COVER_FADES = 8, MAX_PIECES = 12;
 

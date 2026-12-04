@@ -60,17 +60,17 @@ final class SmallerApp {
     private static void ask(Activity a, int built, long bytes) {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        PUi.add(box, PUi.body(a, (built == 1 ? "Your built game plays" : "Your " + built + " built games play") + " as before, also without internet."), 0);
-        PUi.add(box, PUi.body(a, "The app is smaller now: it no longer carries the shader lists of all games. A new build needs the game's build kit, a small file from Peanuts Native's "
+        PUi.add(box, PUi.body(a, (built == 1 ? "你构建的游戏照常可玩" : "你的 " + built + " 个构建游戏可照常游玩") + "，不需要联网。"), 0);
+        PUi.add(box, PUi.body(a, "应用变小了：不再内置所有游戏的着色器清单。新构建需要游戏的构建套件，一个小文件，来自 Peanuts Native 的 "
                 + "releases on GitHub."), 10);
-        PUi.add(box, PUi.small(a, "Downloads run on Wi-Fi only. You can change it in Settings › App › Build kits."), 10);
-        AlertDialog.Builder b = PUi.sheet(a, "Your games stay as they are", box)
-                .setPositiveButton("Download for my games, " + BuildLogBundle.size(bytes), (d, w) -> {
+        PUi.add(box, PUi.small(a, "下载仅通过 Wi-Fi 进行。可在 设置 › 应用 › 构建套件 中更改。"), 10);
+        AlertDialog.Builder b = PUi.sheet(a, "你的游戏保持原样", box)
+                .setPositiveButton("为我的游戏下载（" + BuildLogBundle.size(bytes) + "）", (d, w) -> {
                     prefs(a).edit().putBoolean("answered", true).apply();
                     PeanutsPrefs.kitsAhead(a, "mine");
                     if (Kits.allow(a, true)) { KitsAhead.schedule(a); KitsAhead.now(a); }
                 })
-                .setNegativeButton("Ask me when I build", (d, w) -> prefs(a).edit().putBoolean("answered", true).apply());
+                .setNegativeButton("构建时再问我", (d, w) -> prefs(a).edit().putBoolean("answered", true).apply());
         b.show();
     }
 }

@@ -40,19 +40,19 @@ public final class CompanionImport {
 
         /** The sentence the page, the toast and the companion command give */
         public String message() {
-            String game = target.inLibrary ? target.name : "the game with title ID " + info.titleId;
+            String game = target.inLibrary ? target.name : "标题 ID 为 " + info.titleId;
             String what;
             switch (result.kind) {
-                case SAME: what = cap(info.label()) + " version " + result.version + " is installed already for " + game + ". Nothing changed."; break;
-                case UPDATE: what = result.was == null || result.was.equals("?") ? "Updated " + info.label() + " to version " + result.version + ", for " + game + "."
-                        : "Updated " + info.label() + " from version " + result.was + " to " + result.version + ", for " + game + "."; break;
-                case OLDER: what = "Installed the older version " + result.version + " of " + info.label() + " for " + game + ". Version " + result.was + " stays on this device under Versions."; break;
-                default: what = "Installed " + info.label() + ", version " + result.version + ", for " + game + "."; break;
+                case SAME: what = cap(info.label()) + " 版本 " + result.version + " 已安装于 " + game + "。未做任何更改。"; break;
+                case UPDATE: what = result.was == null || result.was.equals("?") ? "已将 " + info.label() + " 更新到版本 " + result.version + "，适用于 " + game + "."
+                        : "已将 " + info.label() + " 从版本 " + result.was + " 至 " + result.version + "，适用于 " + game + "."; break;
+                case OLDER: what = "已安装旧版本 " + result.version + " / " + info.label() + " 适用于 " + game + "。版本 " + result.was + " 仍保留在本设备上（可在「版本」中查看）。"; break;
+                default: what = "已安装 " + info.label() + "，版本 " + result.version + "，适用于 " + game + "."; break;
             }
             if (!result.changed()) return what;
-            if (!target.inLibrary) return what + " That game is not in your library yet. The companion is used once you add and build it.";
-            if (!target.built) return what + " It is used once the game is built.";
-            return what + " It shows on the second screen the next time the game starts.";
+            if (!target.inLibrary) return what + " 该游戏尚未加入游戏库。添加并构建后即可使用副屏伴侣。";
+            if (!target.built) return what + " 游戏构建完成后即会启用。";
+            return what + " 下次启动游戏时会显示在第二屏上。";
         }
     }
 
@@ -69,10 +69,10 @@ public final class CompanionImport {
     /** Copies a picked document into the app's cache (a provider's stream reads once; the file is read twice, checked and then extracted). The caller deletes it */
     public static File copy(Context c, Uri uri) throws IOException {
         File dir = new File(c.getCacheDir(), "companion-files");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         File to = new File(dir, "picked-" + System.nanoTime() + ".dsmod.zip");
         try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("the picker gave no file");
+            if (in == null) throw new IOException("文件选择器未返回文件");
             CompanionFile.copy(in, to, MAX_BYTES);
         } catch (IOException | RuntimeException e) {
             to.delete();

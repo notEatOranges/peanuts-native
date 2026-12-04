@@ -101,7 +101,7 @@ public final class ApkDownload {
         if (w.size > MAX) throw new Problem(Problem.Why.TOO_BIG, w.size + " bytes");
         if (w.size <= 0) throw new Problem(Problem.Why.NO_CHECKSUM, "no size");
         if (!host.test(w.url)) throw new Problem(Problem.Why.HOST, w.url);
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new Problem(Problem.Why.NOT_WRITTEN, "cannot make " + dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new Problem(Problem.Why.NOT_WRITTEN, "无法创建 " + dir);
         if (!same(kept(dir), w)) clear(dir);
         File apk = apk(dir), part = part(dir);
         if (apk.isFile()) {
@@ -220,7 +220,7 @@ public final class ApkDownload {
                 if (n + k > size) {   // more than the release says: not its file
                     out.close();
                     part.delete();
-                    throw new Problem(Problem.Why.MISMATCH, "more than " + size + " bytes");
+                    throw new Problem(Problem.Why.MISMATCH, "超过 " + size + " bytes");
                 }
                 try { out.write(b, 0, k); } catch (IOException e) { throw full(e, size - n); }
                 n += k;

@@ -116,8 +116,8 @@ final class ShaderLibs {
     }
 
     /** The warning for a game played on such a library */
-    static final String LEGACY_WARNING = "This game's shaders were made before versioned shader updates, so this app version cannot update them in part. "
-            + "You can keep playing on them, but updating the shaders once more with Prepare shaders is suggested: after that, shader fixes arrive as small incremental updates.";
+    static final String LEGACY_WARNING = "此游戏的着色器生成于版本化着色器更新推出之前，因此本应用版本无法对它们做增量更新。 "
+            + "你可以继续用它们游玩，不过建议再用「准备着色器」完整更新一次：此后着色器修复会以小的增量更新送达。";
 
     /** The versions of the libraries of titleId's game a pack folder has, other than current (what a delta update can start from) */
     static List<String> older(File packDir, String titleId, String current) {
@@ -221,7 +221,7 @@ final class ShaderLibs {
         byte[] buf = new byte[1 << 20];
         try (InputStream in = new FileInputStream(src); FileOutputStream out = new FileOutputStream(dst)) {
             byte[] h = new byte[128];
-            for (int got = 0, n; got < h.length; got += n) if ((n = in.read(h, got, h.length - got)) < 0) throw new IOException("short library");
+            for (int got = 0, n; got < h.length; got += n) if ((n = in.read(h, got, h.length - got)) < 0) throw new IOException("着色器库文件过短");
             java.util.Arrays.fill(h, STAMP_VERSION_AT, STAMP_VERSION_AT + STAMP_VERSION_LEN, (byte) 0);
             byte[] v = version.getBytes(StandardCharsets.US_ASCII);
             System.arraycopy(v, 0, h, STAMP_VERSION_AT, Math.min(v.length, STAMP_VERSION_LEN));
@@ -247,12 +247,12 @@ final class ShaderLibs {
      */
     static String updatingText(Locale l, long done, long total, String eta, boolean paused) {
         String count = total > 0 ? String.format(l, " %,d / %,d", Math.min(done, total), total) : "";
-        return (paused ? "Ready · shader update paused" : "Ready · updating shaders") + count + (!paused && eta != null && !eta.isEmpty() ? " · " + eta : "");
+        return (paused ? "已就绪 · 着色器更新已暂停" : "就绪 · 正在更新着色器") + count + (!paused && eta != null && !eta.isEmpty() ? " · " + eta : "");
     }
 
     static String minutesText(int n) {
         int[] m = minutes(n);
-        return String.format(Locale.ROOT, "about %d-%d minutes", m[0], m[1]);
+        return String.format(Locale.ROOT, "约 %d-%d 分钟", m[0], m[1]);
     }
 
     /**
@@ -261,7 +261,7 @@ final class ShaderLibs {
      */
     static String jobMinutesText(int n) {
         int[] m = minutes(n);
-        return String.format(Locale.ROOT, "about %d-%d minutes", m[0] + 2, m[1] + 5);
+        return String.format(Locale.ROOT, "约 %d-%d 分钟", m[0] + 2, m[1] + 5);
     }
 
     /** The profile's selected shader set: its file in dm/games/&lt;title ID&gt;/ (rows "key&lt;TAB&gt;stage"; android/SHADERS.md "Selected shaders") */

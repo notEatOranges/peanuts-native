@@ -5,7 +5,7 @@ import java.security.NoSuchAlgorithmException;
 
 /**
  * The official-build stamp: which certificate signed this APK, and whether it is the release key's. The build tag's version, commit and date are text anyone can
- * rebuild with, so the play and release apps add "official" only when the APK's own signing certificate is the release one, and "unofficial build" otherwise;
+ * rebuild with, so the play and release apps add "official" only when the APK's own signing certificate is the release one, and "非官方构建" otherwise;
  * the test app makes no claim. The first 16 hex digits of the signer's SHA-256 go into the first line of every game log and the readiness report, so a bug report
  * shows which key signed the build. It is a convenience, not a proof: a modified app can print any text it likes; what a user verifies is the certificate itself
  * (apksigner verify --print-certs). Pure Java (no Android): Prefs reads the certificates (PackageManager) and hands them here; SignerJvmTest drives it on the JVM.
@@ -33,10 +33,10 @@ final class Signer {
         return signers != null && signers.length == 1 && OFFICIAL.equalsIgnoreCase(signers[0]);
     }
 
-    /** The build tag's mark: "official" or "unofficial build" for the play and release apps, null (no claim) for the test app */
+    /** The build tag's mark: "official" or "非官方构建" for the play and release apps, null (no claim) for the test app */
     static String mark(boolean play, String[] signers) {
         if (!play) return null;
-        return official(signers) ? "official" : "unofficial build";
+        return official(signers) ? "official" : "非官方构建";
     }
 
     /** For logs and reports: the first signer's first 16 hex digits ("+<n>" when more keys signed it), "unknown" when none could be read */
@@ -63,7 +63,7 @@ final class Signer {
     }
 
     /** The build tag without its mark: "Banana Native &lt;buildId&gt;" (play app), "Banana Native test · &lt;buildId&gt;" (test app) */
-    static String buildTag(boolean play, String buildId) { return "Peanuts Native " + (play ? "" : "test · ") + buildId; }   // PEANUTS: rebrand
+    static String buildTag(boolean play, String buildId) { return "Peanuts Native " + (play ? "" : "测试版 · ") + buildId; }   // PEANUTS: rebrand
 
     /** The build tag with its mark:"<tag> · official", "<tag> · unofficial build", or the tag alone (test app) */
     static String tag(String tag, boolean play, String[] signers) {

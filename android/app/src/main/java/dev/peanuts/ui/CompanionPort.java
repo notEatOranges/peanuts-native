@@ -105,11 +105,11 @@ final class CompanionPort {
     /** Installer.install(item, root, cacheDir, progress, knownBuildId, ctx): downloads, verifies (sha256 - refuses outright without one, never "installs as
      * unverified"), checks the package's min_runtime against this app's runtime (refuses above it) and activates it (off the main thread); throws with the
      * reason. knownBuildId (the running game's build id, PN_BUILD_ID, when known): returns a build-id compatibility warning (null: none, or unknown) rather
-     * than throwing for it - only min_runtime and the sha256 check are hard refusals. ctx (nullable): refuses with "close the game first" when this app's
+     * than throwing for it - only min_runtime and the sha256 check are hard refusals. ctx (nullable): refuses with "先关闭游戏" when this app's
      * own game process is running (Installer.gameRunning). CompanionVersions passes its Activity here; it's the one screen that can switch/remove a
      * companion while a game might actually be playing. */
     static String install(Item item, File root, File cacheDir, Progress progress, String knownBuildId, Context ctx) throws IOException {
-        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
+        if (!root.isDirectory() && !root.mkdirs()) throw new IOException("无法创建 " + root);
         try {
             Class<?> k = Class.forName(INSTALLER);
             Class<?> pi = Class.forName(INSTALLER + "$Progress");
@@ -130,7 +130,7 @@ final class CompanionPort {
         }
     }
 
-    /** Installer.remove(root, package, ctx): ctx (nullable) refuses ("close the game first") while the game is running - see install() */
+    /** Installer.remove(root, package, ctx): ctx (nullable) refuses ("先关闭游戏") while the game is running - see install() */
     static void remove(File root, String packageName, Context ctx) throws IOException {
         try {
             Method m = Class.forName(INSTALLER).getDeclaredMethod("remove", File.class, String.class, Context.class); m.setAccessible(true);
@@ -164,7 +164,7 @@ final class CompanionPort {
 
     /** Installer.activateLocalVersion(root, package, version, knownBuildId, ctx): switches to/rolls back to a version already downloaded (localVersions()),
      * no network; refuses (throws) above this app's min_runtime the same way install() does. knownBuildId - see install(); returns the same kind of advisory
-     * warning, null for none/unknown. ctx (nullable): refuses ("close the game first") while the game is running. */
+     * warning, null for none/unknown. ctx (nullable): refuses ("先关闭游戏") while the game is running. */
     static String activateLocalVersion(File root, String packageName, String version, String knownBuildId, Context ctx) throws IOException {
         try {
             Method m = Class.forName(INSTALLER).getDeclaredMethod("activateLocalVersion", File.class, String.class, String.class, String.class, Context.class); m.setAccessible(true);

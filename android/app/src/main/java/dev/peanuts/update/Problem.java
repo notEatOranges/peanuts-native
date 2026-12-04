@@ -27,36 +27,36 @@ public final class Problem extends IOException {
     }
 
     public enum Why {
-        OFFLINE("No internet", "The download goes on where it stopped when you are online again.", Next.RETRY),
-        CHECK_OFFLINE("No internet", "The app could not ask GitHub for a newer version. Connect, then check again.", Next.RETRY),
-        SLOW("GitHub did not answer", "The connection is too slow or GitHub is busy. The download goes on where it stopped.", Next.RETRY),
-        SECURE("No secure connection", "Open a page in the browser first: the Wi-Fi may want a sign-in. Check the date and time of this device too.", Next.RETRY),
-        HOST("This network sent the download somewhere else", "Nothing was taken from there. The Wi-Fi may want a sign-in: open a page in the browser, then try again.", Next.RETRY),
-        BUSY("GitHub limits downloads from this network", "Try again later, or use another network.", Next.RETRY),
-        SERVER("GitHub has a problem", "What is downloaded so far is kept. Try again in a few minutes.", Next.RETRY),
-        GONE("This version is not there any more", "Check for updates again, or open the release page.", Next.PAGE),
-        LIST("The answer could not be read", "This network may have answered in GitHub's place, for example a Wi-Fi sign-in. Open a page in the browser, then check again.", Next.RETRY),
-        METERED("This network may cost money", "Nothing of the download is lost. Connect to Wi-Fi and go on, or download now.", Next.ANYWAY),
-        NO_SPACE("Not enough space", "Free up space, then go on.", Next.STORAGE),
-        NOT_WRITTEN("The download could not be saved", "Restart the device if this comes again.", Next.RETRY),
-        MISMATCH("The download is damaged", "It is not the file the release lists, so it was deleted and not installed.", Next.AGAIN),
-        NO_CHECKSUM("This release cannot be checked", "It lists no checksum, so the app does not install it. Get it from the release page.", Next.PAGE),
-        TOO_BIG("This release is too big", "The app downloads up to 1 GB. Get it from the release page.", Next.PAGE),
-        CANCELLED("Download stopped", "What is downloaded so far is kept.", Next.RETRY),
+        OFFLINE("无网络", "重新联网后，下载会从中断的地方继续。", Next.RETRY),
+        CHECK_OFFLINE("无网络", "应用无法向 GitHub 查询新版本。联网后再检查一次。", Next.RETRY),
+        SLOW("GitHub 没有响应", "连接太慢，或者 GitHub 太忙。下载会从中断的地方继续。", Next.RETRY),
+        SECURE("无法建立安全连接", "请先用浏览器打开一个网页：这个 Wi-Fi 可能需要登录。也请检查本机的日期和时间。", Next.RETRY),
+        HOST("这个网络把下载导向了别处", "没有从那边的地址取走任何内容。这个 Wi-Fi 可能需要登录：先用浏览器打开一个网页，再试一次。", Next.RETRY),
+        BUSY("GitHub 限制了这个网络的下载次数", "请稍后再试，或换一个网络。", Next.RETRY),
+        SERVER("GitHub 出了问题", "已下载的部分会保留。请过几分钟再试。", Next.RETRY),
+        GONE("这个版本已经不存在了", "请重新检查更新，或打开发布页面。", Next.PAGE),
+        LIST("无法读取返回的内容", "这个网络可能代替 GitHub 做了应答，例如 Wi-Fi 登录页。先用浏览器打开一个网页，再检查一次。", Next.RETRY),
+        METERED("这个网络可能产生流量费用", "已下载的内容不会丢失。连上 Wi-Fi 后继续，或者现在就下载。", Next.ANYWAY),
+        NO_SPACE("空间不足", "请先腾出空间，然后继续。", Next.STORAGE),
+        NOT_WRITTEN("下载无法保存", "如果再次出现，请重启设备。", Next.RETRY),
+        MISMATCH("下载的文件已损坏", "它不是发布页列出的那个文件，因此已被删除，没有安装。", Next.AGAIN),
+        NO_CHECKSUM("这个发布无法校验", "它没有列出校验值，所以应用不会安装它。请从发布页面获取。", Next.PAGE),
+        TOO_BIG("这个发布太大了", "应用最多下载 1 GB。请从发布页面获取。", Next.PAGE),
+        CANCELLED("下载已停止", "已下载的部分会保留。", Next.RETRY),
 
-        OTHER_APP("This is not Peanuts Native", "The file is another app, so it was not installed.", Next.PAGE),
-        OTHER_SIGNER("Signed by someone else", "This file does not have the key this app was signed with, so it was not installed. Your app, games and saves are as they were.", Next.PAGE),
-        OLDER("This is not newer", "Android does not install an older version over a newer one. Your app stays as it is.", Next.PAGE),
-        ANDROID("This version does not run here", "It needs a newer Android version or another device. Your app stays as it is.", Next.PAGE),
-        GAME_RUNS("A game is running", "Installing closes the app. Save in the game and close it, then install.", Next.RETRY),
-        BUILD_RUNS("A build is running", "Installing closes the app. Wait until the build is done, or pause it in Builds, then install.", Next.RETRY),
-        NOT_ALLOWED("Installing is not allowed yet", "Android asks once: allow Peanuts Native to install apps. The download is kept.", Next.RETRY),
-        ABORTED("Not installed", "You or Android closed the question. The download is kept, so you can install it any time.", Next.RETRY),
-        BLOCKED("Android blocked the installation", "Play Protect, another security app or the owner of this device stopped it. The download is kept.", Next.PAGE),
-        CONFLICT("It does not fit the installed app", "Your app, games and saves are as they were. Do not uninstall the app to get around this: that can delete them. Report it on the release page.", Next.PAGE),
-        INVALID("Android could not read the file", "It was not installed. Download it again.", Next.AGAIN),
-        TIMEOUT("Android did not finish in time", "The download is kept. Try again.", Next.RETRY),
-        INSTALLER("Not installed", "Android gave no reason. The download is kept. Try again, or restart the device first.", Next.RETRY);
+        OTHER_APP("这不是花生", "这个文件是别的应用，所以没有安装。", Next.PAGE),
+        OTHER_SIGNER("签名来自其他人", "这个文件的签名密钥和应用的不一致，所以没有安装。你的应用、游戏和存档都保持原样。", Next.PAGE),
+        OLDER("这不是更新的版本", "Android 不允许用旧版本覆盖新版本。你的应用保持原样。", Next.PAGE),
+        ANDROID("这个版本无法在这台设备上运行", "它需要更新的 Android 版本或另一台设备。你的应用保持原样。", Next.PAGE),
+        GAME_RUNS("有游戏正在运行", "安装会关闭应用。请先在游戏里存档并退出，然后再安装。", Next.RETRY),
+        BUILD_RUNS("有构建正在进行", "安装会关闭应用。请等构建完成，或在「构建」里暂停它，然后再安装。", Next.RETRY),
+        NOT_ALLOWED("还没有安装权限", "Android 会询问一次：请允许花生安装应用。下载的文件会保留。", Next.RETRY),
+        ABORTED("未安装", "你或 Android 关闭了询问。下载的文件会保留，随时可以安装。", Next.RETRY),
+        BLOCKED("Android 阻止了安装", "Play 保护机制、其他安全应用或本设备的管理者阻止了它。下载的文件会保留。", Next.PAGE),
+        CONFLICT("与已安装的应用不兼容", "你的应用、游戏和存档都保持原样。不要为了绕过它而卸载应用：那会删掉这些内容。请到发布页面反馈。", Next.PAGE),
+        INVALID("Android 无法读取这个文件", "没有安装。请重新下载。", Next.AGAIN),
+        TIMEOUT("Android 没有在规定时间内完成", "下载的文件会保留。请重试。", Next.RETRY),
+        INSTALLER("未安装", "Android 没有给出原因。下载的文件会保留。请重试，或者先重启设备。", Next.RETRY);
 
         public final String title, text;
         public final Next next;
@@ -78,14 +78,14 @@ public final class Problem extends IOException {
 
     /** NO_SPACE, with how much is missing */
     static Problem space(long need, long free) {
-        return new Problem(Why.NO_SPACE, "The update needs " + mb(need) + " free, and " + mb(free) + " are. Free up " + mb(Math.max(1 << 20, need - free)) + ", then go on.", need + " needed, " + free + " free");
+        return new Problem(Why.NO_SPACE, "本次更新需要 " + mb(need) + " 空闲空间，当前只有 " + mb(free) + "。请先腾出 " + mb(Math.max(1 << 20, need - free)) + "，然后继续。", need + " needed, " + free + " free");
     }
 
     /** BUSY, with the time GitHub allows the next request ("X-RateLimit-Reset" or "Retry-After", as Unix seconds; 0 when it did not say) */
     static Problem busy(long until, long now, String detail) {
         long min = until <= 0 ? 0 : Math.max(1, (until - now + 59) / 60);
         return min == 0 || min > 24 * 60 ? new Problem(Why.BUSY, detail)
-                : new Problem(Why.BUSY, "Try again in " + (min == 1 ? "a minute" : min < 60 ? min + " minutes" : min < 90 ? "an hour" : (min + 30) / 60 + " hours") + ", or use another network.", detail);
+                : new Problem(Why.BUSY, "请 " + (min == 1 ? "1 分钟后" : min < 60 ? min + " 分钟后" : min < 90 ? "1 小时后" : (min + 30) / 60 + " 小时后") + "再试，或换一个网络。", detail);
     }
 
     /** A network failure as a Problem; check: while asking for the list (nothing is being downloaded) */

@@ -27,7 +27,7 @@ final class PackPolicy {
     static final long COOL_MS = 120_000;
     /** From this many heat pauses in one run of the job the card and the notification put Go on anyway first, with {@link #HOT_AGAIN} */
     static final int HOT_AGAIN_AT = 2;
-    static final String HOT_AGAIN = "The phone keeps getting hot; building on a charger heats it more. Go on anyway builds without pausing.";
+    static final String HOT_AGAIN = "手机持续发热；边充电边构建会加剧发热。「仍然继续」将构建且不再因此暂停。";
 
     /** Whether a heat pause stops (interrupts) the tool of this step: only a step that keeps what it did and goes on from it. Every other one is held */
     static boolean heatStops(String step) { return "split".equals(step) || "shaders".equals(step); }

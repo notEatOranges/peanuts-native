@@ -21,7 +21,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * The launcher's side of the host's cheat engine (dm/host/hle_cheats.c; the front end's contract in docs/frontends.md "Cheats"), for a game whose profile has
+ * The launcher's side of the host's cheat engine (dm/host/hle_cheats.c; the front end's contract in docs/frontends.md "金手指"), for a game whose profile has
  * cheats rows (game.tsv; build.gradle cheatsOf, Profile.cheats). No Android classes: CheatsJvmTest runs it on the JVM (dm/tools/tests/test_android_cheats.py).
  * <ul>
  * <li>The rule: with the game's Game settings › Cheats off, nothing is passed to the host (no DM_CHEATS) and the in-game panel lists no cheat ({@link #env}, {@link #panel}).</li>
@@ -29,7 +29,7 @@ import java.util.zip.ZipOutputStream;
  *     imported files, kept in the app's own folder of the game (&lt;files&gt;/cheats/&lt;title ID&gt;/imported/, each starting with a "build &lt;ID&gt;" line). An import is
  *     taken only when its file name (&lt;build ID&gt;.txt, as Atmosphère names them) or its "build" line names the game's main build ({@link #checkImport}).</li>
  * <li>Each start builds one merged file, the profile's cheats first and then each imported file's under a section "Imported: &lt;file&gt;", an imported name that clashes
- *     getting " (imported)" ({@link #merge}), as &lt;files&gt;/cheats/&lt;title ID&gt;/&lt;build&gt;.txt, with &lt;build&gt;.enabled from the player's toggles; the launcher passes
+ *     getting "（导入）" ({@link #merge}), as &lt;files&gt;/cheats/&lt;title ID&gt;/&lt;build&gt;.txt, with &lt;build&gt;.enabled from the player's toggles; the launcher passes
  *     that folder as DM_CHEATS. The host parses the merged file as any cheat file ({@link #install}).</li>
  * <li>Export / import of the imported files and the toggles as one .zip: cheats/&lt;file&gt;.txt and toggles.json ({@link #exportZip}, {@link #importZip}). It touches
  *     nothing but the game's cheats folder: never a save.</li>
@@ -41,8 +41,8 @@ import java.util.zip.ZipOutputStream;
 final class Cheats {
     private Cheats() {}
 
-    static final String SECTION_IMPORTED = "Imported: ";
-    static final String SUFFIX = " (imported)";
+    static final String SECTION_IMPORTED = "导入：";
+    static final String SUFFIX = "（导入）";
     static final int MAX_FILE = 256 * 1024, MAX_ZIP_FILES = 64;
 
     /** One entry of a cheat file: its name, the key the host and the toggles use, its section ("" none), and what it is */
@@ -143,13 +143,13 @@ final class Cheats {
 
     /** Why a file cannot be imported for a game whose main builds are these (null: it can): too large, not text, no build named, another build, no cheat in it */
     static String checkImport(byte[] data, String fileName, Set<String> builds) {
-        if (data.length > MAX_FILE) return "It is larger than " + (MAX_FILE / 1024) + " KB: not a cheat file.";
+        if (data.length > MAX_FILE) return "文件超过 " + (MAX_FILE / 1024) + " KB：不是金手指文件。";
         String text = new String(data, StandardCharsets.UTF_8);
-        if (text.indexOf('\0') >= 0) return "It is not a text file.";
+        if (text.indexOf('\0') >= 0) return "它不是文本文件。";
         String b = buildOf(text, fileName);
         if (b == null) return "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\".";
-        if (builds.isEmpty()) return "This game's build ID is not known yet: Prepare the game first.";
-        if (!builds.contains(b)) return "It is for build " + b + "; this game is build " + String.join(", ", builds) + ". Cheats of another build write the wrong places, so it was not imported.";
+        if (builds.isEmpty()) return "尚不知道此游戏的构建 ID：请先准备游戏。";
+        if (!builds.contains(b)) return "它对应构建 " + b + "；此游戏为构建 " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
         int n = 0;
         for (Entry e : parse(text)) if (e.toggles()) n++;
         if (n == 0) return "It holds no cheat ([Name] followed by code lines).";
@@ -158,7 +158,7 @@ final class Cheats {
 
     /** An imported file as it is kept: "build &lt;ID&gt;" as its first line (so a kept file can always be checked again: export, import), then its text without an earlier build line */
     static String normalize(String text, String build) {
-        StringBuilder sb = new StringBuilder("build ").append(build).append('\n');
+        StringBuilder sb = new StringBuilder("构建 ").append(build).append('\n');
         boolean first = true;
         for (String line : text.replace("\r\n", "\n").split("\n", -1)) {
             if (first && line.trim().isEmpty()) continue;
@@ -190,7 +190,7 @@ final class Cheats {
     }
 
     /** The merged file the host reads: the profile's text as it is, then each imported file under [--SectionStart:Imported: &lt;label&gt;--] … [--SectionEnd:…--]. In an
-     *  imported file its build line, its prose lines and its own section markers are left out; a name that an earlier entry has gets " (imported)", then
+     *  imported file its build line, its prose lines and its own section markers are left out; a name that an earlier entry has gets "（导入）", then
      *  " (imported 2)" …, so the profile's toggles keep their keys and no two files share one */
     static String merge(String shipped, List<Named> imported) {
         StringBuilder sb = new StringBuilder();
@@ -214,7 +214,7 @@ final class Cheats {
                 String name = h[1];
                 if (names.contains(name)) {
                     String n = name + SUFFIX;
-                    for (int k = 2; names.contains(n); k++) n = name + " (imported " + k + ")";
+                    for (int k = 2; names.contains(n); k++) n = name + " (导入 " + k + ")";
                     name = n;
                 }
                 names.add(name);
@@ -290,9 +290,9 @@ final class Cheats {
         List<Entry> list = parse(merged);
         boolean any = false;
         for (Entry e : list) if (e.toggles()) any = true;
-        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("cannot create " + folder);
+        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("无法创建 " + folder);
         File[] old = folder.listFiles((d, n) -> n.endsWith(".txt") || n.endsWith(".enabled"));
-        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("cannot remove " + f);
+        if (old != null) for (File f : old) if (!f.delete()) throw new IOException("无法删除 " + f);
         if (!any) return null;
         write(new File(folder, build + ".txt"), merged);
         write(new File(folder, build + ".enabled"), enabledFile(list, on));
@@ -308,7 +308,7 @@ final class Cheats {
         if (why != null) throw new IOException(why);
         String text = new String(data, StandardCharsets.UTF_8);
         File dir = new File(folder, "imported");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("无法创建 " + dir);
         Set<String> taken = new HashSet<>();
         for (File f : importedFiles(folder)) taken.add(f.getName());
         File out = new File(dir, keptName(keepName, taken));
@@ -325,7 +325,7 @@ final class Cheats {
     private static void write(File f, String text) throws IOException {
         File tmp = new File(f.getPath() + ".tmp");
         Files.write(tmp.toPath(), text.getBytes(StandardCharsets.UTF_8));
-        if (!tmp.renameTo(f)) { tmp.delete(); throw new IOException("cannot write " + f); }
+        if (!tmp.renameTo(f)) { tmp.delete(); throw new IOException("无法写入 " + f); }
     }
 
     // ---- Export / import as one .zip ----
@@ -343,7 +343,7 @@ final class Cheats {
         return sb.append('"').toString();
     }
 
-    /** The zip: cheats/&lt;name&gt;.txt for each imported file, and toggles.json {"title_id", "build", "cheats" (the switch), "on" (the keys)} */
+    /** The zip: cheats/&lt;name&gt;.txt for each imported file, and toggles.json {"title_id", "build", "cheats" (the switch), "开" (the keys)} */
     static void exportZip(OutputStream os, String titleId, String build, File folder, boolean master, Set<String> on) throws IOException {
         try (ZipOutputStream z = new ZipOutputStream(os)) {
             for (File f : importedFiles(folder)) {
@@ -376,24 +376,24 @@ final class Cheats {
         try (ZipInputStream z = new ZipInputStream(in)) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 String n = e.getName();
-                if (e.isDirectory()) { if (n.equals("cheats/")) continue; throw new IOException("Not a cheats export: it holds " + n); }
+                if (e.isDirectory()) { if (n.equals("cheats/")) continue; throw new IOException("不是金手指导出文件：其中含有 " + n); }
                 byte[] b = readMax(z, MAX_FILE);
                 if (n.equals("toggles.json")) {
                     Object o;
                     try { o = Json.parse(new String(b, StandardCharsets.UTF_8)); } catch (IllegalArgumentException x) { throw new IOException("toggles.json cannot be read: " + x.getMessage()); }
                     if (!(o instanceof Map)) throw new IOException("toggles.json cannot be read");
                     Map<?, ?> m = (Map<?, ?>) o;
-                    if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("It is an export of another game (" + Json.str(m, "title_id") + "), not " + titleId + ".");
+                    if (!titleId.equals(Json.str(m, "title_id"))) throw new IOException("它是另一个游戏的导出 (" + Json.str(m, "title_id") + "），而非 " + titleId + ".");
                     c.master = Json.bool(m, "cheats");
                     c.on = new LinkedHashSet<>();
                     Object l = m.get("on");
                     if (l instanceof List) for (Object k : (List<?>) l) if (k instanceof String && !((String) k).isEmpty()) c.on.add((String) k);
                 } else if (n.startsWith("cheats/") && n.indexOf('/', 7) < 0 && n.length() > 7) {
-                    if (c.files.size() >= MAX_ZIP_FILES) throw new IOException("It holds more than " + MAX_ZIP_FILES + " cheat files.");
+                    if (c.files.size() >= MAX_ZIP_FILES) throw new IOException("其中包含超过 " + MAX_ZIP_FILES + " 个金手指文件。");
                     String why = checkImport(b, null, builds);
                     if (why != null) throw new IOException(n.substring(7) + ": " + why);
                     c.files.put(n.substring(7), b);
-                } else throw new IOException("Not a cheats export: it holds " + n);
+                } else throw new IOException("不是金手指导出文件：其中含有 " + n);
             }
         }
         if (c.files.isEmpty() && c.on == null) throw new IOException("Not a cheats export: no cheat file and no toggles.json.");
@@ -405,7 +405,7 @@ final class Cheats {
         byte[] buf = new byte[8192];
         for (int n; (n = in.read(buf)) > 0; ) {
             o.write(buf, 0, n);
-            if (o.size() > max) throw new IOException("A file in it is larger than " + (max / 1024) + " KB.");
+            if (o.size() > max) throw new IOException("其中单个文件超过 " + (max / 1024) + " KB.");
         }
         return o.toByteArray();
     }

@@ -61,7 +61,7 @@ public final class Json {
         int[] at = {0};
         Object v = parse(text, at);
         skip(text, at);
-        if (at[0] != text.length()) throw new IllegalArgumentException("JSON: text after the value at " + at[0]);
+        if (at[0] != text.length()) throw new IllegalArgumentException("JSON：值之后存在多余内容，位置 " + at[0]);
         return v;
     }
 
@@ -119,7 +119,7 @@ public final class Json {
     }
 
     private static void expect(String s, int[] at, char c) {
-        if (at[0] >= s.length() || s.charAt(at[0]) != c) throw new IllegalArgumentException("JSON: '" + c + "' expected at " + at[0]);
+        if (at[0] >= s.length() || s.charAt(at[0]) != c) throw new IllegalArgumentException("JSON：应有字符 '" + c + "'，位置为 " + at[0]);
         at[0]++;
     }
 

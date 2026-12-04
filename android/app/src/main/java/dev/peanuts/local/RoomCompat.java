@@ -18,7 +18,7 @@ public enum RoomCompat {
         public final String build;     // main's build as the module compares it (16 hex, lower case), null when not known (no pack)
         public final String display;   // the game's version as players know it ("4.0.1"), null when not known
         public final String mods;      // the mods fingerprint (16 hex, lower case)
-        public final int modsOn;       // how many mods and cheats are on for its next start (LocalStart.modsForecast), for "None on" and "2 on"
+        public final int modsOn;       // how many mods and cheats are on for its next start (LocalStart.modsForecast), for "未启用" and "2 on"
         public final boolean built;    // the game has a pack this device can start
 
         public Local(String titleId, String build, String display, String mods, int modsOn, boolean built) {

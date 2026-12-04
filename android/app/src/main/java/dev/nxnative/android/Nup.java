@@ -117,7 +117,7 @@ final class Nup {
             ByteBuffer bb = ByteBuffer.wrap(b, off, n);
             while (bb.hasRemaining()) {
                 int k = ch.read(bb, pos + (bb.position() - off));
-                if (k < 0) throw new EOFException("the file ends at byte " + (pos + bb.position() - off) + ", before byte " + (pos + n));
+                if (k < 0) throw new EOFException("文件在字节 " + (pos + bb.position() - off) + " 处结束，未到字节 " + (pos + n));
             }
         }
 
@@ -148,7 +148,7 @@ final class Nup {
     static Source source(File f) throws IOException {
         Opener o = opener;
         if (o != null && o.owns(f)) return o.open(f);
-        if (!f.isFile()) throw new IOException(f + " is not a file");
+        if (!f.isFile()) throw new IOException(f + " 不是文件");
         RandomAccessFile r = new RandomAccessFile(f, "r");
         try {
             return new Source(r.getChannel(), r.length(), f.getAbsolutePath() + "|" + r.length() + "|" + f.lastModified(), r);
@@ -211,7 +211,7 @@ final class Nup {
         String path = spec.substring(0, k + EXT.length()), rest = spec.substring(k + EXT.length() + 1);
         if (rest.isEmpty()) return new Ref(path, null, "");
         Matcher m = SEL.matcher(rest);
-        if (!m.matches()) throw new IllegalArgumentException("not a package of a .nup: \"" + rest + "\" (base, update/<version> or addon/<16 hex digits>)");
+        if (!m.matches()) throw new IllegalArgumentException("not a package of a .nup: \"" + rest + "”（base、update/<version> 或 addon/<16 位十六进制>）");
         String sel = m.group(1);
         if (sel.startsWith("addon/")) sel = sel.toLowerCase(Locale.ROOT);
         if (sel.startsWith("update/")) sel = "update/" + Long.parseLong(sel.substring(7));   // no leading zeros
@@ -263,7 +263,7 @@ final class Nup {
         {
             long len = r.size;
             boolean nsp = f.getName().endsWith(EXT_NSP);
-            if (len < 0x80) throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " is too short for an NSP") : new IOException(f.getName() + " is too short for a .nup");
+            if (len < 0x80) throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " 太短，不是有效的 NSP") : new IOException(f.getName() + " is too short for a .nup");
             byte[] sb = new byte[0x80];
             r.read(0, sb, 0, sb.length);
             if (sb[0] == 'P' && sb[1] == 'F' && sb[2] == 'S' && sb[3] == '0') {   // a plaintext NSP (Nsp): its TOC is made from it and kept in memory
@@ -273,18 +273,18 @@ final class Nup {
                 return n;
             }
             if (sb[0] != 'N' || sb[1] != 'U' || sb[2] != 'P')
-                throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " is not an NSP (no PFS0 header)") : new IOException(f.getName() + " is not a .nup (no NUP magic)");
-            if (sb[3] != 1) throw new IOException(f.getName() + " is .nup format " + (sb[3] & 0xff) + "; this app reads format 1");
+                throw nsp ? new Nsp.Refused(Nsp.NOT_NSP, f.getName() + " 不是 NSP（没有 PFS0 头）") : new IOException(f.getName() + " is not a .nup (no NUP magic)");
+            if (sb[3] != 1) throw new IOException(f.getName() + " is .nup format " + (sb[3] & 0xff) + "；本应用只读取格式 1");
             int headerSize = u16(sb, 4);
             long tocOff = u64(sb, 8), tocSize = u64(sb, 0x10), blob = u64(sb, 0x38), size = u64(sb, 0x40);
             long pkgCount = u32(sb, 0x48), flags = u32(sb, 0x4C);
-            if (headerSize < 0x80) throw new IOException(f.getName() + ": header size " + headerSize);
-            if (tocOff != headerSize) throw new IOException(f.getName() + ": the TOC is not right after the header");
-            if ((blob & 15) != 0 || tocSize < 0x30 || blob < tocOff + tocSize) throw new IOException(f.getName() + ": the TOC and blob offsets do not fit");
-            if (size != len) throw new IOException(f.getName() + " is " + len + " bytes, its header says " + size + ": it is incomplete (still being copied?) or damaged");
-            if (flags != 0) throw new IOException(f.getName() + " has flags " + flags + " this app does not know");
+            if (headerSize < 0x80) throw new IOException(f.getName() + "：头大小 " + headerSize);
+            if (tocOff != headerSize) throw new IOException(f.getName() + "：TOC 没有紧跟在头之后");
+            if ((blob & 15) != 0 || tocSize < 0x30 || blob < tocOff + tocSize) throw new IOException(f.getName() + "：TOC 与数据区偏移不匹配");
+            if (size != len) throw new IOException(f.getName() + "为 " + len + " 字节，而头声明为 " + size + ": it is incomplete (still being copied?) or damaged");
+            if (flags != 0) throw new IOException(f.getName() + " 带有标志位 " + flags + "，本应用无法识别");
             if (pkgCount < 1 || pkgCount > 65536) throw new IOException(f.getName() + " has " + pkgCount + " packages");
-            if (0x30 + 0x40 * pkgCount > tocSize) throw new IOException(f.getName() + ": the package records do not fit in the TOC");
+            if (0x30 + 0x40 * pkgCount > tocSize) throw new IOException(f.getName() + "：包记录放不进 TOC");
             byte[] head = new byte[(int) (0x30 + 0x40 * pkgCount)];
             r.read(tocOff, head, 0, head.length);
             if (verify) {
@@ -294,7 +294,7 @@ final class Nup {
                 long at = tocOff + head.length, left = tocSize - head.length;
                 while (left > 0) {
                     int n = (int) Math.min(buf.length, left);
-                    try { r.read(at, buf, 0, n); } catch (EOFException e) { throw new IOException(f.getName() + ": the TOC ends early"); }
+                    try { r.read(at, buf, 0, n); } catch (EOFException e) { throw new IOException(f.getName() + "：TOC 提前结束"); }
                     h.update(buf, 0, n);
                     at += n;
                     left -= n;
@@ -302,28 +302,28 @@ final class Nup {
                 if (!Arrays.equals(h.digest(), Arrays.copyOfRange(sb, 0x18, 0x38)))
                     throw new IOException(f.getName() + ": its table of contents does not match its SHA-256: the file is damaged");
             }
-            if (head[0] != 'T' || head[1] != 'O' || head[2] != 'C' || head[3] != 1) throw new IOException(f.getName() + ": no TOC magic");
-            if (u32(head, 4) != pkgCount) throw new IOException(f.getName() + ": the TOC and the header count different packages");
+            if (head[0] != 'T' || head[1] != 'O' || head[2] != 'C' || head[3] != 1) throw new IOException(f.getName() + "：没有 TOC 魔数");
+            if (u32(head, 4) != pkgCount) throw new IOException(f.getName() + "：TOC 与头部记录的包数量不一致");
             long dirs = u64(head, 8), files = u64(head, 0x10), poolOff = u64(head, 0x18), poolSize = u64(head, 0x20);
             long kidsEnd = 0x30 + 0x40 * pkgCount + 0x18 * dirs + 0x50 * files;
             if (dirs > tocSize / 0x18 || files > tocSize / 0x50 || kidsEnd > tocSize || poolOff < kidsEnd || poolOff + poolSize > tocSize)
-                throw new IOException(f.getName() + ": the TOC's tables do not fit in it");
+                throw new IOException(f.getName() + "：TOC 的表超出其范围");
             List<Pkg> pk = new ArrayList<>();
             int bases = 0;
             for (int i = 0; i < pkgCount; i++) {
                 int o = 0x30 + 0x40 * i;
                 int kind = head[o + 0x18] & 0xff;
-                if (kind >= 5) throw new IOException(f.getName() + ": package " + i + " is of kind " + kind + ", which this app does not know");
+                if (kind >= 5) throw new IOException(f.getName() + "：包 " + i + " 的类型为 " + kind + "，本应用无法识别");
                 Pkg p = new Pkg(i, u64(head, o), u32(head, o + 8), u32(head, o + 0xC), u32(head, o + 0x10), u32(head, o + 0x14), kind, head[o + 0x19] & 0xff);
                 for (long d : new long[] {p.rootDir, p.exefsDir, p.romfsDir})
-                    if (d != NONE && d >= dirs) throw new IOException(f.getName() + ": package " + i + " names a directory past the table");
-                if (p.rootDir == NONE) throw new IOException(f.getName() + ": package " + i + " has no root");
+                    if (d != NONE && d >= dirs) throw new IOException(f.getName() + "：包 " + i + " 引用了表范围之外的目录");
+                if (p.rootDir == NONE) throw new IOException(f.getName() + "：包 " + i + " 没有根目录");
                 long mo = u64(head, o + 0x20), ms = u32(head, o + 0x28);
                 if (mo != 0 && ms != 0 && ms <= META_MAX && mo + ms <= len) { p.metaOffset = mo; p.metaSize = ms; }   // a block that doesn't fit is just ignored, it's only used for display
                 if (kind == BASE) bases++;
                 pk.add(p);
             }
-            if (bases > 1) throw new IOException(f.getName() + " has " + bases + " base packages");
+            if (bases > 1) throw new IOException(f.getName() + " has " + bases + " 个基础包");
             return new Nup(f, r.key, len, tocOff, tocSize, blob, dirs, files, poolOff, poolSize, pk);
         }
     }
@@ -417,7 +417,7 @@ final class Nup {
     String programId() throws IOException {
         Pkg p = base();
         if (p == null) p = newest();
-        if (p == null) throw new IOException(file.getName() + " has neither a base package nor an update");
+        if (p == null) throw new IOException(file.getName() + " 既没有本体也没有更新");
         Node npdm = lookup(p, "exefs/main.npdm");
         if (npdm != null && !npdm.dir) return Pack.programId(read(npdm, -1), file.getName() + ":" + p.selector() + "/exefs/main.npdm");
         return String.format(Locale.ROOT, "%016X", p.titleId);
@@ -431,17 +431,17 @@ final class Nup {
             return new Node(true, id, name(r, u32(b, 0), u32(b, 4)), 0, 0, 0, 0, null, u32(b, 8), u32(b, 12));
         }
         long fi = id - dirCount;
-        if (fi >= fileCount) throw new IOException(file.getName() + ": node " + id + " past the tables");
+        if (fi >= fileCount) throw new IOException(file.getName() + "：节点 " + id + " 超出表范围");
         byte[] b = toc(r, offFile + 0x50 * fi, 0x50);
         long size = u64(b, 8), eo = u64(b, 0x10), es = u64(b, 0x18);
         int codec = b[0x40] & 0xff;
-        if (codec > 1) throw new IOException(file.getName() + ": a file of codec " + codec + ", which this app does not read");
-        if (es > 0 && (eo < blobOffset || eo + es > fileSize || eo + es < eo)) throw new IOException(file.getName() + ": a file's extent is outside the blob region");
+        if (codec > 1) throw new IOException(file.getName() + "：文件的编码类型为 " + codec + "，本应用无法读取");
+        if (es > 0 && (eo < blobOffset || eo + es > fileSize || eo + es < eo)) throw new IOException(file.getName() + "：文件的数据区超出 blob 范围");
         return new Node(false, fi, name(r, u32(b, 0), u32(b, 4)), size, eo, es, codec, Arrays.copyOfRange(b, 0x20, 0x40), 0, 0);
     }
 
     private String name(Source r, long off, long len) throws IOException {
-        if (off + len > poolSize || len > 4096) throw new IOException(file.getName() + ": a name outside the string pool");
+        if (off + len > poolSize || len > 4096) throw new IOException(file.getName() + "：名称超出字符串池范围");
         return new String(toc(r, poolOff + off, (int) len), StandardCharsets.UTF_8);
     }
 
@@ -493,13 +493,13 @@ final class Nup {
 
     /** A file's bytes: max &lt; 0 all of them (checked against its SHA-256), else at least its first max bytes (fewer when it is shorter) */
     byte[] read(Node f, long max) throws IOException {
-        if (f.dir) throw new IOException(f.name + " is a directory");
+        if (f.dir) throw new IOException(f.name + " 是文件夹");
         if (f.size == 0) return new byte[0];
-        if (f.extentSize > Integer.MAX_VALUE - 16 || (max < 0 && f.size > Integer.MAX_VALUE - 16)) throw new IOException(f.name + " is too large to read into memory");
+        if (f.extentSize > Integer.MAX_VALUE - 16 || (max < 0 && f.size > Integer.MAX_VALUE - 16)) throw new IOException(f.name + " 太大，无法读入内存");
         byte[] out;
         try (Source r = source(file)) {
             if (f.codec == 0) {
-                if (f.extentSize != f.size) throw new IOException(f.name + ": a raw extent of another size than the file");
+                if (f.extentSize != f.size) throw new IOException(f.name + "：原始数据块大小与文件大小不符");
                 int n = (int) (max < 0 ? f.size : Math.min(f.size, max));
                 out = new byte[n];
                 r.read(f.extentOffset, out, 0, n);
@@ -519,7 +519,7 @@ final class Nup {
                 byte[] z = new byte[(int) f.extentSize];
                 r.read(f.extentOffset, z, 0, z.length);
                 out = Zstd.decode(z, 0, z.length, max);
-                if (out.length != f.size) throw new IOException(f.name + ": decompressed to " + out.length + " bytes, the TOC says " + f.size);
+                if (out.length != f.size) throw new IOException(f.name + "：解压后为 " + out.length + " 字节，而目录表记录为 " + f.size);
             }
         } catch (IOException e) {
             throw new IOException(file.getName() + ": " + f.name + ": " + e.getMessage(), e);
@@ -540,14 +540,14 @@ final class Nup {
      * big part, is not kept. A frame with a window above STREAM_WINDOW falls back to read.
      */
     void hashTo(Node f, MessageDigest h) throws IOException {
-        if (f.dir) throw new IOException(f.name + " is a directory");
+        if (f.dir) throw new IOException(f.name + " 是文件夹");
         if (f.size == 0) return;
         MessageDigest own = sha256();
         long[] n = {0};
         Zstd.Sink sink = (b, off, len) -> { own.update(b, off, len); h.update(b, off, len); n[0] += len; };
         try (Source r = source(file)) {
             if (f.codec == 0) {
-                if (f.extentSize != f.size) throw new IOException(f.name + ": a raw extent of another size than the file");
+                if (f.extentSize != f.size) throw new IOException(f.name + "：原始数据块大小与文件大小不符");
                 byte[] buf = new byte[1 << 20];
                 for (long at = 0; at < f.size; at += buf.length) {
                     int k = (int) Math.min(buf.length, f.size - at);
@@ -555,7 +555,7 @@ final class Nup {
                     sink.accept(buf, 0, k);
                 }
             } else {
-                if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " is too large to read into memory");
+                if (f.extentSize > Integer.MAX_VALUE - 16) throw new IOException(f.name + " 太大，无法读入内存");
                 byte[] z = new byte[(int) f.extentSize];
                 r.read(f.extentOffset, z, 0, z.length);
                 try {
@@ -565,7 +565,7 @@ final class Nup {
                     h.update(read(f, -1));   // nothing was given out yet: the whole-file way (the SHA-256 is checked in it)
                     return;
                 }
-                if (n[0] != f.size) throw new IOException(f.name + ": decompressed to " + n[0] + " bytes, the TOC says " + f.size);
+                if (n[0] != f.size) throw new IOException(f.name + "：解压后为 " + n[0] + " 字节，而目录表记录为 " + f.size);
             }
         } catch (IOException e) {
             throw new IOException(file.getName() + ": " + f.name + ": " + e.getMessage(), e);

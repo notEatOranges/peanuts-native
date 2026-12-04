@@ -76,14 +76,14 @@ public final class PackUpgrade {
             if (n < 0) Log.i(TAG, "pack " + id + ": main.orig.bin is there");
             else Log.i(TAG, "pack " + id + ": main.orig.bin made from the game's file " + label[0] + " (" + n + " bytes of the code the rewriter changed, " + ms
                     + " ms): the pack was built before the app kept them"
-                    + (late ? "; the companion runtime had started already" + (waits ? " (the work took too long)" : "") + ", so it is used from the next start"
-                            : "; the companion runtime reads it at this start"));
+                    + (late ? "; the companion runtime had started already" + (waits ? "（耗时过长）" : "") + "，因此从下次启动开始使用"
+                            : "；副屏伴侣运行时将在本次启动时读取它"));
             note(app, id, null, null);
         } catch (IOException | ReflectiveOperationException | RuntimeException | OutOfMemoryError e) {
             part.delete();
             String why = e instanceof OutOfMemoryError ? "the app ran out of memory reading the game's main" : e.getMessage() == null ? e.toString() : e.getMessage();
             Log.w(TAG, "pack " + id + ": main.orig.bin not made: " + why + ". Companions read main's code as rewritten and a companion's direct actions (its load plan) stay off"
-                    + " until the game is built again");
+                    + "，直到再次构建游戏");
             note(app, id, pack, why);
         }
     }
@@ -162,7 +162,7 @@ public final class PackUpgrade {
             plan = new String(b, 0, n, StandardCharsets.UTF_8).contains("\"load_plan\"");
         } catch (IOException e) { /* no manifest to read: the general sentence */ }
         return plan
-                ? new String[] {"Direct actions are off", "This companion can act in the game directly, but the game's build is missing a file it needs for that, so it presses buttons instead. Rebuild the game to turn direct actions on."}
-                : new String[] {"Built before companions could read the game", "Parts of this companion may stay empty because the game's build is missing a file they need. Rebuild the game to fix that."};
+                ? new String[] {"直接操作已关闭", "此副屏伴侣本可在游戏中直接执行操作，但该游戏的构建缺少所需文件，因此改为模拟按键。重新构建游戏即可启用直接操作。"}
+                : new String[] {"构建于副屏伴侣可读取游戏数据之前", "此副屏伴侣的部分内容可能显示为空，因为该游戏的构建缺少其所需文件。重新构建游戏即可修复。"};
     }
 }

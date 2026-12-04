@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * Peanuts Native: the screens black while a build runs. A build takes from minutes to over an hour and its card hardly changes, which marks an OLED panel:
- * "Screens off" in Home's header covers the device's own screens (the AYN Thor's two; not a TV, dev.peanuts.Screens) with a black window at the lowest brightness, which an OLED panel shows with
+ * "关闭屏幕" in Home's header covers the device's own screens (the AYN Thor's two; not a TV, dev.peanuts.Screens) with a black window at the lowest brightness, which an OLED panel shows with
  * its pixels off. The device stays awake (an app cannot turn a screen off itself, and a sleeping device slows the build), a tap on either screen brings the
  * app back, and the cover goes by itself when no build is left ({@link Library}'s render).
  */
@@ -71,7 +71,7 @@ public final class ScreensOff {
         root.setBackgroundColor(Color.BLACK);
         if (hint) {   // said once, then gone: nothing stays lit
             TextView t = new TextView(d.getContext());
-            t.setText("The build goes on. Tap a screen to bring it back.");
+            t.setText("构建会继续进行。点按任一屏幕即可恢复。");
             t.setTextColor(0xFF8A8A8A);
             t.setTextSize(16);
             t.setGravity(Gravity.CENTER);

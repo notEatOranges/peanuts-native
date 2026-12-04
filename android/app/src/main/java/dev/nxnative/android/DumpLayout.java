@@ -76,10 +76,10 @@ final class DumpLayout {
                 all.addAll(Nup.companions(dump));   // the DLC and other versions beside an NSP game, each an NSP of its own
                 for (Nup n : all)
                 for (Nup.Pkg p : n.packages) {
-                    if (p.kind == Nup.BASE) out.add(new Item("base", "Base game", p.exefsDir == Nup.NONE ? "no game code of its own" : null));
+                    if (p.kind == Nup.BASE) out.add(new Item("base", "本体游戏", p.exefsDir == Nup.NONE ? "自身没有游戏代码" : null));
                     else if (p.kind == Nup.UPDATE)
-                        out.add(new Item("update", "Update " + versionLabel(prof, p.version), "version " + p.version + (supported.contains(p.version) ? ", a build this app supports" : "")
-                                + (p.flags != 0 ? ", a whole game (packed from an update dump)" : "")));
+                        out.add(new Item("update", "更新 " + versionLabel(prof, p.version), "version " + p.version + (supported.contains(p.version) ? "，此应用支持该构建" : "")
+                                + (p.flags != 0 ? "，是完整游戏（由更新版转储打包而成）" : "")));
                     else if (p.kind == Nup.ADDON) {
                         String name = null;
                         try { byte[] m = n.metaBlock(p); if (m != null) name = Nup.Meta.parse(m).title; } catch (IOException e) { /* no name */ }
@@ -89,30 +89,30 @@ final class DumpLayout {
                 }
             } else if (Direct.is(dump)) {   // PEANUTS begin: direct NSP/XCI dump folder
                 Direct.Manifest m = Direct.read(dump);
-                out.add(new Item("base", "Base game", m.base.getName() + " (direct)" + (m.version == 0 && supported.contains(0L) ? ", a build this app supports" : "")));
+                out.add(new Item("base", "本体游戏", m.base.getName() + "（直读）" + (m.version == 0 && supported.contains(0L) ? "，此应用支持该构建" : "")));
                 if (m.version > 0)
-                    out.add(new Item("update", "Update " + versionLabel(prof, m.version),
-                            "version " + m.version + (m.update != null ? ", " + m.update.getName() : "") + (supported.contains(m.version) ? ", a build this app supports" : "")));
+                    out.add(new Item("update", "更新 " + versionLabel(prof, m.version),
+                            "version " + m.version + (m.update != null ? ", " + m.update.getName() : "") + (supported.contains(m.version) ? "，此应用支持该构建" : "")));
                 for (Direct.Aoc a : m.aoc.values())
-                    out.add(new Item("dlc", "DLC " + a.titleId, a.file.getName() + " (add-on " + a.index + ")"));
+                    out.add(new Item("dlc", "DLC " + a.titleId, a.file.getName() + " (附加内容 " + a.index + ")"));
             // PEANUTS end
             } else {
                 for (long v : versions(dump))
-                    out.add(v == 0 ? new Item("base", "Base game", supported.contains(0L) ? "a build this app supports" : null)
-                            : new Item("update", "Update " + versionLabel(prof, v), "version " + v + (supported.contains(v) ? ", a build this app supports" : "")));
+                    out.add(v == 0 ? new Item("base", "本体游戏", supported.contains(0L) ? "本应用支持此构建版本" : null)
+                            : new Item("update", "更新 " + versionLabel(prof, v), "version " + v + (supported.contains(v) ? "，此应用支持该构建" : "")));
                 File[] dlc = new File(dump, "dlc").listFiles(File::isDirectory);
                 if (dlc != null) {
                     java.util.Arrays.sort(dlc);
                     for (File d : dlc) {
                         String[] parts = d.list();
-                        out.add(new Item("dlc", "DLC " + d.getName().toUpperCase(Locale.ROOT), parts == null || parts.length == 0 ? "empty" : parts.length == 1 ? null : parts.length + " versions"));
+                        out.add(new Item("dlc", "DLC " + d.getName().toUpperCase(Locale.ROOT), parts == null || parts.length == 0 ? "empty" : parts.length == 1 ? null : parts.length + " 个版本"));
                     }
                 }
             }
         } catch (IOException | RuntimeException e) {
-            out.add(new Item("problem", "Cannot be read", e.getMessage()));
+            out.add(new Item("problem", "无法读取", e.getMessage()));
         }
-        if (out.stream().noneMatch(i -> i.kind.equals("dlc"))) out.add(new Item("dlc", "No DLC", null));
+        if (out.stream().noneMatch(i -> i.kind.equals("dlc"))) out.add(new Item("dlc", "无 DLC", null));
         return out;
     }
 
@@ -280,13 +280,13 @@ final class DumpLayout {
         }
     }
 
-    /** "the base", "update 458752" */
-    static String name(long v) { return v == 0 ? "the base" : "update " + v; }
+    /** "本体", "update 458752" */
+    static String name(long v) { return v == 0 ? "本体" : "更新 " + v; }
 
     /** What a dump holds, for a message: "the base (main 9e244438c3d8ef1c…) and update 65536 (main 1a2b…)" */
     static String describe(File dump) {
         List<Long> vs = versions(dump);
-        if (vs.isEmpty()) return "no game code (no exefs/main in the base or an update)";
+        if (vs.isEmpty()) return "没有游戏代码（基础版或更新版中都没有 exefs/main）";
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < vs.size(); i++) {
             long v = vs.get(i);
@@ -332,40 +332,40 @@ final class DumpLayout {
         boolean nup = Nup.isNup(dump);
         if (Nup.wrongCase(dump)) {   // PEANUTS: build text in the player's words (0.1.8)
             f.detail = dump.getPath();
-            return "Rename " + fn + " so that its name ends in .nup or .nsp in lower case. The app and the game read only those names.";
+            return "重命名 " + fn + " so that its name ends in .nup or .nsp in lower case. The app and the game read only those names.";
         }
         if (nup) {
             if (!Nup.picked(dump) && (!dump.isFile() || !dump.canRead())) {
-                f.detail = dump + " is not a readable file.";
-                return "The app cannot read " + fn + ". Check that All files access is on for the app.";
+                f.detail = dump + " 不是可读取的文件。";
+                return "应用无法读取 " + fn + "。请检查应用是否已开启所有文件访问。";
             }
             try { Nup.open(dump); } catch (IOException e) {
                 f.detail = fn + ": " + e.getMessage();
                 if (e instanceof Nsp.Refused) return ((Nsp.Refused) e).plain;   // already in the player's words
-                return "The app cannot open " + fn + ". Pick it again, or copy it to the phone's storage and pick it there.";
+                return "应用无法打开 " + fn + "。请重新选择，或把它复制到手机存储后再选择。";
             }
         } else if (!dump.isDirectory()) {
-            f.detail = dump + " is not a readable folder.";
-            return "The app cannot read the folder " + fn + ". Check that All files access is on for the app.";
+            f.detail = dump + " 不是可读取的文件夹。";
+            return "应用无法读取文件夹 " + fn + "。请检查应用是否已开启所有文件访问。";
         }
         List<Long> have = versions(dump);
         if (have.isEmpty()) {
             if (!nup && new File(dump, "exefs/main.npdm").isFile()) {
-                f.detail = dump + " has exefs/ at its top, and no base/ or updates/.";
-                return "This folder holds one version's files. Pick the folder above it, the one that holds a folder named base.";
+                f.detail = dump + " 的顶层是 exefs/，且没有 base/ 或 updates/。";
+                return "这个文件夹里只放着一个版本的文件。请选择它的上一级文件夹，也就是包含名为 base 的文件夹的那一层。";
             }
             if (nup) {
-                f.detail = fn + ": no exefs/main in its base or an update package.";
-                return "There is no game code in " + fn + ". Make it again from the game and its update.";
+                f.detail = fn + "：其 base 或更新包中没有 exefs/main。";
+                return "以下内容中没有游戏代码：" + fn + "。请从游戏本体及其更新重新制作。";
             }
-            f.detail = dump + ": no base/exefs/main and no updates/<version>/exefs/main.";
-            return "The app cannot find a game in " + fn + ". Pick the folder that holds a folder named base or updates.";
+            f.detail = dump + "：没有 base/exefs/main，也没有 updates/<version>/exefs/main。";
+            return "以下位置中找不到游戏：" + fn + "。请选择包含名为 base 或 updates 的文件夹的那一层文件夹。";
         }
         try {
             f.titleId = Pack.titleIdOf(dump);
         } catch (IOException e) {
             f.detail = e.getMessage();   // PEANUTS: build text in the player's words (0.1.8)
-            return "The app cannot tell which game these game files hold. Dump the game again.";
+            return "应用无法判断这些游戏文件属于哪个游戏。请重新转储游戏。";
         }
         Profile prof = Profile.of(f.titleId);
         if (prof == null) {
@@ -406,38 +406,41 @@ final class DumpLayout {
             f.otherBuild = true;
             long newest = have.get(have.size() - 1);   // PEANUTS: build text in the player's words (0.1.8)
             String shown = shownVersion(dump, newest);
-            f.detail = "The game files hold " + describe(dump) + ".\n" + prof.supported();
-            return "These game files hold " + (shown != null ? prof.name + " " + shown + ", a version" : "a version of " + prof.name) + " this app has not been tested with. It is tested with "
-                    + prof.supportedShort() + ". Dump that version, or use Try anyway, but the game may not start or may crash.";
+            f.detail = "这些游戏文件包含 " + describe(dump) + ".\n" + prof.supported();
+            return shown != null
+                    ? "这些游戏文件包含 " + prof.zh() + " " + shown + "（一个本应用未测试过的版本）。已测试的版本：" + prof.supportedShort()
+                    + "。请转储该版本，或用「仍然尝试」，但游戏可能无法启动或崩溃。"
+                    : "这些游戏文件包含 " + prof.zh() + " 的一个本应用未测试过的版本。已测试的版本：" + prof.supportedShort()
+                    + "。请转储该版本，或用「仍然尝试」，但游戏可能无法启动或崩溃。";
         }
         long v = f.version;
         String where = nup ? fn + ":" + selector(dump, v, false) : name(v);
         if (!exists(dump, v, "exefs/main.npdm")) {   // PEANUTS: build text in the player's words (0.1.8)
-            f.detail = where + " has no exefs/main.npdm.";
-            return "Part of the game's code is missing from these game files. Dump the game again.";
+            f.detail = where + " 中没有 exefs/main.npdm。";
+            return "这些游戏文件缺少一部分游戏代码。请重新转储游戏。";
         }
         if (!hasRomfs(dump, v)) {
             // PEANUTS begin: direct NSP/XCI source file moved or removed
             if (Direct.is(dump)) {
                 List<File> missing = Direct.missing(dump);
-                f.detail = "Missing source file(s) referenced by " + dump + "/" + Direct.MANIFEST + ": " + missing;
-                return "One of the game's original NSP/XCI files is missing. Put it back where it was, or build the game again.";
+                f.detail = "缺失所引用的源文件：" + dump + "/" + Direct.MANIFEST + ": " + missing;
+                return "游戏的一份原始 NSP/XCI 文件丢失了。请把它放回原处，或重新构建游戏。";
             }
             // PEANUTS end
-            f.detail = name(v) + " of " + fn + " has no RomFS with files, neither its own nor the base's.";
-            return "The game data is missing from these game files. Dump the game again.";
+            f.detail = name(v) + " of " + fn + " 中没有含文件的 RomFS，自身和基础版中都没有。";
+            return "这些游戏文件缺少游戏数据。请重新转储游戏。";
         }
         try {
             String id = npdmTitle(dump, v);
             if (!id.equals(f.titleId)) {
-                f.detail = where + " is of " + id + ", the game is " + f.titleId + ".";
-                return "These game files mix parts of two different games. Keep only one game's files together, then try again.";
+                f.detail = where + " 属于 " + id + "，而游戏是 " + f.titleId + ".";
+                return "这些游戏文件混入了两个不同游戏的内容。请只保留同一个游戏的文件，然后重试。";
             }
             if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
             else if (Direct.is(dump)) f.dlc = Direct.read(dump).aoc.size();   // PEANUTS: direct NSP/XCI add-ons
         } catch (IOException e) {
             f.detail = where + ": " + e.getMessage();
-            return "The app cannot read part of these game files. Dump the game again.";
+            return "应用无法读取这些游戏文件中的某一部分。请重新转储游戏。";
         }
         if (!nup && !Direct.is(dump)) {   // PEANUTS: direct NSP/XCI sets f.dlc above
             File[] dlc = new File(dump, "dlc").listFiles(File::isDirectory);
@@ -524,7 +527,7 @@ final class DumpLayout {
         String sel = selector(dump, v, false);
         Nup.Pkg p = n.find(sel);
         Nup.Node x = p == null ? null : n.lookup(p, "exefs/main.npdm");
-        if (x == null || x.dir) throw new IOException("no exefs/main.npdm");
+        if (x == null || x.dir) throw new IOException("没有 exefs/main.npdm");
         return Pack.programId(n.read(x, -1), dump.getName() + ":" + sel + "/exefs/main.npdm");
     }
 
@@ -562,23 +565,23 @@ final class DumpLayout {
         static String pythonRomfsPath(File dir) { return new File(dir, MANIFEST).getPath() + ":romfs"; }
         static Manifest read(File dir) throws IOException {
             File f = new File(dir, MANIFEST);
-            if (!f.isFile()) throw new IOException(f + " does not exist");
+            if (!f.isFile()) throw new IOException(f + " 不存在");
             String fmt = null; long ver = 0; File base = null, upd = null; Map<Integer, Aoc> aoc = new LinkedHashMap<>();
             for (String raw : java.nio.file.Files.readAllLines(f.toPath(), java.nio.charset.StandardCharsets.UTF_8)) {
                 String line = raw.trim(); if (line.isEmpty() || line.startsWith("#")) continue;
                 String[] c = raw.split("\t", -1); if (c.length < 2) continue;
                 if ("format".equals(c[0])) fmt = c[1].trim();
                 else if ("version".equals(c[0])) {
-                    try { ver = Long.parseLong(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + ": bad version " + c[1]); }
+                    try { ver = Long.parseLong(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + "：版本无效 " + c[1]); }
                 } else if ("base".equals(c[0])) base = new File(c[1]);
                 else if ("update".equals(c[0])) upd = new File(c[1]);
                 else if ("aoc".equals(c[0]) && c.length >= 4) {
                     int idx;
-                    try { idx = Integer.parseInt(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + ": bad aoc index " + c[1]); }
+                    try { idx = Integer.parseInt(c[1].trim()); } catch (NumberFormatException e) { throw new IOException(f + "：附加内容编号无效 " + c[1]); }
                     aoc.put(idx, new Aoc(idx, c[2].trim().toUpperCase(Locale.ROOT), new File(c[3])));
                 }
             }
-            if (!"1".equals(fmt) || base == null) throw new IOException(f + ": invalid direct NSP manifest");
+            if (!"1".equals(fmt) || base == null) throw new IOException(f + "：直连 NSP 清单无效");
             return new Manifest(ver, base, upd, aoc);
         }
         static boolean filesExist(File dir) { try { return read(dir).missing().isEmpty(); } catch (IOException | RuntimeException e) { return false; } }
@@ -592,7 +595,7 @@ final class DumpLayout {
                 if (c instanceof IOException) throw (IOException) c;
                 throw new IOException(String.valueOf(c), c);
             } catch (ReflectiveOperationException e) {
-                throw new IOException("direct NSP reader unavailable: " + e.getMessage(), e);
+                throw new IOException("直连 NSP 读取器不可用：" + e.getMessage(), e);
             }
         }
     }

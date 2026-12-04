@@ -24,6 +24,8 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import dev.peanuts.ui.UiFont;
+
 /**
  * The launcher's building blocks, in code like the rest of the launcher (no layouts, no AndroidX), in the banana palette (res/values/colors.xml, values-night for dark
  * mode; themes.xml's Theme.Banana). One small design system so every screen looks the same:
@@ -62,7 +64,7 @@ final class Ui {
         return new RippleDrawable(ColorStateList.valueOf(0x336B4423), shape, mask);
     }
 
-    static Typeface face(int weight) { return Typeface.create(Typeface.SANS_SERIF, weight, false); }
+    static Typeface face(Context c, int weight) { return UiFont.face(c, weight); }
 
     /** A vector icon (res/drawable/ic_*.xml) tinted with a palette color */
     static Drawable icon(Context c, int drawable, int colorRes) {
@@ -78,7 +80,7 @@ final class Ui {
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(col(c, colorRes));
-        t.setTypeface(face(weight));
+        t.setTypeface(face(c, weight));
         t.setLineSpacing(0, 1.1f);
         return t;
     }
@@ -127,7 +129,7 @@ final class Ui {
     }
 
     /**
-     * Details, closed by default: a "Details" text button that opens the technical part of a message (file paths, a tool's last error line, build IDs, the logs'
+     * Details, closed by default: a "详情" text button that opens the technical part of a message (file paths, a tool's last error line, build IDs, the logs'
      * folder) as selectable text with Copy, so the main text stays short and plain and the rest can still be read, copied and sent with a report. set("") hides it all
      */
     static final class Details extends LinearLayout {
@@ -138,17 +140,17 @@ final class Ui {
         Details(Context c) {
             super(c);
             setOrientation(VERTICAL);
-            toggle = button(c, "Details", Kind.QUIET, v -> open(!isOpen()));
+            toggle = button(c, "详情", Kind.QUIET, v -> open(!isOpen()));
             toggle.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             addView(toggle, wrap());
             text = small(c, "");
             text.setTextIsSelectable(true);
             text.setVisibility(GONE);
             addView(text, fill());
-            copy = button(c, "Copy details", Kind.QUIET, v -> {
+            copy = button(c, "复制详情", Kind.QUIET, v -> {
                 android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
-                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native details", text.getText()));   // PEANUTS: rebrand
-                android.widget.Toast.makeText(c, "Details copied", android.widget.Toast.LENGTH_SHORT).show();
+                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Peanuts Native 详情", text.getText()));   // PEANUTS: rebrand
+                android.widget.Toast.makeText(c, "详情已复制", android.widget.Toast.LENGTH_SHORT).show();
             });
             copy.setPadding(dp(c, 4), 0, dp(c, 4), 0);
             copy.setVisibility(GONE);
@@ -161,8 +163,8 @@ final class Ui {
         void open(boolean on) {
             text.setVisibility(on ? VISIBLE : GONE);
             copy.setVisibility(on ? VISIBLE : GONE);
-            toggle.setText(on ? "Hide details" : "Details");
-            toggle.setContentDescription(on ? "Hide details" : "Show details");
+            toggle.setText(on ? "收起详情" : "详情");
+            toggle.setContentDescription(on ? "收起详情" : "显示详情");
         }
 
         /** The details to show (the view hides when there are none); an open view stays open */
@@ -187,15 +189,15 @@ final class Ui {
         return sheet(a, title, box);
     }
 
-    /** A small warning chip ("! Pack from other tools") whose tap shows the whole sentence in a small dialog */
+    /** A small warning chip ("! 来自其他工具的游戏包") whose tap shows the whole sentence in a small dialog */
     static TextView warnChip(Activity a, CharSequence s, CharSequence title, CharSequence message) {
         TextView t = text(a, "!  " + s, 12, R.color.bn_text, 600);
         t.setBackground(ripple(a, round(col(a, R.color.bn_warn_tint), dp(a, 999), 0, 0)));
         t.setPadding(dp(a, 10), dp(a, 5), dp(a, 12), dp(a, 5));
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setContentDescription(s + ": tap for details");
-        t.setOnClickListener(v -> new PadFocus.Builder(a).setTitle(title).setMessage(message).setPositiveButton("OK", null).show());
+        t.setContentDescription(s + "：点按查看详情");
+        t.setOnClickListener(v -> new PadFocus.Builder(a).setTitle(title).setMessage(message).setPositiveButton("确定", null).show());
         return t;
     }
 
@@ -302,6 +304,7 @@ final class Ui {
         scroll.setFillViewport(true);
         scroll.setClipToPadding(false);
         scroll.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);
+        scroll.setVerticalScrollBarEnabled(false);   // the page still scrolls; the bar itself is never drawn (Home's page is this one: a bar there was a defect)
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -352,7 +355,7 @@ final class Ui {
     }
 
     /** The back button of a page's header */
-    static ImageView back(Context c, View.OnClickListener l) { return iconButton(c, R.drawable.ic_back, "Back", Kind.TONAL, l); }
+    static ImageView back(Context c, View.OnClickListener l) { return iconButton(c, R.drawable.ic_back, "返回", Kind.TONAL, l); }
 
     /**
      * Makes a card one touch target that a D-pad or controller can reach: focusable, with an accent ring while focused (the ring replaces the edge, so nothing moves),
@@ -376,7 +379,7 @@ final class Ui {
         return t;
     }
 
-    /** A group's label with an action at its right ("Your games" and Add game) */
+    /** A group's label with an action at its right ("你的游戏" and Add game) */
     static LinearLayout sectionHeader(Context c, CharSequence label, View action) {
         LinearLayout top = row(c);
         top.addView(section(c, label), weight());
@@ -418,7 +421,7 @@ final class Ui {
         b.setText(s);
         b.setAllCaps(false);
         b.setTextSize(15);
-        b.setTypeface(face(k == Kind.PRIMARY ? 700 : 600));
+        b.setTypeface(face(c, k == Kind.PRIMARY ? 700 : 600));
         b.setLetterSpacing(0f);
         b.setStateListAnimator(null);
         b.setMinWidth(dp(c, 64));
@@ -535,7 +538,7 @@ final class Ui {
 
     /**
      * One row of a list card or a sheet: an emoji tile, a one-line title over its value across the whole width (up to three lines: the value, or for a switch what its
-     * state does, says(…)), a short status line when the setting needs something (status(…): "Needs Prepare again: …"), its tags on a line of their own (so they never
+     * state does, says(…)), a short status line when the setting needs something (status(…): "需要重新准备：…"), its tags on a line of their own (so they never
      * squeeze the text), a muted note, and a chevron (or a switch); the whole row is the touch target (a switch row's tap flips the switch). Compact: 52 dp high, 36 dp tiles
      */
     static final class Setting {
@@ -731,7 +734,7 @@ final class Ui {
             tab.setClickable(true);
             tab.setFocusable(true);
             tab.setSelected(on);
-            tab.setContentDescription(labels[k] + (on ? ", tab, selected" : ", tab"));
+            tab.setContentDescription(labels[k] + (on ? "，标签页，已选中" : "，标签页"));
             tab.setOnClickListener(v -> { if (i != sel) pick.accept(i); });
             row.addView(tab, wrap());
         }
@@ -777,7 +780,7 @@ final class Ui {
         t.setContentDescription(s);
     }
 
-    /** A small rounded tag (a row's "Recommended" or "Changed"): the accent on the tint, or with warn the danger colour on the warning tint; both read in light and dark */
+    /** A small rounded tag (a row's "推荐" or "已更改"): the accent on the tint, or with warn the danger colour on the warning tint; both read in light and dark */
     static TextView tag(Context c, CharSequence s, boolean warn) {
         TextView t = text(c, s, 11, R.color.bn_accent, 700);
         t.setSingleLine(true);
@@ -808,7 +811,7 @@ final class Ui {
      */
     static void confirmDanger(Activity a, String title, CharSequence message, String yes, Runnable r) {
         AlertDialog d = new PadFocus.Builder(a).setTitle(title).setMessage(message)
-                .setPositiveButton(yes, (x, w) -> r.run()).setNegativeButton("Cancel", null).create();
+                .setPositiveButton(yes, (x, w) -> r.run()).setNegativeButton("取消", null).create();
         d.setOnShowListener(x -> {
             Button b = d.getButton(AlertDialog.BUTTON_POSITIVE);
             if (b != null) b.setTextColor(col(a, R.color.bn_danger));

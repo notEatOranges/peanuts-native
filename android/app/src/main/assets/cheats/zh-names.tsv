@@ -1,0 +1,550 @@
+(Spare) Player HP does not decrease	（备用）玩家生命不减少
+(X) Jump	（X） 跳跃
+(ZL+Y) Hover Add On (Slow MoonJump)	（ZL+Y）悬停添加（慢速月跳）
+(ZL+Y) Hover Add On v2 (Patjenova)★	（ZL+Y）悬停添加 v2（Patjenova）★
+-NOTE- with research & codes from patjenova, Eiffel2018, a7251835, KaitoB, khuong	备注：研究 & 代码来自 patjenova、Eiffel2018、a7251835、KaitoB、khuong
+10x Damage	10x 伤害
+1st Grid is Dusk Bow ★	第 1 格：黄昏弓 ★
+1st in Grid is Master Sword ★	第 1 格：大师剑 ★
+20 FPS	20 帧
+2nd Grid is Miasma Sword	第 2 格：瘴气剑
+2nd Grid is Royal Bow ★	格王族弓
+30 FPS	30 帧
+30 FPS default	30 帧（默认）
+4x Damage★	4x 伤害
+4倍速度	4倍速度
+60 FPS	60 帧
+60 FPS (Disable + Restore Code for 30FPS)	60 帧（关闭并还原为 30 帧）
+60 FPS + FMV Cutscenes Speed Fix v1	60 帧 + 过场动画速度修复 v1
+60 FPS + FMV Cutscenes Speed Fix v1 + DR Fix	60 帧 + 过场动画速度修复 v1 + 动态分辨率修复
+60 fps (default)	60 帧（默认）
+888 Arrows	888 箭
+998 Arrows	998 箭
+999999 Rupee	999999 卢比
+999999 卢比	999999 卢比
+9S Hacking Debug (Ally Control Level Max)	9S 骇入调试（同伴控制等级最大）
+Add Ancient Blade	添加古代刃
+Add Big Hearty Radish	添加大颗生命萝卜
+Add Demon King's Bow	添加魔王之弓
+Add Dusk Bow	添加黄昏弓
+Add Fairy	添加妖精
+Add Floating Stone	添加浮石
+Add Gloom Club to Weapon Slot	添加瘴气棍棒到武器槽
+Add Gloom Spear to Weapon Slot	添加瘴气长枪到武器槽
+Add Gloom Sword to Weapon Slot	添加瘴气剑到武器槽
+Add Golden Apple	添加金苹果
+Add Hylian Shield	添加海利亚盾
+Add Master Sword to Weapon Slot	添加大师剑到武器槽
+Add Savage Lynel Bow	添加蛮族莱尼尔弓
+Add Silver Lynel Saber Horn	添加白银莱尼尔军刀角
+Add Steel Lizal Bow	添加钢铁蜥蜴弓
+Add Steering Stick	添加操纵杆
+Add Travel Medallion	添加旅行勋章
+Adrenalin Point Max	肾上腺素点数最大
+All Cooked Food 2 (Not Reduce)	全部料理 2（不减少）
+All Cooked Food 98	全部料理 98
+All Material 888	全部材料 888
+All Materials Collected 98	全部材料已收集 98
+All Materials Collected QTY = 888	全部材料数量 = 888
+All Zonai Devices QTY = 888	全部左纳乌装置数量 = 888
+Any Materials x300 (highlight item and close inventory and reopen) 	任意材料 x300 （高亮物品后关闭背包再打开）
+Arrows x999	箭 x999
+Attack Distance Reset	攻击距离重置
+Attack Range Extender Distancee 10x	攻击范围延长 10x
+Attack Range Extender Distancee 20x	攻击范围延长 20x
+Attack Speed (1.5x) ★	攻击速度 （1.5x）
+Attack Speed 1.5x ★	攻击速度 1.5x
+Attack Speed 1x Reset	攻击速度 1x 重置
+Attack Speed 2x	攻击速度 2x
+Attack Up Effect Boost	攻击提升效果增强
+BEST Moonjump Hold X No need to reactivate	最佳月跳 按住 X（无需重新激活）
+Blessing of Lights 98 (Dangerous)	光之祝福 98（危险）
+Blood Moon Phase	血月阶段
+Bow Durability Max	弓耐久最大
+Buff - Fireproof	Buff 防火
+Buff - Flame Guard	Buff 火焰防护
+Buff - Gloom Attack Resist	Buff 瘴气攻击抗性
+Buff - Gloom Recovery	Buff 瘴气恢复
+Buff - Gloom Resistance	Buff 瘴气抗性
+Buff - Impact Proof	Buff 冲击防护
+Buff - LV3 + 30min	Buff 3 级 + 30 分钟
+Buff - Lightning Proof★	Buff 雷电防护
+Buff - Master Sword Beam Up	Buff 大师剑光束提升
+Buff - Shining Steps	Buff 闪耀步伐
+Buff - Shock Resistance★	Buff 电击抗性
+Buff - Skydive Mobility Up	Buff 俯冲移动提升
+Buff - UnFreezable	Buff 无法冻结
+Buff LV3 & 30min	Buff 3 级 & 30 分钟
+Cheat Credits	金手指致谢
+Cheats Hunter Discord Master Cheat File v1.1.0	Cheats Hunter Discord 大师金手指文件 v1.1.0
+Climbing Effect Boost	攀爬效果增强
+Climbing Speed 2x	攀爬速度 2x
+Contrast 100%	对比度 100%
+Contrast 125%	对比度 125%
+Contrast 150%	对比度 150%
+Contrast 175%	对比度 175%
+Contrast 200%	对比度 200%
+Contrast 50%	对比度 50%
+Contrast 75%	对比度 75%
+Cooked Food 98	料理 98
+Current Arrow 999 Enter Equipment Menu to Refill	当前箭 999（进装备菜单回满）
+Current Arrow Number x300 (highlight item and close inventory and reopen)	当前箭数量 x300（高亮物品后关背包再开）
+Current Bow to Bow of Light	当前弓 → 光之弓
+Current FOV 1 radian	当前视野 1 弧度
+Current FOV Bow (30 deg)	当前弓视野（30 度）
+Current FOV Main (50 deg)	主视野（50 度）
+Current Shield to Ancient	当前盾 → 古代盾
+Current Shield to GameRomHorseBone_AllDay Stalhorse	当前盾 → 骷髅马（全天）
+Current Shield to Gold Rupee	当前盾 → 金卢比
+Current Shield to Hylian Shield	当前盾 → 海利亚盾
+Current Weapon damage plus 1000 	当前武器伤害 +1000
+Damage Multiplier (4x) ★	伤害倍率 （4x）
+Damage to Foe (5x)	对敌伤害（5x）
+Default 30 FPS	默认 30 帧
+Default 60 FPS	默认 60 帧
+Default Contrast 99%	默认对比度 99%
+Default Docked 900p	默认主机 900p
+Default Handheld 720p	默认掌机 720p
+Default Saturation 117%	默认饱和度 117%
+Defense Up Effect Boost	防御提升效果增强
+Disable RRS Lock (Re-enable DRS 80% <=> 100%)	关闭分辨率缩放锁定（重新开启动态分辨率 80% ⇄ 100%）
+Disable RRS Lock for Docked (Re-enable DRS)	关闭主机分辨率缩放锁定（重新开启动态分辨率）
+Disable RRS Lock for Docked (Re-enable DRS) V2	关闭主机分辨率缩放锁定（重新开启动态分辨率）V2
+Disable RRS Lock for Handheld (Re-enable DRS)	关闭掌机分辨率缩放锁定（重新开启动态分辨率）
+Disable RRS Lock for Handheld (Re-enable DRS) V2	关闭掌机分辨率缩放锁定（重新开启动态分辨率）V2
+Docked 720p	主机 720p
+Docked 810p	主机 810p
+Docked RRS 100% (1080p)	主机分辨率缩放 100%（1080p）
+Docked RRS 100% (1080p) V2	主机分辨率缩放 100%（1080p）
+Docked RRS 100% (900p) v2	主机分辨率缩放 100%（900p）
+Docked RRS 112% (1008p) v2	主机分辨率缩放 112%（1008p）
+Docked RRS 120% (1080p) v2	主机分辨率缩放 120%（1080p）
+Docked RRS 67% (720p)	主机分辨率缩放 67%（720p）
+Docked RRS 67% (720p) V2	主机分辨率缩放 67%（720p）
+Docked RRS 75% (810p)	主机分辨率缩放 75%（810p）
+Docked RRS 75% (810p) V2	主机分辨率缩放 75%（810p）
+Docked RRS 80% (720p) v2	主机分辨率缩放 80%（720p）
+Docked RRS 83% (900p)	主机分辨率缩放 83%（900p）
+Docked RRS 83% (900p) V2	主机分辨率缩放 83%（900p）
+Docked RRS 90% (810p) v2	主机分辨率缩放 90%（810p）
+Docked RRS 93% (1008p)	主机分辨率缩放 93%（1008p）
+Docked RRS 93% (1008p) V2	主机分辨率缩放 93%（1008p）
+Dynamic Resolution 30 FPS default	动态分辨率 30 帧（默认）
+Dynamic Resolution 45 FPS tweak	动态分辨率 45 帧（调整）
+Dynamic Resolution 60 FPS tweak	动态分辨率 60 帧（调整）
+EXP (5x)	经验（5x）
+Enemy is always on standby	敌人始终待机
+Enemy takes more damage	敌人受到更多伤害
+Energy Up Effect Boost	能量提升效果增强
+Energy is not reduced	能量不减少
+Free shopping	免费购物
+Gamerjin ★ a7251835 ★ Kaito B	Gamerjin ★ a7251835 ★ Kaito B
+HP does not reduce	生命不减少
+Hacking Speed Maximum	骇入速度最大
+Handheld 480p	掌机 480p
+Handheld 540p	掌机 540p
+Handheld 612p	掌机 612p
+Handheld 648p	掌机 648p
+Handheld RRS 100% (720p)	掌机分辨率缩放 100%（720p）
+Handheld RRS 100% (720p) V2	掌机分辨率缩放 100%（720p）
+Handheld RRS 50% (360p)	掌机分辨率缩放 50%（360p）
+Handheld RRS 50% (360p) V2	掌机分辨率缩放 50%（360p）
+Handheld RRS 67% (480p)	掌机分辨率缩放 67%（480p）
+Handheld RRS 67% (480p) V2	掌机分辨率缩放 67%（480p）
+Handheld RRS 75% (540p)	掌机分辨率缩放 75%（540p）
+Handheld RRS 75% (540p) V2	掌机分辨率缩放 75%（540p）
+Handheld RRS 85% (612p)	掌机分辨率缩放 85%（612p）
+Handheld RRS 85% (612p) V2	掌机分辨率缩放 85%（612p）
+Handheld RRS 90% (648p)	掌机分辨率缩放 90%（648p）
+Handheld RRS 90% (648p) V2	掌机分辨率缩放 90%（648p）
+Handheld RRS 95% (684p)	掌机分辨率缩放 95%（684p）
+Handheld RRS 95% (684p) V2	掌机分辨率缩放 95%（684p）
+Heart always full	心始终满
+Heart always full (No Miasma)	心始终满（无瘴气）
+Inf Adrenaline	无限肾上腺素
+Inf Adrenaline @arismendy64	无限肾上腺素 @arismendy64
+Inf Air	无限氧气
+Inf Air @arismendy64	无限氧气 @arismendy64
+Inf Health	无限生命
+Inf Health @arismendy64	无限生命 @arismendy64
+Inf Horse Stamina	无限马体力
+Inf Point	无限点数
+Inf Stamina	无限体力
+Inf Stamina @arismendy64	无限体力 @arismendy64
+Inf Toxicity	无限毒素
+Inf Toxicity @arismendy64	无限毒素 @arismendy64
+Inf. Battery	无限电池
+Inf. Durability	无限耐久
+Inf. Health	无限生命
+Inf. Item Usage (Eat)	无限物品使用（进食）
+Inf. Stamina	无限体力
+Infinite Air Jump	无限空中跳跃
+Infinite Health	无限生命
+Infinite Powers	无限 能力
+Infinite Rupies	无限 卢比
+Infinite Special Powers	无限 特殊能力
+Infinite Stamina	无限 体力
+Instant Charge Skill	瞬间蓄力技能
+Instant level 100	瞬间等级 100
+Invincible	无敌
+Invincible Off	无敌 关闭
+Item Multiplier (10x)	物品倍率（10x）
+Item Multiplier (2x)	物品倍率（2x）
+Item Multiplier (5x) ★	物品倍率 （5x）
+Key Item 9999	关键物品 9999
+Khuong Restore Code (Use after unchecking any cheats Above)	Khuong 还原代码（取消勾选上方任一金手指后使用）
+L+R+A To Recharge Master Sword	L+R+A 重新充能大师剑
+Main FOV 1 radian	主视野 1 弧度
+Main FOV Default (50 deg)	主视野默认（50 度）
+Materials Collected 98	材料已收集 98
+Max - Infinite Health	最大无限 生命
+Max - Infinite Stamina	最大无限 体力
+Max Adrenaline	最大肾上腺素
+Max Battery Capacity	最大电池上限
+Max Heart 40	最大心 40
+Max Hearts	最大心
+Max Item (highlight item and close inventory and reopen)	最大物品 （高亮物品后关闭背包再打开）
+Max Pod System LV (Effective when equipped)	最大舱系统等级（装备后生效）
+Max Pouch for Bow 14	弓袋上限 14
+Max Pouch for Shield 20	盾袋上限 20
+Max Pouch for Weapon 20	武器袋上限 20
+Max Stamina (3 rings)	最大体力（3 圈）
+Max ToxiCity	最大毒素
+Max Weapon LV (Effective when equipped)	最大武器等级（装备后生效）
+Money (5x)	金钱（5x）
+Moon Jump (Hold X)	月跳（按住 X）
+Moon Jump (Hold ZL+X)	月跳（按住 ZL+X）
+MoonJump (X) 2x Raise Speed(a7251835)	月跳（X）2x 提升速度（a7251835）
+MoonJump (X)★	月跳 （X）
+Moonjump B	月跳 B
+Moonjump R+B	月跳 R+B
+Moonjump v2 (Patjenova)	月跳 v2（Patjenova）
+Movement Speed 1.5x★	移动速度 1.5x
+Movement Speed 1x Reset)	移动速度 1x 重置
+Movement Speed 2x	移动速度 2x
+Movement Speed 2x Hold(B)(Eiffel ASM)	移动速度 2x 按住 B（Eiffel ASM）
+Movement Speed 3x	移动速度 3x
+Movement Speed Up 2x ★(Hold B)(Eiffel)	移动速度提升 2x （按住 B） （Eiffel）
+MovementForce Force 2x (B)	移动推力 2x（B）
+No Blood Moon Phase (Patjenova)★	无血月阶段 （Patjenova）
+No Fall Damage ★	无坠落伤害
+No ToxiCity	无毒素
+No Toxicity @arismendy64	无毒素 @arismendy64
+Not sure it is multiplier of what!	不确定是哪个倍率！
+Partner Quick Skills NO CD (no cooldown)	伙伴快速技能无冷却
+Partner Quick skills CD OFF	伙伴快速技能冷却 关闭
+Perfect Goldilocks Thermometer	完美适中温度计
+Remove Ancient Blade	移除古代刃
+Remove Big Hearty Radish	移除大颗生命萝卜
+Remove Fairy	移除妖精
+Remove Floating Stone	移除浮石
+Remove Golden Apple	移除金苹果
+Remove Silver Lynel Saber Horn	移除白银莱尼尔军刀角
+Remove Steering Stick	移除操纵杆
+Remove Travel Medallion	移除旅行勋章
+Remove all Armors	移除全部护甲
+Restore Code (Use after unchecking any cheats below)	还原代码（取消勾选下方任一金手指后使用）
+Rupee 999998	卢比 999998
+Rupees 99999999	卢比 99999999
+Saturation 100%	饱和度 100%
+Saturation 125%	饱和度 125%
+Saturation 150%	饱和度 150%
+Saturation 175%	饱和度 175%
+Saturation 200%	饱和度 200%
+Saturation 50%	饱和度 50%
+Saturation 75%	饱和度 75%
+Shield Durability Max	盾耐久最大
+Show all Koroks on the map	在地图上显示全部呀哈哈
+Skydive Mobility Up Effect Boost	俯冲移动提升效果增强
+Slip Resistance Effect Boost	防滑效果增强
+Slow Motion (ZL)	慢动作（ZL）
+Speed Move (ZR)	速度移动（ZR）
+Speed Up Effect Boost	速度提升效果增强
+Speed x1	速度 x1
+Speed x2 Hold B (Only When Running) No need to reactivate	速度 x2 按住 B（仅奔跑时，无需重新激活）
+Speed x4	速度 x4
+Speed x4 Hold B (Only When Running) No need to reactivate	速度 x4 按住 B（仅奔跑时，无需重新激活）
+Spider-Man Mode (No Falling While Climbing)★	蜘蛛侠模式（攀爬时不坠落）★
+Stamina always full	体力始终满
+Stealth Up Effect Boost	潜行效果增强
+Super Speed Up (Hold ZL+B)	超高速（按住 ZL+B）
+Swimming Effect Boost	游泳效果增强
+Swimming Speed 3x	游泳速度 3x
+Through the wall Hack ZL+A (Test, Glitched)	穿墙骇入 ZL+A（测试，异常）
+Toxicity level	毒素等级
+Travel Medallion Mark follows Red Mark	旅行勋章标记跟随红色标记
+Unlimited Amiibo Usage (off)	无限 Amiibo 使用（关闭）
+Unlimited Amiibo Usage (on)	无限 Amiibo 使用（开启）
+Weapon Durability Keep at lvl 2 Durability	武器耐久保持在 2 级耐久
+Weapon Durability Max	武器耐久最大
+Weapons with Status Projectile shots OFF	带状态武器的投射物 关闭
+Weapons with Status Projectile shots does not decrease	带状态武器的投射物 不减少
+ZL Walk Through Gate/Wall	ZL 穿门/穿墙
+ZL walk through gate	ZL 穿门
+Zonai Devices 888	左纳乌装置 888
+Zonai Devices 98	左纳乌装置 98
+all inggredients locked 9999	全部食材锁定 9999
+all ingredients locked 99	全部食材锁定 99
+all ingredients locked 999	全部食材锁定 999
+all ingredients locked OFF	全部食材锁定 关闭
+all items money blood stone locked 999	全部物品·金钱·血石锁定 999
+all items money blood stone locked 9999	全部物品·金钱·血石锁定 9999
+all items money blood stone locked 99999	全部物品·金钱·血石锁定 99999
+all items money blood stone locked 9999999	全部物品·金钱·血石锁定 9999999
+all items money blood stone locked 999999999	全部物品·金钱·血石锁定 999999999
+all items money blood stone locked OFF	全部物品·金钱·血石锁定 关闭
+ancient 10 percent	古代 10 %
+ancient 100 percent	古代 100 %
+ancient 100 percent OFF	古代 100 % 关闭
+appraise items fast	快速鉴定物品
+appraise items fast OFF	快速鉴定物品 关闭
+att speed multiplier OFF	攻击速度倍率 关闭
+att speed x2	攻击速度 x2
+att speed x3	攻击速度 x3
+att speed x4	攻击速度 x4
+att speed x8	攻击速度 x8
+auto retrieve	自动回收
+auto retrieve OFF	自动回收 关闭
+big mirror complete once unlock 150 lvls	大镜子完成一次解锁 150 级
+blood frag locked 500	血之碎片锁定 500
+blood frag locked 5000	血之碎片锁定 5000
+blood frag locked 50000	血之碎片锁定 50000
+blood frag locked OFF	血之碎片锁定 关闭
+crit dmg 100 percent OFF	暴击伤害提升 关闭
+crit dmg chance 100 percent	暴击几率 100%
+crit dmg chance 25 percent	暴击几率 25%
+crit dmg chance 50 percent	暴击几率 50%
+crit dmg chance 75 percent	暴击几率 75%
+crit dmg x mil up	暴击伤害 x百万
+crit dmg x thousand up	暴击伤害 x千
+crit dmg x up OFF	暴击伤害倍率 关闭
+crit dmg x1 up	暴击伤害 x1
+crit dmg x10 up	暴击伤害 x10
+crit dmg x15 up	暴击伤害 x15
+crit dmg x2 up	暴击伤害 x2
+crit dmg x20 up	暴击伤害 x20
+crit dmg x25 up	暴击伤害 x25
+crit dmg x3 up	暴击伤害 x3
+crit dmg x30 up	暴击伤害 x30
+crit dmg x5 up	暴击伤害 x5
+crit dmg x9 up	暴击伤害 x9
+en inf	敌人（能量）无限
+en inf OFF	敌人（能量）无限 关闭
+enchant items fast	快速附魔物品
+enchant items fast OFF	快速附魔物品 关闭
+exp x OFF	经验倍率 关闭
+exp x16	经验 x16
+exp x16777216	经验 x16777216
+exp x2	经验 x2
+exp x262144	经验 x262144
+exp x32	经验 x32
+exp x4	经验 x4
+exp x4096	经验 x4096
+exp x64	经验 x64
+exp x8	经验 x8
+gem make ingredients locked 99	宝石合成食材锁定 99
+gem make ingredients locked 999	宝石合成食材锁定 999
+gem make ingredients locked 9999	宝石合成食材锁定 9999
+gem make ingredients locked OFF	宝石合成食材锁定 关闭
+kana box do not deplete ingredients	卡纳箱不消耗食材
+kana box do not deplete ingredients OFF	卡纳箱不消耗食材 关闭
+kana box no delay	卡纳箱无延迟
+kana box no delay OFF	卡纳箱无延迟 关闭
+khuong ツ ★ Eiffel ★ Patjenova ★ TomSwitch	khuong ツ ★ Eiffel ★ Patjenova ★ TomSwitch
+lvl up MAX	等级提升最大
+mag items gain percent OFF	魔法物品获取 关闭
+mag items gain percent plus100000000percent	魔法物品获取 +100000000%
+mag items gain percent plus10000000percent	魔法物品获取 +10000000%
+mag items gain percent plus1000000percent	魔法物品获取 +1000000%
+mag items gain percent plus100000percent	魔法物品获取 +100000%
+mag items gain percent plus10000percent	魔法物品获取 +10000%
+mag items gain percent plus1000percent	魔法物品获取 +1000%
+mag items gain percent plus300percent	魔法物品获取 +300%
+make items fast	快速制作物品
+make items fast OFF	快速制作物品 关闭
+money gain x percent OFF	金钱获取倍率 关闭
+money gain x1000 percent	金钱获取 x1000%
+money gain x10000 percent	金钱获取 x10000%
+money gain x100000 percent	金钱获取 x100000%
+money gain x1000000 percent	金钱获取 x1000000%
+money gain x10000000 percent	金钱获取 x10000000%
+money gain x100000000 percent	金钱获取 x100000000%
+money gain x300 percent	金钱获取 x300%
+money locked 99999	金钱锁定 99999
+money locked 9999999	金钱锁定 9999999
+money locked 999999999	金钱锁定 999999999
+money locked OFF	金钱锁定 关闭
+moon temp m1 outside and In shrine	月温度 M1（室外与神庙内）
+moony temp m	月温度 M
+moony temp ma	月温度 MA
+mov speed OFF	移动速度 关闭
+mov speed x2	移动速度 x2
+mov speed x3	移动速度 x3
+mov speed x4	移动速度 x4
+mov speed x8	移动速度 x8
+other	其他
+pickup items range enlarge 10	拾取范围扩大 10
+pickup items range enlarge 100	拾取范围扩大 100
+pickup items range enlarge 1000	拾取范围扩大 1000
+pickup items range enlarge 10000	拾取范围扩大 10000
+pickup items range enlarge 100000	拾取范围扩大 100000
+pickup items range enlarge 1000000	拾取范围扩大 1000000
+pickup items range enlarge OFF	拾取范围扩大 关闭
+skill no cooldown	技能无冷却
+skill no cooldown OFF	技能无冷却 关闭
+storage limit up max 910	存储上限提升最大 910
+№ 1a Max Heart 40 (use after the 4th temple)	第 1a 最大心 40（第 4 个神庙后使用）
+№ 1b Max Heart 3 (Use in Temple of Time)	第 1b 最大心 3（时之神殿使用）
+№ 5a Weapon Durability Max	第 5a 武器耐久最大
+№ 5b Weapon Durability Keep 2	第 5b 武器耐久保持 2
+№ 5c Current Weapon Durability 99999	第 5c 当前武器耐久 99999
+№14a All Cooked Food 888	第14a 全部料理 888
+№14b All Cooked Food 1	第14b 全部料理 1
+№57a Armors set 1	第57a 护甲套装 1
+№57b Armors set 2	第57b 护甲套装 2
+№57c Armors set 3	第57c 护甲套装 3
+№57d Armors set 4	第57d 护甲套装 4
+№57e Armors set 5	第57e 护甲套装 5
+∞ Arrow Shot Burst (press B to cancel)	无限连射（按 B 取消）
+∞ Arrow's	无限箭
+∞ Battery ★	无限电池
+∞ Durability ★	无限耐久
+∞ Health ★	无限生命
+∞ Item Usage (Eat)	无限物品使用（进食）
+∞ Stamina ★	无限体力
+∞ Zonai device Use	无限左纳乌装置使用
+★ Battle ★	战斗
+★ Eiffel Additional Cheats ★ 	★ Eiffel 附加金手指 ★
+★ Equepment Spawn MOD's ★ will be Removed after Game restart 	★ 装备生成 MOD ★ 游戏重启后失效
+★ Inventory MOD's ★ 	背包 MOD's
+★ Quality Of Life ★	生活质量优化
+★ Resolution MOD's ★ 	分辨率 MOD's
+★ Speed MOD's ★	速度 MOD's
+四倍速度 按住ZL+B	四倍速度 按住ZL+B
+大师模式编码 (切换然后关闭)	大师模式编码 (切换然后关闭)
+当前弓变快	当前弓变快
+当前弓变成 5连击+5倍伤害	当前弓变成 5连击+5倍伤害
+当前弓变成 Great Eagle 	当前弓变成 大鹫
+当前弓变成 Twilight	当前弓变成 黄昏之光
+当前弓变成 光之弓 	当前弓变成 光之弓 
+当前弓变成 古代弓 	当前弓变成 古代弓 
+当前弓变成 格鲁特弓 	当前弓变成 格鲁特弓 
+当前弓箭伤害变成1000倍 	当前弓箭伤害变成1000倍 
+当前弓箭变快,伤害增加	当前弓箭变快,伤害增加
+当前弓箭变成999(进入装备界面重新装备生效)	当前弓箭变成999(进入装备界面重新装备生效)
+当前弓箭耐久最大	当前弓箭耐久最大
+当前武器伤害变成1000倍 	当前武器伤害变成1000倍 
+当前武器变成  999 小精灵	当前武器变成  999 小精灵
+当前武器变成  一击必杀剑 	当前武器变成  一击必杀剑 
+当前武器变成  旅人之剑 	当前武器变成  旅人之剑 
+当前武器变成  火焰杖 	当前武器变成  火焰杖 
+当前武器变成 999 古代 弹簧	当前武器变成 999 古代 弹簧
+当前武器变成 999 古代巨大核心	当前武器变成 999 古代巨大核心
+当前武器变成 999 古代核心	当前武器变成 999 古代核心
+当前武器变成 999 古代螺丝	当前武器变成 999 古代螺丝
+当前武器变成 999 古代轴	当前武器变成 999 古代轴
+当前武器变成 999 古代齿轮	当前武器变成 999 古代齿轮
+当前武器变成 999 木头	当前武器变成 999 木头
+当前武器变成 999 精力	当前武器变成 999 精力
+当前武器变成 999 颗心	当前武器变成 999 颗心
+当前武器变成 Beedle type:Npc	当前武器变成 贝尔（NPC）
+当前武器变成 Branli type:Npc	当前武器变成 布兰利（NPC）
+当前武器变成 Chuchu Jelly type:Item	当前武器变成 丘丘胶（物品）
+当前武器变成 Dinraal's Claw type:Item	当前武器变成 火龙之爪（物品）
+当前武器变成 Dinraal's Scale type:Item	当前武器变成 火龙之鳞（物品）
+当前武器变成 Electric Keese Wing type:Item	当前武器变成 电蝙蝠翅膀（物品）
+当前武器变成 Farosh's Claw type:Item	当前武器变成 雷龙之爪（物品）
+当前武器变成 Farosh's Scale type:Item	当前武器变成 雷龙之鳞（物品）
+当前武器变成 Fire Keese Wing type:Item	当前武器变成 火蝙蝠翅膀（物品）
+当前武器变成 Flint type:Item	当前武器变成 燧石（物品）
+当前武器变成 Goron Spice type:Item	当前武器变成 哥隆香料（物品）
+当前武器变成 Hearty Bass type:Item	当前武器变成 生命鲈鱼（物品）
+当前武器变成 Hestu 在克洛洛森林:Npc	当前武器变成 Hestu（克洛洛森林 NPC）
+当前武器变成 Ice Arrow type:Item	当前武器变成 冰箭（物品）
+当前武器变成 Ice Keese Wing type:Item	当前武器变成 冰蝙蝠翅膀（物品）
+当前武器变成 Jini 	当前武器变成 Jini 
+当前武器变成 Keese Eyeball type:Item	当前武器变成 蝙蝠眼珠（物品）
+当前武器变成 Kilton type:Npc	当前武器变成 基尔顿（NPC）
+当前武器变成 Lord of the Mountain type:Unknown	当前武器变成 山之王（未知）
+当前武器变成 Luminous Stone type:Item	当前武器变成 夜光石（物品）
+当前武器变成 Mighty Porgy type:Item	当前武器变成 大剑鲷鱼（物品）
+当前武器变成 Milk type:Item	当前武器变成 牛奶（物品）
+当前武器变成 Molduga Fin type:Item	当前武器变成 莫尔德拉格鳍（物品）
+当前武器变成 Molduga Guts type:Item	当前武器变成 莫尔德拉格内脏（物品）
+当前武器变成 Monster Extract type:Item	当前武器变成 怪物精华（物品）
+当前武器变成 Naydra's Claw type:Item	当前武器变成 冰龙之爪（物品）
+当前武器变成 Naydra's Scale type:Item	当前武器变成 冰龙之鳞（物品）
+当前武器变成 Octorok Eyeball type:Item	当前武器变成 章鱼眼珠（物品）
+当前武器变成 Red Lizalfos Tail type:Item	当前武器变成 红蜥蜴尾巴（物品）
+当前武器变成 Shard of Dinraal's Fang type:Item	当前武器变成 火龙之牙碎片（物品）
+当前武器变成 Shard of Dinraal's Horn type:Item	当前武器变成 火龙之角碎片（物品）
+当前武器变成 Shard of Farosh's Fang type:Item	当前武器变成 雷龙之牙碎片（物品）
+当前武器变成 Shard of Farosh's Horn type:Item	当前武器变成 雷龙之角碎片（物品）
+当前武器变成 Shard of Naydra's Fang type:Item	当前武器变成 冰龙之牙碎片（物品）
+当前武器变成 Shard of Naydra's Horn type:Item	当前武器变成 冰龙之角碎片（物品）
+当前武器变成 Shock Arrow type:Item	当前武器变成 电箭（物品）
+当前武器变成 Sidon type:Npc	当前武器变成 希多（NPC）
+当前武器变成 Smotherwing Butterfly type:Animal	当前武器变成 猎翼蝴蝶（动物）
+当前武器变成 Sneaky River Snail type:Item	当前武器变成 潜行河蜗牛（物品）
+当前武器变成 Spicy Pepper type:Item	当前武器变成 辣椒（物品）
+当前武器变成 Stalhorse	当前武器变成 骷髅马
+当前武器变成 Staminoka Bass type:Item	当前武器变成 精力鲈鱼（物品）
+当前武器变成 Star Fragment type:Item	当前武器变成 星星碎片（物品）
+当前武器变成 Stealthfin Trout type:Item	当前武器变成 潜行鳟鱼（物品）
+当前武器变成 Sunshroom type:Item	当前武器变成 向阳草（物品）
+当前武器变成 Swift Carrot type:Item	当前武器变成 迅捷胡萝卜（物品）
+当前武器变成 Swift Violet type:Item	当前武器变成 迅捷紫罗兰（物品）
+当前武器变成 Tabantha Wheat type:Item	当前武器变成 塔邦挞小麦（物品）
+当前武器变成 Wildberry type:Item	当前武器变成 野莓（物品）
+当前武器变成 Yellow Lizalfos Tail type:Item	当前武器变成 黄蜥蜴尾巴（物品）
+当前武器变成 Zant's 头盔 type:Armor	当前武器变成 赞特头盔（防具）
+当前武器变成 伊波拉	当前武器变成 伊波拉
+当前武器变成 佐拉盔甲	当前武器变成 佐拉盔甲
+当前武器变成 卢咪	当前武器变成 卢咪
+当前武器变成 古代刃锯	当前武器变成 古代刃锯
+当前武器变成 古代剑 	当前武器变成 古代剑 
+当前武器变成 古代弓	当前武器变成 古代弓
+当前武器变成 古代斧+	当前武器变成 古代斧+
+当前武器变成 古代矛	当前武器变成 古代矛
+当前武器变成 呀哈哈 type:Npc	当前武器变成 呀哈哈 type:Npc
+当前武器变成 大师剑 	当前武器变成 大师剑 
+当前武器变成 大鼓隆之剑	当前武器变成 大鼓隆之剑
+当前武器变成 山鹿	当前武器变成 山鹿
+当前武器变成 摩托车	当前武器变成 摩托车
+当前武器变成 林科狼	当前武器变成 林科狼
+当前武器变成 梅祖拉的面具	当前武器变成 梅祖拉的面具
+当前武器变成 汤勺	当前武器变成 汤勺
+当前武器变成 沙豹	当前武器变成 沙豹
+当前武器变成 沙鞋 type:Armor	当前武器变成 沙地靴（防具）
+当前武器变成 潜水头盔4	当前武器变成 潜水头盔4
+当前武器变成 潜水头盔5	当前武器变成 潜水头盔5
+当前武器变成 碎岩剑	当前武器变成 碎岩剑
+当前武器变成 米法的日记	当前武器变成 米法的日记
+当前武器变成 莫力布林棒	当前武器变成 莫力布林棒
+当前武器变成 莱尼尔 	当前武器变成 莱尼尔 
+当前武器变成 财宝箱	当前武器变成 财宝箱
+当前武器变成 酥麻蘑菇 	当前武器变成 酥麻蘑菇 
+当前武器变成 金卢比	当前武器变成 金卢比
+当前武器变成 铁盒	当前武器变成 铁盒
+当前武器变成 雷电王冠	当前武器变成 雷电王冠
+当前武器变成 风刃	当前武器变成 风刃
+当前武器变成Bliz rod 	当前武器变成Bliz rod 
+当前武器耐久最大	当前武器耐久最大
+当前盾变成 兽王盾 	当前盾变成 兽王盾 
+当前盾变成 兽神盾	当前盾变成 兽神盾
+当前盾变成 古代盾 	当前盾变成 古代盾 
+当前盾牌伤害变成1000倍	当前盾牌伤害变成1000倍
+当前盾牌耐久最大	当前盾牌耐久最大
+心心最大值	心心最大值
+恢复1倍速度	恢复1倍速度
+按住 R+L+A 重新充能大师剑	按住 R+L+A 重新充能大师剑
+无限刷Amiibo-关闭	无限刷Amiibo-关闭
+无限刷Amiibo-开启	无限刷Amiibo-开启
+无限生命	无限生命
+无限精力	无限精力
+无限蓄力	无限蓄力
+超级跳 按住R+B	超级跳 按住R+B
+超级跳 按住ZL+X	超级跳 按住ZL+X
+  MoonJump  Hover (TomSwitch)★	  月跳  悬停 （TomSwitch）
+3. Inf. Stamina (Use Only For Master Sword Quest)	无限体力（仅限大师剑任务）
+1c L.R for custom arguments	注1c：L/R 选择自定义强化插件

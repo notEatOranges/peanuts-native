@@ -33,12 +33,12 @@ final class SkipNotice {
 
     /** The notice for a device without mesh shading: honest about the cause, no driver advice */
     static String textNoMesh(int percent) {
-        return "This GPU has no mesh shading, so some models are missing from the picture (" + percent + " % of draws skipped). Another GPU driver may not change this.";
+        return "此 GPU 不支持网格着色，部分模型因此未能显示（" + percent + " % 的绘制被跳过）。更换其他 GPU 驱动可能也无法改变这一点。";
     }
 
     /** The notice: what is wrong, where to change it, and the driver in use now (null or empty = the system's) */
     static String text(int percent, String driver) {
-        String d = driver == null || driver.isEmpty() ? "System" : driver;
-        return "Part of the picture is not drawn on this GPU driver (" + percent + " % of draws skipped). Another driver may draw it: Settings › GPU driver, or this game's Game settings. Driver now: " + d + ".";
+        String d = driver == null || driver.isEmpty() ? "系统" : driver;
+        return "部分画面在此 GPU 驱动上未能绘制（" + percent + " % 的绘制被跳过）。换用其他驱动或许能画出这些内容：设置 › GPU 驱动，或本游戏的「游戏设置」。当前驱动： " + d + ".";
     }
 }

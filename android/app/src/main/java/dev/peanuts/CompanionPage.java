@@ -27,6 +27,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Map;
 
+import dev.peanuts.ui.UiFont;
+
 /**
  * The companion page: CompanionPresentation shows it on the second display, CompanionScreen on the built-in one when Swap screens moved the game to the other
  * (dev.peanuts.Screens), CompanionDialog over the game, and CompanionBeside beside it on one screen (there in a SurfaceView of its own: see PageSurface). With a companion package loaded, the host's DSMod runtime rasterises the page and this shows it as a bitmap, scaled to
@@ -95,8 +97,8 @@ final class CompanionPage {
         textRoot.setGravity(Gravity.CENTER_HORIZONTAL);
         textRoot.setPadding(32, 48, 32, 32);
         textRoot.setBackgroundColor(Color.rgb(0x14, 0x12, 0x0c));
-        textRoot.addView(text("Peanuts Native", 30, Color.rgb(0xff, 0xd9, 0x5a), Typeface.DEFAULT_BOLD));
-        textRoot.addView(text(gameName, 22, Color.WHITE, Typeface.DEFAULT));
+        textRoot.addView(text("Peanuts Native", 30, Color.rgb(0xff, 0xd9, 0x5a), UiFont.bold(getContext())));
+        textRoot.addView(text(gameName, 22, Color.WHITE, UiFont.face(getContext(), 400)));
         values = text("", 18, Color.LTGRAY, Typeface.MONOSPACE);
         values.setGravity(Gravity.START);
         textRoot.addView(values);
@@ -170,7 +172,7 @@ final class CompanionPage {
         if (++pollTick % (TEXT_POLL_MS / POLL_MS) == 0 || values.length() == 0) {
             Map<String, String> v = Bridge.values();
             StringBuilder sb = new StringBuilder();
-            if (v.isEmpty()) sb.append("waiting for the host…");
+            if (v.isEmpty()) sb.append("正在等待主机…");
             for (Map.Entry<String, String> e : v.entrySet()) sb.append(String.format("%-12s %s\n", e.getKey(), e.getValue()));
             values.setText(sb.toString());
         }

@@ -9,7 +9,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 /**
- * Play-time wiring for {@link ModStore} (DESIGN-MODS.md "Launch hook"/"Cheats"): called from {@code GameActivity.start()}'s env assembly, once per
+ * Play-time wiring for {@link ModStore} (DESIGN-MODS.md "Launch hook"/"金手指"): called from {@code GameActivity.start()}'s env assembly, once per
  * launch, to turn the enabled mods into the two env lines the host already understands — no new host mechanism, both already exist and are tested
  * (dm/host/tests/t_fs.c "base + overlay" for the overlay; dm/host/hle_cheats.c's own build-ID scan for cheats):
  * <ul>
@@ -23,14 +23,14 @@ import java.util.List;
  *     enabled mod's file winning a same-named collision.</li>
  * </ul>
  * Only "files"-kind content (romfs, cheats) is ever wired here. A "code" mod's exefs/exefs_patches never reach the normal build's process at
- * all — {@link ModStore#needsBuild} is what the Mods section (dev.peanuts.settings.ModsSection) reads to offer "Build with mods" instead of pretending the code ran.
+ * all — {@link ModStore#needsBuild} is what the Mods section (dev.peanuts.settings.ModsSection) reads to offer "构建含 Mod 版本" instead of pretending the code ran.
  */
 public final class ModRuntime {
     private ModRuntime() {}
 
     /** A game's mods folder: <game home>/mods, beside its .nup (owner, 2026-11-13: mods next to the game's build): <build folder>/<title ID>/mods for a
      *  game in a build folder, <game folder>/<Name>/mods beside the .nup and <title ID>-work otherwise */
-    public static File modsRoot(File gameHome) { return new File(gameHome, "mods"); }
+    public static File modsRoot(File gameHome) { return new File(gameHome, "Mod"); }
 
     /** The game home its mods go in: the built game's folder (the .nup's, or a dump folder itself); before the first build, where the build will put
      *  it: the build folder's <title ID> when one is set, else the planned folder beside the dump (LibraryScanner.Title.home) */

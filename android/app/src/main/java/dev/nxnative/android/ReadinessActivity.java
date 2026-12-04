@@ -67,7 +67,7 @@ public final class ReadinessActivity extends Activity {
         frame.setBackgroundColor(Ui.col(this, R.color.bn_bg));
         setContentView(frame);
         LinearLayout content = Ui.page(this, frame, 640);   // the same gutter, width and header as the launcher's pages
-        content.addView(Ui.header(this, Ui.back(this, v -> leave()), "Readiness check", null));
+        content.addView(Ui.header(this, Ui.back(this, v -> leave()), "就绪检查", null));
         // The verdict: a mark, one line, the counts; then Run again and the report. Each check below shows its details on a tap (failures and warnings open)
         LinearLayout top = Ui.add(content, Ui.card(this), 16);
         LinearLayout vr = Ui.row(this);
@@ -78,17 +78,17 @@ public final class ReadinessActivity extends Activity {
         LinearLayout vc = new LinearLayout(this);
         vc.setOrientation(LinearLayout.VERTICAL);
         vc.setPadding(Ui.dp(this, 14), 0, 0, 0);
-        verdict = Ui.heading(this, "Checking…");
+        verdict = Ui.heading(this, "正在检查…");
         vc.addView(verdict);
         summary = Ui.small(this, "");
         vc.addView(summary);
         vr.addView(vc, Ui.weight());
         top.addView(vr);
         setMark(-1);
-        Button share = Ui.button(this, "Share", Ui.Kind.TONAL, v -> share());
+        Button share = Ui.button(this, "分享", Ui.Kind.TONAL, v -> share());
         share.setOnLongClickListener(v -> { copy(this, report); return true; });
-        Ui.add(top, Ui.pair(this, Ui.button(this, "Run again", Ui.Kind.TONAL, v -> run()), share), 16);
-        Ui.add(top, Ui.button(this, "Copy report", Ui.Kind.QUIET, v -> copy(this, report)), 6, Ui.wrap());
+        Ui.add(top, Ui.pair(this, Ui.button(this, "再次运行", Ui.Kind.TONAL, v -> run()), share), 16);
+        Ui.add(top, Ui.button(this, "复制报告", Ui.Kind.QUIET, v -> copy(this, report)), 6, Ui.wrap());
         list = Ui.add(content, new LinearLayout(this), 0);
         list.setOrientation(LinearLayout.VERTICAL);
         try {
@@ -109,7 +109,7 @@ public final class ReadinessActivity extends Activity {
     private void run() {
         if (running) return;
         running = true;
-        verdict.setText("Checking…");
+        verdict.setText("正在检查…");
         summary.setText("");
         setMark(-1);
         Context app = getApplicationContext();
@@ -151,10 +151,10 @@ public final class ReadinessActivity extends Activity {
         List<Readiness.Check> phone = phoneChecks(c);
         GpuDriver.Info d = GpuDriver.selected(c);
         List<Readiness.Check> gpu = new ArrayList<>();
-        gpu.add(new Readiness.Check("GPU and driver", stale ? Readiness.Status.WARNING : f.containsKey("gpu.name") ? Readiness.Status.INFO : f.containsKey("error") ? Readiness.Status.FAIL : Readiness.Status.WARNING, Readiness.gpu(f)
-                + (stale ? ". The GPU driver was changed while this screen was open: leave it and open it again to check the new one." : ""), "driver"));
-        gpu.add(new Readiness.Check("GPU driver picked", Readiness.Status.INFO, (d == null ? "System" : d.label()) + " (Settings › GPU driver).", "driver"));
-        r.sections.add(new Section("This phone", phone));
+        gpu.add(new Readiness.Check("GPU 与驱动", stale ? Readiness.Status.WARNING : f.containsKey("gpu.name") ? Readiness.Status.INFO : f.containsKey("error") ? Readiness.Status.FAIL : Readiness.Status.WARNING, Readiness.gpu(f)
+                + (stale ? "。此屏幕打开期间更换过 GPU 驱动：请退出并重新打开本屏幕以检查新驱动。" : ""), "driver"));
+        gpu.add(new Readiness.Check("所选 GPU 驱动", Readiness.Status.INFO, (d == null ? "系统" : d.label()) + " （设置 › GPU 驱动）。", "driver"));
+        r.sections.add(new Section("本机", phone));
         r.sections.add(new Section("GPU", gpu));
         StringBuilder rep = new StringBuilder(header(c, null)).append('\n');
         int fails = 0, warns = 0;
@@ -172,11 +172,11 @@ public final class ReadinessActivity extends Activity {
                 // This screen probes the main screen's driver only (the driver opens once a process, vka_driver_open): a game with another driver of its own is
                 // checked on that one when it starts, and that check can differ from this screen's
                 GpuDriver.Info g = GpuDriver.selected(c, p.titleId);
-                String gl = g == null ? "System" : g.label(), ml = d == null ? "System" : d.label();
+                String gl = g == null ? "系统" : g.label(), ml = d == null ? "系统" : d.label();
                 boolean same = g == null ? d == null : d != null && g.dir.equals(d.dir);
-                l.add(same ? new Readiness.Check("Its own GPU driver", Readiness.Status.INFO, gl + ", the one this screen checked.", "driver")
-                        : new Readiness.Check("Its own GPU driver", Readiness.Status.WARNING, "This game uses its own GPU driver, " + gl + "; this screen checked " + ml
-                                + ". The check before the game starts uses the game's driver, and its result can differ from this one.", "driver"));
+                l.add(same ? new Readiness.Check("游戏自带的 GPU 驱动", Readiness.Status.INFO, gl + "，即本页面检查的那一个。", "driver")
+                        : new Readiness.Check("游戏自带的 GPU 驱动", Readiness.Status.WARNING, "此游戏使用自己的 GPU 驱动 " + gl + "；本页面检查的是 " + ml
+                                + "。游戏启动前的检查使用游戏自己的驱动，结果可能与本页不同。", "driver"));
             }
             String name = p.titleId;   // a game is named as the user's dump names it (its card), else by its title ID
             for (Game g : added) if (g.titleId.equals(p.titleId)) { name = g.name; break; }
@@ -184,22 +184,22 @@ public final class ReadinessActivity extends Activity {
             r.sections.add(new Section(name, l));
             boolean fail = Readiness.any(l, Readiness.Status.FAIL), warn = Readiness.any(l, Readiness.Status.WARNING);
             if (fail) fails++; else if (warn) warns++;
-            rep.append("-- game ").append(p.titleId).append(" --\n");
+            rep.append("-- 游戏 ").append(p.titleId).append(" --\n");
             for (Readiness.Check x : l) rep.append(x).append('\n');
             rep.append(advanced(c, p.titleId, true));   // the game's own Advanced rows
         }
         String last = lastReports(c);
         if (!last.isEmpty()) rep.append(last);
-        rep.append("-- facts --\n");
+        rep.append("-- 详细参数 --\n");
         for (Map.Entry<String, String> e : f.entrySet()) rep.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         r.report = rep.toString();
         int phoneFails = Readiness.of(phone, Readiness.Status.FAIL).size();
         int phoneWarns = Readiness.of(phone, Readiness.Status.WARNING).size();
         r.level = fails > 0 || phoneFails > 0 ? 2 : warns > 0 ? 1 : 0;
-        r.verdict = r.level == 2 ? "Not ready" : r.level == 1 ? "Ready, with limits" : "Ready";
-        r.summary = r.level == 2 ? (fails > 0 ? fails + (fails == 1 ? " game lacks" : " games lack") + " what it needs" : "") + (fails > 0 && phoneFails > 0 ? "; " : "")
-                + (phoneFails > 0 ? phoneFails + " phone problem" + (phoneFails == 1 ? "" : "s") : "") + "."
-                : r.level == 1 ? warns + (warns == 1 ? " game runs" : " games run") + " with less here." : phoneWarns > 0 ? "Every game's needs are met; see the warnings below." : "Every game's needs are met.";
+        r.verdict = r.level == 2 ? "未就绪" : r.level == 1 ? "就绪，但有限制" : "就绪";
+        r.summary = r.level == 2 ? (fails > 0 ? fails + (fails == 1 ? " 个游戏缺少" : " 个游戏缺少") + " 所需的条件" : "") + (fails > 0 && phoneFails > 0 ? "; " : "")
+                + (phoneFails > 0 ? phoneFails + " 个手机问题" + (phoneFails == 1 ? "" : "s") : "") + "."
+                : r.level == 1 ? warns + (warns == 1 ? " 个游戏在此" : " 个游戏在此") + "以降级状态运行。" : phoneWarns > 0 ? "所有游戏的需求都已满足；请查看下方的警告。" : "所有游戏的需求都已满足。";
         return r;
     }
 
@@ -268,9 +268,9 @@ public final class ReadinessActivity extends Activity {
 
     private static String fixLabel(String fix) {
         switch (fix) {
-            case "driver": return "Pick a GPU driver";
-            case "access": return "Allow file access";
-            default: return "Open the app's settings";
+            case "driver": return "选择 GPU 驱动";
+            case "access": return "允许文件访问";
+            default: return "打开应用设置";
         }
     }
 
@@ -290,14 +290,14 @@ public final class ReadinessActivity extends Activity {
     }
 
     private void share() {
-        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "nxnative readiness report").putExtra(Intent.EXTRA_TEXT, report);
-        startActivity(Intent.createChooser(send, "Share the readiness report"));
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "nxnative 就绪检查报告").putExtra(Intent.EXTRA_TEXT, report);
+        startActivity(Intent.createChooser(send, "分享就绪检查报告"));
     }
 
     static void copy(Context c, String text) {
         ClipboardManager cm = c.getSystemService(ClipboardManager.class);
-        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Readiness report", text));
-        Toast.makeText(c, "Readiness report copied", Toast.LENGTH_SHORT).show();
+        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("就绪检查报告", text));
+        Toast.makeText(c, "已复制就绪检查报告", Toast.LENGTH_SHORT).show();
     }
 
     // ---- What the launcher knows without Vulkan (shared with GameActivity) ----
@@ -319,38 +319,38 @@ public final class ReadinessActivity extends Activity {
         if (PickedNup.is(c, g.gameDir)) {   // a .nup used where it is: read through the picker's permission, no All files access needed
             try {
                 Nup n = Nup.open(f);
-                return new Readiness.Check("Game files", Readiness.Status.PASS, f.getName() + ": a .nup used where it is (picked with the file picker; " + n.packages.size()
-                        + " packages, its table of contents checked). It needs no All files access.", null);
+                return new Readiness.Check("游戏文件", Readiness.Status.PASS, f.getName() + ": a .nup used where it is (picked with the file picker; " + n.packages.size()
+                        + " 个包，已检查其内容目录）。不需要所有文件访问权限。", null);
             } catch (IOException e) {
-                return new Readiness.Check("Game files", Readiness.Status.FAIL, e instanceof PickedNup.Lost ? GameFile.goneText(f.getName()) + " (its card's button picks it.)"
-                        : f.getName() + " cannot be used: " + e.getMessage(), null);
+                return new Readiness.Check("游戏文件", Readiness.Status.FAIL, e instanceof PickedNup.Lost ? GameFile.goneText(f.getName()) + " （其卡片上的按钮可重新选取它。）"
+                        : f.getName() + " 无法使用：" + e.getMessage(), null);
             }
         }
         if (GameFile.gone(f.exists(), Environment.isExternalStorageManager() || CopyPlan.inApp(AppStorage.root(c), g.gameDir)))
-            return new Readiness.Check("Game files", Readiness.Status.FAIL, GameFile.goneText(f.getName()) + " (" + f + "; its card's button picks it.)", null);
+            return new Readiness.Check("游戏文件", Readiness.Status.FAIL, GameFile.goneText(f.getName()) + " (" + f + "；其卡片上的按钮可重新选取它。）", null);
         if (Nup.isNup(f)) {
             try {
                 Nup n = Nup.open(f);
                 StringBuilder s = new StringBuilder();
                 for (Nup.Pkg p : n.packages) s.append(s.length() == 0 ? "" : ", ").append(p.selector() != null ? p.selector() : "kind " + p.kind);
-                return new Readiness.Check("Game files", Readiness.Status.PASS, f + ": a .nup that reads and checks (" + s + ").", null);
+                return new Readiness.Check("游戏文件", Readiness.Status.PASS, f + ": a .nup that reads and checks (" + s + ").", null);
             } catch (IOException e) {
-                return new Readiness.Check("Game files", Readiness.Status.FAIL, f + " cannot be used: " + e.getMessage(), f.canRead() ? null : "access");
+                return new Readiness.Check("游戏文件", Readiness.Status.FAIL, f + " 无法使用：" + e.getMessage(), f.canRead() ? null : "access");
             }
         }
-        if (!f.isDirectory() || !f.canRead()) return new Readiness.Check("Game files", Readiness.Status.FAIL, f + " is not a folder this app can read.", "access");
-        if (Pack.npdmOf(f) == null) return new Readiness.Check("Game files", Readiness.Status.FAIL, f + " has no main.npdm (base/exefs/, updates/<version>/exefs/ or exefs/).", null);
-        return new Readiness.Check("Game files", Readiness.Status.PASS, f + ": a folder that reads.", null);
+        if (!f.isDirectory() || !f.canRead()) return new Readiness.Check("游戏文件", Readiness.Status.FAIL, f + " 不是本应用可读取的文件夹。", "access");
+        if (Pack.npdmOf(f) == null) return new Readiness.Check("游戏文件", Readiness.Status.FAIL, f + " 没有 main.npdm（base/exefs/、updates/<version>/exefs/ 或 exefs/）。", null);
+        return new Readiness.Check("游戏文件", Readiness.Status.PASS, f + "：可正常读取的文件夹。", null);
     }
 
     /** The report's first lines: the build, the phone, Android, and the game when there is one */
     static String header(Context c, String game) {
-        return "nxnative readiness report: " + Prefs.buildTag(c) + "\nSigner: " + Prefs.signerId(c) + " (SHA-256 of the signing certificate, first 16 hex digits)\nPhone: " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL + "), Android "
-                + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0] + (game == null ? "" : "\nGame: " + game);
+        return "nxnative 就绪检查报告：" + Prefs.buildTag(c) + "\n签名者：" + Prefs.signerId(c) + " (SHA-256 of the signing certificate, first 16 hex digits)\nPhone: " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.SOC_MANUFACTURER + " " + Build.SOC_MODEL + "），Android "
+                + Build.VERSION.RELEASE + "（SDK " + Build.VERSION.SDK_INT + "), " + Build.SUPPORTED_ABIS[0] + (game == null ? "" : "\n游戏：" + game);
     }
 
     /**
-     * The report's "Settings changed from the defaults" block (the same words as the run log's digest): the Advanced rows set, for every game (titleId null) or the
+     * The report's "与默认值不同的设置" block (the same words as the run log's digest): the Advanced rows set, for every game (titleId null) or the
      * game's own (gameOnly: the global ones are in the first block); values as the run log prints them (paths and secrets redacted). "none" once, by the first block
      */
     static String advanced(Context c, String titleId, boolean gameOnly) {
@@ -358,11 +358,11 @@ public final class ReadinessActivity extends Activity {
         List<String> rows = new ArrayList<>();
         for (Map.Entry<String, String[]> e : AdvancedSettings.active(c, titleId, null).entrySet()) {
             if (gameOnly && !"game".equals(e.getValue()[1])) continue;
-            rows.add(e.getKey() + "=" + AdvancedTable.redact(e.getKey(), e.getValue()[0]) + " (Advanced, " + e.getValue()[1] + ")");
+            rows.add(e.getKey() + "=" + AdvancedTable.redact(e.getKey(), e.getValue()[0]) + "（高级，" + e.getValue()[1] + ")");
         }
         if (gameOnly && rows.isEmpty()) return "";   // "none" is said once, by the first block
-        s.append("-- Settings changed from the defaults").append(titleId == null ? " (every game)" : " (this game)");
-        if (rows.isEmpty()) return s.append(": none --\n").toString();
+        s.append("-- 相对默认值有改动的设置").append(titleId == null ? " （所有游戏）" : " （此游戏）");
+        if (rows.isEmpty()) return s.append("：无 --\n").toString();
         s.append(" (").append(rows.size()).append(") --\n");
         for (String r : rows) s.append(r).append('\n');
         return s.toString();
@@ -379,7 +379,7 @@ public final class ReadinessActivity extends Activity {
                 String t = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
                 String first = t.contains("\n[") ? t.substring(t.indexOf("\n[") + 1) : t;
                 int end = first.indexOf("-- facts --");
-                s.append("-- last start of ").append(p.titleId).append(" (").append(DateUtils.getRelativeTimeSpanString(f.lastModified())).append(") --\n")
+                s.append("-- 上次启动：").append(p.titleId).append(" (").append(DateUtils.getRelativeTimeSpanString(f.lastModified())).append(") --\n")
                         .append(end >= 0 ? first.substring(0, end) : first);
             } catch (IOException ignored) { /* left out */ }
         }
@@ -389,29 +389,29 @@ public final class ReadinessActivity extends Activity {
     private static List<Readiness.Check> phoneChecks(Context c) {
         List<Readiness.Check> l = new ArrayList<>();
         boolean arm64 = java.util.Arrays.asList(Build.SUPPORTED_64_BIT_ABIS).contains("arm64-v8a");
-        l.add(new Readiness.Check("Phone", arm64 ? Readiness.Status.PASS : Readiness.Status.FAIL,
-                Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + (arm64 ? ", 64-bit ARM" : ": not a 64-bit ARM phone, which the app needs"), null));
+        l.add(new Readiness.Check("手机", arm64 ? Readiness.Status.PASS : Readiness.Status.FAIL,
+                Build.MANUFACTURER + " " + Build.MODEL + "，Android " + Build.VERSION.RELEASE + (arm64 ? "，64 位 ARM" : "：不是本应用所需的 64 位 ARM 手机"), null));
         ActivityManager am = c.getSystemService(ActivityManager.class);
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(m);
-        l.add(new Readiness.Check("Memory", Readiness.Status.INFO, String.format(Locale.ROOT, "%.1f GiB as Android reports it (less than the label), %.1f GiB free now%s.",
-                m.totalMem / (double) (1L << 30), m.availMem / (double) (1L << 30), m.lowMemory ? ", which Android counts as low" : ""), null));
+        l.add(new Readiness.Check("内存", Readiness.Status.INFO, String.format(Locale.ROOT, "Android 报告的内存为 %.1f GiB（低于标称值），当前可用 %.1f GiB%s。",
+                m.totalMem / (double) (1L << 30), m.availMem / (double) (1L << 30), m.lowMemory ? "，Android 将其视为内存偏低" : ""), null));
         boolean access = Environment.isExternalStorageManager();
-        l.add(new Readiness.Check("All files access", access ? Readiness.Status.PASS : Readiness.Status.WARNING,   // games copied into the app (GameCopy) run without it
-                access ? "Granted." : "Not granted: the app reads .nup files picked with the file picker and dump folders copied into it, not a dump folder elsewhere "
-                        + "on the phone.", "access"));
+        l.add(new Readiness.Check("所有文件访问", access ? Readiness.Status.PASS : Readiness.Status.WARNING,   // games copied into the app (GameCopy) run without it
+                access ? "已授予。" : "未授予：本应用读取通过文件选择器选取的 .nup 文件和复制进来的转储文件夹，不读取"
+                        + "手机上其他位置的转储文件夹。", "access"));
         try {
             File ext = c.getExternalFilesDir(null);
             long free = new StatFs((ext != null ? ext : c.getFilesDir()).getPath()).getAvailableBytes();
             double gb = free / 1e9;
-            l.add(new Readiness.Check("Free storage", gb >= 10 ? Readiness.Status.PASS : Readiness.Status.WARNING, String.format(Locale.ROOT, "%.1f GB free%s", gb,
-                    gb >= 10 ? "." : ": a game's pack takes several GB."), null));
+            l.add(new Readiness.Check("剩余存储", gb >= 10 ? Readiness.Status.PASS : Readiness.Status.WARNING, String.format(Locale.ROOT, "剩余 %.1f GB%s", gb,
+                    gb >= 10 ? "." : "：一个游戏的包要占数 GB 空间。"), null));
         } catch (IllegalArgumentException e) { /* no such folder: left out */ }
         UsageStatsManager us = c.getSystemService(UsageStatsManager.class);
-        if (am.isBackgroundRestricted()) l.add(new Readiness.Check("Battery", Readiness.Status.WARNING, "Battery use is Restricted: Android may stop the app in the background.", "app"));
+        if (am.isBackgroundRestricted()) l.add(new Readiness.Check("电池", Readiness.Status.WARNING, "电池用量被设为「受限」：Android 可能会在后台停止本应用。", "app"));
         else if (us != null && us.getAppStandbyBucket() == UsageStatsManager.STANDBY_BUCKET_RESTRICTED)
-            l.add(new Readiness.Check("Battery", Readiness.Status.WARNING, "The app is in Android's restricted standby group: it may be stopped in the background.", "app"));
-        else l.add(new Readiness.Check("Battery", Readiness.Status.PASS, "No restriction.", null));
+            l.add(new Readiness.Check("电池", Readiness.Status.WARNING, "本应用处于 Android 的受限待机分组：可能会在后台被停止。", "app"));
+        else l.add(new Readiness.Check("电池", Readiness.Status.PASS, "无限制。", null));
         // The game's process (:game) as Android remembers its ends: the newest, and kills for memory in the last 7 days
         try {
             List<ApplicationExitInfo> exits = am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 0);
@@ -421,20 +421,20 @@ public final class ReadinessActivity extends Activity {
                 if (lastGame == null || e.getTimestamp() > lastGame.getTimestamp()) lastGame = e;
                 if (e.getTimestamp() >= since && memoryKill(e)) { kills++; lastKill = Math.max(lastKill, e.getTimestamp()); }
             }
-            if (lastGame == null) l.add(new Readiness.Check("Last game exit", Readiness.Status.INFO, "No game has run yet.", null));
+            if (lastGame == null) l.add(new Readiness.Check("上次游戏退出", Readiness.Status.INFO, "尚未运行过任何游戏。", null));
             else {
                 CharSequence when = DateUtils.getRelativeTimeSpanString(lastGame.getTimestamp(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
                 int why = lastGame.getReason();
                 boolean normal = why == ApplicationExitInfo.REASON_EXIT_SELF || why == ApplicationExitInfo.REASON_USER_REQUESTED || why == ApplicationExitInfo.REASON_USER_STOPPED;
-                String what = memoryKill(lastGame) ? "stopped by Android for memory" : why == ApplicationExitInfo.REASON_CRASH || why == ApplicationExitInfo.REASON_CRASH_NATIVE ? "crashed"
-                        : why == ApplicationExitInfo.REASON_ANR ? "stopped responding" : normal ? "ended normally" : "ended (" + exitName(why) + ")";
+                String what = memoryKill(lastGame) ? "被 Android 因内存不足而终止" : why == ApplicationExitInfo.REASON_CRASH || why == ApplicationExitInfo.REASON_CRASH_NATIVE ? "崩溃退出"
+                        : why == ApplicationExitInfo.REASON_ANR ? "停止响应" : normal ? "正常结束" : "结束（" + exitName(why) + ")";
                 String desc = lastGame.getDescription();
-                l.add(new Readiness.Check("Last game exit", normal ? Readiness.Status.PASS : Readiness.Status.WARNING, "The last game " + what + ", " + when + (desc != null && !desc.isEmpty() && !normal ? " (" + desc + ")" : "")
-                        + (normal ? "." : ". Settings › Share log sends its log."), null));
+                l.add(new Readiness.Check("上次游戏退出", normal ? Readiness.Status.PASS : Readiness.Status.WARNING, "上一个游戏 " + what + "，" + when + (desc != null && !desc.isEmpty() && !normal ? " (" + desc + ")" : "")
+                        + (normal ? "." : "。可在设置 › 分享日志中发送其日志。"), null));
             }
-            if (kills > 0) l.add(new Readiness.Check("Memory kills", Readiness.Status.WARNING, kills + (kills == 1 ? " game was" : " games were") + " stopped for memory in the last 7 days, the last "
-                    + DateUtils.getRelativeTimeSpanString(lastKill, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS) + ". Close other apps before playing.", null));
-            else l.add(new Readiness.Check("Memory kills", Readiness.Status.PASS, "None in the last 7 days.", null));
+            if (kills > 0) l.add(new Readiness.Check("内存不足终止", Readiness.Status.WARNING, kills + (kills == 1 ? " 个游戏曾" : " 个游戏曾") + "因内存不足在过去 7 天内被终止，最近一次在 "
+                    + DateUtils.getRelativeTimeSpanString(lastKill, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS) + "。游玩前请关闭其他应用。", null));
+            else l.add(new Readiness.Check("内存不足终止", Readiness.Status.PASS, "过去 7 天内没有。", null));
         } catch (RuntimeException e) { /* not available on this phone: left out */ }
         if (GameActivity.testApp()) {   // the test app's switches (env.txt): a report says which were on
             File env = new File(c.getExternalFilesDir(null), "env.txt");
@@ -442,7 +442,7 @@ public final class ReadinessActivity extends Activity {
             try {
                 if (env.isFile()) for (String kv : GameActivity.envLines(new String(Files.readAllBytes(env.toPath()), StandardCharsets.UTF_8))) keys.add(kv.substring(0, kv.indexOf('=')).trim());
             } catch (IOException | SecurityException e) { keys.add("(env.txt unreadable)"); }
-            l.add(new Readiness.Check("Diagnostic switches", Readiness.Status.INFO, keys.isEmpty() ? "None in env.txt." : "On in env.txt: " + String.join(", ", keys) + ".", null));
+            l.add(new Readiness.Check("诊断开关", Readiness.Status.INFO, keys.isEmpty() ? "env.txt 中没有开关。" : "env.txt 中已开启：" + String.join("、", keys) + "。", null));
         }
         return l;
     }
@@ -456,12 +456,12 @@ public final class ReadinessActivity extends Activity {
 
     private static String exitName(int reason) {
         switch (reason) {
-            case ApplicationExitInfo.REASON_SIGNALED: return "a signal";
-            case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return "too many resources";
-            case ApplicationExitInfo.REASON_FREEZER: return "frozen in the background";
+            case ApplicationExitInfo.REASON_SIGNALED: return "因信号终止";
+            case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return "资源占用过多";
+            case ApplicationExitInfo.REASON_FREEZER: return "后台被冻结";
             case ApplicationExitInfo.REASON_PERMISSION_CHANGE: return "a permission change";
-            case ApplicationExitInfo.REASON_DEPENDENCY_DIED: return "a dependency ended";
-            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "start failed";
+            case ApplicationExitInfo.REASON_DEPENDENCY_DIED: return "依赖进程结束";
+            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "启动失败";
             default: return "reason " + reason;
         }
     }

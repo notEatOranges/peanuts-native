@@ -25,22 +25,22 @@ final class AboutData {
     static final String[][] BUILT_ON = {
             {"Banana Native", "moceure", "GPL-3.0-or-later", "https://git.eden-emu.dev/moceure/BananaNative"},
             {"nxnative", "seedds", "MIT", "https://github.com/seedds/nxnative"},
-            {"Eden Duo", "The companions' runtime", "Its notice", "https://github.com/igawa6/eden-duo"},
-            {"All notices", "This app's license notice", "Read", REPO + "/blob/main/android/NOTICE.md"},
+            {"Eden Duo", "副屏伴侣的运行时", "其声明", "https://github.com/igawa6/eden-duo"},
+            {"全部声明", "本应用的许可证声明", "阅读", REPO + "/blob/main/android/NOTICE.md"},
     };
 
     /** In the app: name, what it does here, its license, its notice */
     static final String[][] THIRD_PARTY = {
-            {"Frame generation", "From Eden and lsfg-vk", "GPL-3.0-or-later", REPO + "/blob/main/android/NOTICE.md"},
-            {"FidelityFX FSR 1", "The FSR upscaler", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
-            {"libadrenotools", "Loads a custom GPU driver", "BSD-2", REPO + "/blob/main/dm/third_party/README.md"},
-            {"Zstandard", "Unpacks the shader library", "BSD", REPO + "/blob/main/dm/third_party/README.md"},
-            {"Noto Sans", "The font games fall back to", "OFL-1.1", REPO + "/blob/main/dm/third_party/README.md"},
-            {"Ryujinx", "Shader translation, the default Miis", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
-            {"nx2android", "Some fixes, adapted", "MIT", "https://github.com/shirai91/nx2android"},
-            {"vee", "The Miis' colours and face layout", "MIT", "https://github.com/j0lol/vee"},
-            {"bcdec", "Unpacks the Mii parts' textures", "MIT", "https://github.com/iOrange/bcdec"},
-            {"AmiiboAPI", "Every amiibo's name, use and picture", "MIT", "https://github.com/N3evin/AmiiboAPI"},
-            {"ACNH 60 FPS + SpeedFix", "tmouh's 60 fps for Animal Crossing", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"},
+            {"帧生成", "来自 Eden 与 lsfg-vk", "GPL-3.0-or-later", REPO + "/blob/main/android/NOTICE.md"},
+            {"FidelityFX FSR 1", "FSR 画面放大器", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
+            {"libadrenotools", "加载自定义 GPU 驱动", "BSD-2", REPO + "/blob/main/dm/third_party/README.md"},
+            {"Zstandard", "解包着色器库", "BSD", REPO + "/blob/main/dm/third_party/README.md"},
+            {"Noto Sans", "游戏使用的回退字体", "OFL-1.1", REPO + "/blob/main/dm/third_party/README.md"},
+            {"Ryujinx", "着色器转译，默认 Mii", "MIT", REPO + "/blob/main/dm/third_party/README.md"},
+            {"nx2android", "部分修复，已适配", "MIT", "https://github.com/shirai91/nx2android"},
+            {"vee", "Mii 的配色与脸部布局", "MIT", "https://github.com/j0lol/vee"},
+            {"bcdec", "解包 Mii 部件的贴图", "MIT", "https://github.com/iOrange/bcdec"},
+            {"AmiiboAPI", "每个 amiibo 的名称、用途与图片", "MIT", "https://github.com/N3evin/AmiiboAPI"},
+            {"ACNH 60 FPS + SpeedFix", "动物森友会的 tmouh 60 fps", "CC BY-NC 4.0", "https://github.com/tmouh/acnh-60fps"},
     };
 }

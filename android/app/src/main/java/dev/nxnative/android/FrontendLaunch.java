@@ -31,7 +31,7 @@ public final class FrontendLaunch extends Activity {
         Game pg = tid == null ? pickedGame(i) : null;   // a .nup used where it is, named by its document or by a path the app cannot open
         if (pg != null) { byGame(pg); return; }
         if (!Environment.isExternalStorageManager() && !copiedGame(tid)) {   // a game copied into the app (GameCopy) needs no All files access
-            Toast.makeText(this, "Turn on All files access for " + getString(R.string.app_name) + ", then start the game again.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "请先为 " + getString(R.string.app_name) + " 开启“所有文件访问”，然后再启动游戏。", Toast.LENGTH_LONG).show();
             home(null);
             return;
         }
@@ -39,14 +39,14 @@ public final class FrontendLaunch extends Activity {
         String path = pathOf(i);
         if (path == null) {
             fail(i.getData() != null
-                    ? "The frontend sent " + i.getData() + ", which is not a file on this phone's storage by a path the app can read. Set the frontend to send the file's path, or its storage (SAF) URI from the phone's own storage."
+                    ? "前端发送了 " + i.getData() + "，它不是本机存储上应用能按路径读取的文件。请把前端设置为发送文件路径，或发送手机自带存储的存储 (SAF) URI。"
                     : "The frontend sent no game: send the .nup (or the game folder) as the intent's data, or the extra \"game\" with its path.");
             return;
         }
         File game = new File(Frontend.normal(path));
         if (Nup.wrongCase(game)) { fail(game.getName() + ": rename it so that its name ends in \".nup\" or \".nsp\" (lower case); the game and the tools read only that name."); return; }
-        if (!game.exists()) { fail(game + " is not there (the frontend sent " + path + ")."); return; }
-        if (!game.canRead()) { fail(game + " cannot be read. Check that All files access is on."); return; }
+        if (!game.exists()) { fail(game + " 不存在（前端发送的是 " + path + ")."); return; }
+        if (!game.canRead()) { fail(game + " 无法读取。请检查是否已开启所有文件访问。"); return; }
         new Thread(() -> {
             String id = null, err = null;
             try { id = Pack.playableIdOf(game); } catch (IOException e) { err = e.getMessage(); }   // a .nup's TOC is hashed: off the main thread
@@ -106,7 +106,7 @@ public final class FrontendLaunch extends Activity {
      * that reads, is of this title and of this game build (PackCheck.blocking), has a RomFS for it and this version's shader library. null: Home asks (launch)
      */
     private Game ready(File game, String id) {
-        if (Profile.missing(id, "This game") != null) return null;
+        if (Profile.missing(id, "此游戏") != null) return null;
         List<Game> list = Game.load(this);
         List<Integer> same = GameList.matches(list, id, game.getPath(), Game.key(game.getPath(), id), Game::key);   // its card: the same file (any spelling), or the same title and build
         Game card = same.isEmpty() ? null : list.get(same.get(0));
@@ -132,7 +132,7 @@ public final class FrontendLaunch extends Activity {
             byGame(g);
             return;
         }
-        fail("No game with title ID " + tid + " is on Home. Add it in " + getString(R.string.app_name) + " first, or send the game's file instead.");
+        fail("主页上没有 title ID 为 " + tid + " 的游戏。请先在 " + getString(R.string.app_name) + " 中添加它，或改为直接发送游戏文件。");
     }
 
     /** A card on the list: played when it can start now, else Home shows it (its Play says what is missing: a lost .nup offers to pick it again) */
@@ -179,7 +179,7 @@ public final class FrontendLaunch extends Activity {
     }
 
     private void fail(String why) {
-        new PadFocus.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Cannot start the game").setMessage(why)
-                .setPositiveButton("OK", null).setOnDismissListener(d -> finish()).show();
+        new PadFocus.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("无法启动游戏").setMessage(why)
+                .setPositiveButton("确定", null).setOnDismissListener(d -> finish()).show();
     }
 }

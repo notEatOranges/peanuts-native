@@ -222,17 +222,17 @@ final class Up {
         switch (key) {
             case "console_mode": {
                 Object fx = call(k("ScreenMode"), null, "fixed", new Class<?>[] {String.class}, titleId);
-                return fx == null ? null : str(fx).isEmpty() ? "this game's Resolution sets the console mode" : str(fx);
+                return fx == null ? null : str(fx).isEmpty() ? "该游戏的「分辨率」设置用于切换主机模式" : str(fx);
             }
             case "res_scale":
-                return Boolean.TRUE.equals(call(k("ResScale"), null, "hidden", new Class<?>[] {String.class}, titleId)) ? "this game has its own Resolution and Upscaling quality" : null;
+                return Boolean.TRUE.equals(call(k("ResScale"), null, "hidden", new Class<?>[] {String.class}, titleId)) ? "该游戏有独立的「分辨率」和「画面放大」质量设置" : null;
             case "upscaler":
-                if (prefsBool("dlssGame", titleId)) return "this game's Upscaler row is the DLSS stand-in's";
-                return prefsBool(c, "simpleRes", titleId) ? "this game's Resolution presets set the upscaler (Tester settings shows the row)" : null;
+                if (prefsBool("dlssGame", titleId)) return "该游戏的「画面放大」一行由 DLSS 替代项使用";
+                return prefsBool(c, "simpleRes", titleId) ? "该游戏的「分辨率」预设决定画面放大（该行显示在测试设置中）" : null;
             case "fps_cap":
                 return null;   // Game owned remains selectable; the allowed-cap list rejects unavailable rates
             case "hold60":   // GameSettings shows Hold 60 fps only for a game that runs whole steps a frame (Prefs.steps)
-                return prefsBool("steps", titleId) ? null : "only games that run whole steps a frame have Hold 60 fps";
+                return prefsBool("steps", titleId) ? null : "只有按整帧步进运行的游戏才有「锁定 60 帧」选项";
             default: return null;
         }
     }
@@ -324,13 +324,13 @@ final class Up {
                 return i == null ? "system" : ((File) get(i, "dir")).getName();
             }
             case "fast_cores":
-                return (titleId == null ? Boolean.TRUE.equals(call(k("Prefs"), null, "pinThreads", new Class<?>[] {Context.class}, c)) : prefsBool(c, "pinThreads", titleId)) ? "on" : "off";
-            case "hold60": return prefsBool(c, "hold60", titleId) ? "on" : "off";
+                return (titleId == null ? Boolean.TRUE.equals(call(k("Prefs"), null, "pinThreads", new Class<?>[] {Context.class}, c)) : prefsBool(c, "pinThreads", titleId)) ? "开" : "off";
+            case "hold60": return prefsBool(c, "hold60", titleId) ? "开" : "off";
             case "bottom_screen_games":
                 return !dev.peanuts.PeanutsPrefs.bottomScreenInGames(c) ? "android" : dev.peanuts.PeanutsPrefs.bottomScreenGamesPage(c);
             case "display": {
                 String l = str(call(k("GameSettings"), null, "displayLabel", new Class<?>[] {Context.class, String.class}, c, titleId));
-                return l.startsWith("Fill") ? "fill" : l.startsWith("Stretch") ? "stretch" : "fit";
+                return l.startsWith("填满") ? "fill" : l.startsWith("拉伸") ? "stretch" : "fit";
             }
             default: return null;
         }

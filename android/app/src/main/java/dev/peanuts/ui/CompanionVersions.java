@@ -20,7 +20,7 @@ import java.util.Map;
  * verified (dev.peanuts.Installer's sha256 check against the release's digest or a "&lt;asset&gt;.sha256" sibling - a release with neither is refused outright,
  * never installed as "unverified"), and which one is installed. Install / Switch to / Roll back per row - a version already on this device
  * (Installer.localVersions) switches instantly with no re-download, matching Eden Duo's companion manager. Entry point: {@link #open}, called with just the
- * title ID (GameSheet's "Versions" row); the game's name and companion root are found the same way {@link Library} does (a library scan, briefly cached - see
+ * title ID (GameSheet's "版本" row); the game's name and companion root are found the same way {@link Library} does (a library scan, briefly cached - see
  * {@link #load}), off a worker thread - nothing here touches disk or the network on the main thread (found in review).
  */
 public final class CompanionVersions {
@@ -49,7 +49,7 @@ public final class CompanionVersions {
 
     private CompanionVersions(Activity act, String titleId, Runnable onClose) { this.act = act; this.titleId = titleId; this.onClose = onClose; }
 
-    /** Opens the sheet for a title (GameSheet's "Versions" row: dev.peanuts.ui.CompanionVersions.open(act, titleId)) */
+    /** Opens the sheet for a title (GameSheet's "版本" row: dev.peanuts.ui.CompanionVersions.open(act, titleId)) */
     public static void open(Activity act, String titleId) { open(act, titleId, null); }
 
     /** As above, plus onClose: called when the sheet is dismissed, so a caller with its own installed-state cache (CompanionSection's installedKnown,
@@ -64,7 +64,7 @@ public final class CompanionVersions {
         box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
         render();
-        dialog = PUi.sheet(act, "Versions", box).setNegativeButton("Close", null).create();
+        dialog = PUi.sheet(act, "版本", box).setNegativeButton("关闭", null).create();
         dialog.setOnDismissListener(d -> { if (onClose != null) onClose.run(); });
         dialog.show();
         load();
@@ -119,7 +119,7 @@ public final class CompanionVersions {
             main.post(() -> {
                 gameName = fname; root = fr; packageName = fpkg2; knownBuildId = fbuild; versions = fv; localVersions = flv; activeVersion = factive; activeVerified = fverified; loadError = ferr;
                 loading = false;
-                if (dialog != null) dialog.setTitle(PUi.joined("Versions", gameName));
+                if (dialog != null) dialog.setTitle(PUi.joined("版本", gameName));
                 render();
             });
         }, "peanuts-companion-versions").start();
@@ -154,14 +154,14 @@ public final class CompanionVersions {
 
     private void render() {
         box.removeAllViews();
-        if (loading) { PUi.add(box, PUi.body(act, "Loading versions…"), 0); return; }
-        if (loadError != null && versions.isEmpty()) { PUi.add(box, PUi.body(act, "The catalog could not be loaded. Check the connection, then open it again."), 0); return; }
-        if (root == null) { PUi.add(box, PUi.body(act, "Build the game first. Its companion is installed next to the build."), 0); return; }
-        if (versions.isEmpty()) { PUi.add(box, PUi.body(act, "No dual-screen companion for this game yet."), 0); return; }
-        PUi.add(box, PUi.small(act, busy ? busyText : PUi.joined(versions.size() + (versions.size() == 1 ? " version" : " versions"), "newest first")), 0);
+        if (loading) { PUi.add(box, PUi.body(act, "正在加载版本…"), 0); return; }
+        if (loadError != null && versions.isEmpty()) { PUi.add(box, PUi.body(act, "无法加载目录。请检查网络连接后重新打开。"), 0); return; }
+        if (root == null) { PUi.add(box, PUi.body(act, "请先构建游戏。副屏伴侣将随构建一并安装。"), 0); return; }
+        if (versions.isEmpty()) { PUi.add(box, PUi.body(act, "这个游戏还没有双屏伴侣。"), 0); return; }
+        PUi.add(box, PUi.small(act, busy ? busyText : PUi.joined(versions.size() + " 个版本", "最新在前")), 0);
         if (activeVersion != null) {
             LinearLayout actions = PUi.row(act);
-            android.widget.Button removeBtn = PUi.button(act, "Remove companion", PUi.Kind.QUIET, v -> removeCompanion());
+            android.widget.Button removeBtn = PUi.button(act, "移除伴侣", PUi.Kind.QUIET, v -> removeCompanion());
             removeBtn.setEnabled(!busy);
             actions.addView(removeBtn, PUi.wrap());
             PUi.add(box, actions, 8);
@@ -174,9 +174,9 @@ public final class CompanionVersions {
         boolean isActive = item.version.equals(activeVersion);
         boolean isLocal = localVersions.contains(item.version);
         boolean installable = isLocal || (item.sha256 != null || item.sha256Url != null);   // Found in review: a digest-less release is refused by Installer anyway; grey it out here too rather than let the user hit the error
-        String state = isActive ? (activeVerified ? "Installed and verified. " : "Installed, not verified. ")
-                : !installable ? "No checksum, so it cannot be installed. " : isLocal ? "On this device. " : "";
-        String line = state + (item.date.isEmpty() ? "" : day(item.date, "d MMM yyyy") + ", ") + size(item.size) + ".";
+        String state = isActive ? (activeVerified ? "已安装并通过校验。" : "已安装，未校验。")
+                : !installable ? "没有校验值，无法安装。" : isLocal ? "已在本机。" : "";
+        String line = state + (item.date.isEmpty() ? "" : day(item.date, "yyyy-MM-dd") + "，") + size(item.size) + "。";
         String summary = CompanionNotes.summary(item.notes);
         PUi.Setting s = new PUi.Setting(act, "", item.version, v -> showVersion(item));
         Icons.tile((android.widget.TextView) s.view.getChildAt(0), "companion");
@@ -187,7 +187,7 @@ public final class CompanionVersions {
             b.setEnabled(!busy && installable);
             s.view.addView(b);
             if (isLocal) {
-                android.widget.Button forget = PUi.button(act, "Forget", PUi.Kind.QUIET, v -> forget(item));
+                android.widget.Button forget = PUi.button(act, "忘记", PUi.Kind.QUIET, v -> forget(item));
                 forget.setEnabled(!busy);
                 s.view.addView(forget);
             }
@@ -196,7 +196,7 @@ public final class CompanionVersions {
     }
 
     /** A version's button: Install with none installed, else Roll back to an older one or Switch to a newer one */
-    private String label(CompanionPort.Item item) { return activeVersion == null ? "Install" : isOlderThanActive(item.version) ? "Roll back" : "Switch to"; }
+    private String label(CompanionPort.Item item) { return activeVersion == null ? "安装" : isOlderThanActive(item.version) ? "回退到" : "切换到"; }
 
     /** True when version is older than the installed one (Roll back's label), false when newer or equal (Switch to's) */
     private boolean isOlderThanActive(String version) { return activeVersion != null && CompanionPort.compareVersions(version, activeVersion) < 0; }
@@ -205,7 +205,7 @@ public final class CompanionVersions {
 
     /** A release's date ("2026-10-29T05:11:33Z") as words in the pattern ("29 October 2026"); the date as given when it is not one */
     private static String day(String date, String pattern) {
-        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)); }
+        try { return java.time.LocalDate.parse(date.substring(0, 10)).format(java.time.format.DateTimeFormatter.ofPattern(pattern, Locale.CHINA)); }
         catch (RuntimeException e) { return date; }
     }
 
@@ -218,7 +218,7 @@ public final class CompanionVersions {
         page.setOrientation(LinearLayout.VERTICAL);
         LinearLayout notes = PUi.add(page, PUi.card(act), 0);   // what is new first; the details stay small below it
         String body = CompanionNotes.body(item.notes);
-        if (body.isEmpty()) notes.addView(PUi.small(act, "This release has no notes."));
+        if (body.isEmpty()) notes.addView(PUi.small(act, "此版本没有更新说明。"));
         else {
             notes.setPadding(PUi.dp(act, 8), PUi.dp(act, 8), PUi.dp(act, 8), PUi.dp(act, 8));   // the text's own focus ring sits inside
             notes.addView(GitHubTextStyle.view(act, body));
@@ -227,12 +227,12 @@ public final class CompanionVersions {
         facts.setOrientation(LinearLayout.VERTICAL);
         facts.setPadding(PUi.dp(act, 4), 0, PUi.dp(act, 4), 0);
         String game = CompanionNotes.gameVersion(item.notes);
-        if (!game.isEmpty()) fact(facts, "Game version", game);
-        if (!item.date.isEmpty()) fact(facts, "Released", day(item.date, "d MMMM yyyy"));
-        fact(facts, "Size", size(item.size));
-        fact(facts, "Checksum", isActive ? (activeVerified ? "Verified" : "Not verified, an older version of this app installed it")
-                : installable ? "Checked before it installs" : "None published, so it cannot be installed");
-        AlertDialog.Builder b = PUi.sheet(act, "Version " + item.version, page).setNegativeButton("Close", null);
+        if (!game.isEmpty()) fact(facts, "游戏版本", game);
+        if (!item.date.isEmpty()) fact(facts, "发布日期", day(item.date, "yyyy 年 M 月 d 日"));
+        fact(facts, "大小", size(item.size));
+        fact(facts, "校验值", isActive ? (activeVerified ? "已校验" : "未校验，是旧版本的应用安装的")
+                : installable ? "安装前会校验" : "未发布，无法安装");
+        AlertDialog.Builder b = PUi.sheet(act, "版本 " + item.version, page).setNegativeButton("关闭", null);
         if (!isActive && installable && !busy) b.setPositiveButton(label(item), (d, w) -> install(item, isLocal));
         b.show();
     }
@@ -250,13 +250,13 @@ public final class CompanionVersions {
 
     private void install(CompanionPort.Item item, boolean isLocal) {
         if (busy) return;
-        busy = true; busyText = isLocal ? "Switching to " + item.version + "…" : "Downloading " + item.version + "…";
+        busy = true; busyText = isLocal ? "正在切换到 " + item.version + "…" : "正在下载 " + item.version + "…";
         lastProgressRenderAt = 0;
         render();
         new Thread(() -> {
             String err = null; String warning = null;
             try {
-                // ctx = act (found in review): refuses with "close the game first" if this app's own ":game" process is alive -
+                // ctx = act (found in review): refuses with "先关闭游戏" if this app's own ":game" process is alive -
                 // swapping the active folder out from under a host that has it open breaks anything it loads lazily by path afterwards.
                 if (isLocal) warning = CompanionPort.activateLocalVersion(root, packageName, item.version, knownBuildId, act);
                 else warning = CompanionPort.install(item, root, act.getCacheDir(), (what, done, total) -> {
@@ -264,7 +264,7 @@ public final class CompanionVersions {
                     boolean last = total > 0 && done >= total;
                     if (!last && now - lastProgressRenderAt < 250) return;   // Found in review: throttle to ~4 Hz, not every single chunk
                     lastProgressRenderAt = now;
-                    main.post(() -> { busyText = (what.equals("download") ? "Downloading " : what.equals("verify") ? "Verifying " : "Installing ") + item.version + (total > 0 ? " " + (done * 100 / total) + " %" : "") + "…"; render(); });
+                    main.post(() -> { busyText = (what.equals("download") ? "正在下载 " : what.equals("verify") ? "正在校验 " : "正在安装 ") + item.version + (total > 0 ? " " + (done * 100 / total) + " %" : "") + "…"; render(); });
                 }, knownBuildId, act);
             } catch (IOException | RuntimeException e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
             final String ferr = err; final String fwarning = warning;
@@ -273,17 +273,17 @@ public final class CompanionVersions {
                 busy = false;
                 refreshLocalState();
                 Haptics.play(act.getWindow().getDecorView(), ferr != null ? Haptics.Word.REJECT : Haptics.Word.CLICK);   // the install or switch ended: refused, or done
-                if (ferr != null) Toast.makeText(act, "Failed: " + ferr, Toast.LENGTH_LONG).show();
-                else if (fwarning != null) new AlertDialog.Builder(act).setTitle(item.version + " is active").setMessage(fwarning).setPositiveButton("OK", null).show();
-                else Toast.makeText(act, item.version + " is active. It loads at the game's next start.", Toast.LENGTH_LONG).show();
+                if (ferr != null) Toast.makeText(act, "失败：" + ferr, Toast.LENGTH_LONG).show();
+                else if (fwarning != null) new AlertDialog.Builder(act).setTitle(item.version + " 已启用").setMessage(fwarning).setPositiveButton("确定", null).show();
+                else Toast.makeText(act, item.version + " 已启用，将在游戏下次启动时加载。", Toast.LENGTH_LONG).show();
                 render();
             });
         }, "peanuts-companion-switch").start();
     }
 
     private void forget(CompanionPort.Item item) {
-        PUi.confirmDanger(act, "Forget " + item.version + "?", "Its files are deleted from this device. It can be downloaded again from the catalog.", "Forget", () -> {
-            busy = true; busyText = "Removing " + item.version + "…";
+        PUi.confirmDanger(act, "忘记 " + item.version + "？", "这个版本的文件会从本机删除。之后还可以从目录里重新下载。", "忘记", () -> {
+            busy = true; busyText = "正在移除 " + item.version + "…";
             render();
             new Thread(() -> {   // Found in review: a recursive delete, off the main thread like every other disk operation here
                 String err = null;
@@ -291,7 +291,7 @@ public final class CompanionVersions {
                 final String ferr = err;
                 main.post(() -> {
                     busy = false;
-                    if (ferr != null) Toast.makeText(act, "Could not forget it: " + ferr, Toast.LENGTH_LONG).show();
+                    if (ferr != null) Toast.makeText(act, "无法忘记它：" + ferr, Toast.LENGTH_LONG).show();
                     refreshLocalState();
                     render();
                 });
@@ -300,8 +300,8 @@ public final class CompanionVersions {
     }
 
     private void removeCompanion() {
-        PUi.confirmDanger(act, "Remove the companion?", gameName + "'s companion (every version on this device) is deleted. The catalog can install it again. The game and its saves stay.", "Remove", () -> {
-            busy = true; busyText = "Removing the companion…";
+        PUi.confirmDanger(act, "移除伴侣？", "「" + gameName + "」的伴侣（本机上的所有版本）都会被删除。目录里可以重新安装它。游戏本体和存档会保留。", "移除", () -> {
+            busy = true; busyText = "正在移除伴侣…";
             render();
             new Thread(() -> {   // Found in review: off the main thread
                 String err = null;
@@ -309,7 +309,7 @@ public final class CompanionVersions {
                 final String ferr = err;
                 main.post(() -> {
                     busy = false;
-                    if (ferr != null) Toast.makeText(act, "Failed: " + ferr, Toast.LENGTH_LONG).show();
+                    if (ferr != null) Toast.makeText(act, "失败：" + ferr, Toast.LENGTH_LONG).show();
                     refreshLocalState();
                     render();
                 });

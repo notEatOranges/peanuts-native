@@ -27,7 +27,7 @@ final class Game implements GameList.View {
 
     Game(String titleId, String name, String gameDir, String packDir, long used) {
         this.titleId = titleId;
-        this.name = name;
+        this.name = dev.peanuts.GameNames.of(titleId, name);   // PEANUTS: the official Chinese name when known (display only; matching is by titleId and the folders)
         this.gameDir = gameDir;
         this.packDir = packDir;
         this.used = used;

@@ -33,11 +33,11 @@ public final class LayoutChoice {
 
     private static final int[] LAYOUTS = {PeanutsPrefs.LAYOUT_TWO, PeanutsPrefs.LAYOUT_RIGHT, PeanutsPrefs.LAYOUT_BOTTOM};
     private static final String[] PICTURES = {"pil_layout_two", "pil_layout_right", "pil_layout_bottom"};   // Peanuts' res (src/peanuts/res): by name
-    private static final String[] NAMES = {"Two menus", "One menu at the right", "Bottom screen"};   // short: each name fits one line of its card, so the lines under them start level
+    private static final String[] NAMES = {"两个菜单", "右侧单个菜单", "下屏"};   // short: each name fits one line of its card, so the lines under them start level
     private static final String[] LINES = {
-            "The game menu at the left, the settings at the right.",
-            "Everything in one place over the game.",
-            "The game in full view on top, the menu below."};
+            "游戏菜单在左侧，设置在右侧。",
+            "所有内容集中在游戏上方一处。",
+            "游戏完整显示在上方，菜单在下方。"};
 
     /** Whether this start asked (another question waits for the next one) */
     static boolean asking() { return asked; }
@@ -60,9 +60,9 @@ public final class LayoutChoice {
         int pad = Math.round(22 * dp);
         box.setPadding(pad, Math.round(20 * dp), pad, Math.round(10 * dp));
         box.setBackground(PUi.round(PUi.col(a, R.color.bn_card), 28 * dp, 0, 0));
-        TextView title = PUi.text(a, "How should the in-game menus look?", 22, R.color.bn_text, 700);
+        TextView title = PUi.text(a, "游戏内菜单要如何显示？", 22, R.color.bn_text, 700);
         box.addView(title);
-        TextView intro = PUi.text(a, "Pick how the menus look in a game. The menu's own settings change it later.", 14, R.color.bn_text_2, 400);
+        TextView intro = PUi.text(a, "选择游戏内菜单的外观。之后可在菜单自身的设置中更改。", 14, R.color.bn_text_2, 400);
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         ip.topMargin = Math.round(6 * dp);
         box.addView(intro, ip);
@@ -89,7 +89,7 @@ public final class LayoutChoice {
         ScrollView list = new ScrollView(a);   // a short screen: the cards scroll between the title and Later
         list.addView(cards);
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));   // the one to shrink
-        TextView later = PUi.text(a, "Later", 15, R.color.bn_accent, 700);
+        TextView later = PUi.text(a, "稍后", 15, R.color.bn_accent, 700);
         int lh = Math.round(16 * dp), lv = Math.round(10 * dp);
         later.setPadding(lh, lv, lh, lv);
         later.setBackground(PUi.ripple(a, PUi.round(android.graphics.Color.TRANSPARENT, 99 * dp, 0, 0)));
@@ -148,7 +148,7 @@ public final class LayoutChoice {
         android.widget.FrameLayout top = new android.widget.FrameLayout(a);   // the picture, with the two screens' badge in its corner
         top.addView(pic, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (twoScreens) {
-            TextView tag = PUi.text(a, "For two screens", 12, R.color.bn_on_banana, 600);
+            TextView tag = PUi.text(a, "适用于双屏", 12, R.color.bn_on_banana, 600);
             int h = Math.round(8 * dp), v = Math.round(3 * dp);
             tag.setPadding(h, v, h, v);
             tag.setBackground(PUi.round(PUi.col(a, R.color.bn_banana), 99 * dp, 0, 0));

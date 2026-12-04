@@ -120,6 +120,7 @@ void nxin_pad_out(nxin_pad *p, float dz, uint64_t *buttons, int32_t *lx, int32_t
 #define STICK_FULL 0.8f   // full tilt at this fraction of the radius
 #define STICK_DEAD 0.1f
 #define DPAD_GRAB 1.3f
+#define AR_SECTOR 0.7002f   // the auto run: tan 35°, how far sideways a release may sit off straight up and still latch
 static void add(nxin_touch *t, int kind, uint64_t b, int stick, float x, float y, float r, const char *label) {
     if (t->n >= NXT_MAX) return;
     nxhost_touch_control *c = &t->c[t->n++];
@@ -153,12 +154,14 @@ int nxin_touch_set_layout(nxin_touch *t, const nxhost_touch_control *c, int n, i
         for (int i = 0; i < t->n; i++) { t->c[i] = c[i]; t->c[i].label[sizeof t->c[i].label - 1] = 0; if (t->c[i].stick != 1) t->c[i].stick = 0; }
     }
     memset(t->pressed, 0, sizeof t->pressed); t->sx[0] = t->sy[0] = t->sx[1] = t->sy[1] = 0;
+    t->autorun = 0;   // PEANUTS: a new layout does not keep a latched run
     if (kept) *kept = t->n;
     return r;
 }
 void nxin_touch_init(nxin_touch *t) {
     memset(t, 0, sizeof *t);
     t->enabled = 1; t->sw = 16; t->sh = 9; t->gw = t->gh = 1;
+    t->ar_on = 0; t->ar_sprint = 0; t->ar_thresh = 0.9f; t->sens[0] = t->sens[1] = 1;   // the auto run off until the launcher's setting arrives (its default is on)
     nxin_touch_default_layout(t);
 }
 // Distance from a control's centre in units of the screen height
@@ -171,7 +174,7 @@ static int hit(const nxin_touch *t, float x, float y) {
     int best = -1; float bd = 0;
     for (int i = 0; i < t->n; i++) {
         const nxhost_touch_control *c = &t->c[i]; float dx, dy, d = dist(t, c, x, y, &dx, &dy);
-        float grab = c->kind == NXT_STICK ? STICK_GRAB : c->kind == NXT_DPAD ? DPAD_GRAB : 1;
+        float grab = c->grab > 0.01f ? c->grab : c->kind == NXT_STICK ? STICK_GRAB : c->kind == NXT_DPAD ? DPAD_GRAB : 1;
         if (d <= c->r * grab && (best < 0 || d / c->r < bd)) { best = i; bd = d / c->r; }
     }
     return best;
@@ -191,9 +194,23 @@ static void drive(nxin_touch *t, nxin_pointer *p) {   // a pointer on a control:
         float sx = dx / (c->r * STICK_FULL), sy = -dy / (c->r * STICK_FULL), m = sqrtf(sx * sx + sy * sy);
         if (m > 1) { sx /= m; sy /= m; }
         if (m < STICK_DEAD) sx = sy = 0;
+        else if (t->sens[c->stick] > 0 && t->sens[c->stick] != 1) {   // the stick's sensitivity: the same direction, full tilt sooner
+            float k = t->sens[c->stick], mm = sqrtf(sx * sx + sy * sy) * k; if (mm > 1) k /= mm;
+            sx *= k; sy *= k;
+        }
         t->sx[c->stick] = sx; t->sy[c->stick] = sy;
     }
 }
+// PEANUTS(upstream-candidate) begin
+// The auto run: a finger leaving the left stick while it sits full tilt up (or close to it) latches the run, the game keeps running with no finger on the stick
+static void ar_release_check(nxin_touch *t, const nxhost_touch_control *c, float x, float y) {
+    if (!t->ar_on || c->kind != NXT_STICK || c->stick != 0) return;
+    float a = t->sh > 0 ? t->sw / t->sh : 1, dx = (x - c->x) * a, dy = y - c->y;
+    float sx = dx / (c->r * STICK_FULL), sy = -dy / (c->r * STICK_FULL), m = sqrtf(sx * sx + sy * sy);
+    if (m > 1) { sx /= m; sy /= m; m = 1; }
+    if (m >= t->ar_thresh && sy > 0 && fabsf(sx) <= sy * AR_SECTOR) t->autorun = 1;
+}
+// PEANUTS(upstream-candidate) end
 static void release(nxin_touch *t, int ctl) {
     if (ctl < 0) return;
     t->pressed[ctl] = 0;
@@ -204,13 +221,19 @@ int nxin_touch_event(nxin_touch *t, int action, int id, float x, float y) {
     int k = -1; for (int i = 0; i < t->np; i++) if (t->p[i].id == id) k = i;
     if (action == AM_CANCEL) {   // the whole gesture is gone
         int r = 0; for (int i = 0; i < t->np; i++) r |= t->p[i].ctl >= 0 ? 1 : t->p[i].ctl == -1 ? 2 : 0, release(t, t->p[i].ctl);
-        t->np = 0; return r;
+        t->np = 0;
+        if (t->autorun) { t->autorun = 0; r |= 1; }   // PEANUTS: the auto run goes with the gesture
+        return r;
     }
     if (action == AM_DOWN || action == AM_POINTER_DOWN) {
         if (k >= 0 || t->np >= 16) return 0;
         nxin_pointer *p = &t->p[t->np++]; p->id = id; p->x = x; p->y = y; p->slot = -1;
         p->ctl = t->enabled ? hit(t, x, y) : -1;
-        if (p->ctl >= 0) { for (int i = 0; i < t->np - 1; i++) if (t->p[i].ctl == p->ctl) { p->ctl = -2; return 0; } drive(t, p); return 1; }   // a control has one pointer
+        if (p->ctl >= 0) {
+            for (int i = 0; i < t->np - 1; i++) if (t->p[i].ctl == p->ctl) { p->ctl = -2; return 0; }   // a control has one pointer
+            if (t->autorun && t->c[p->ctl].kind == NXT_STICK && t->c[p->ctl].stick == 0) { t->autorun = 0; }   // PEANUTS: a finger back on the left stick ends the auto run
+            drive(t, p); return 1;
+        }
         if (!in_game(t, x, y)) { p->ctl = -2; return 0; }
         p->ctl = -1;
         uint32_t used = 0; for (int i = 0; i < t->np - 1; i++) if (t->p[i].ctl == -1) used |= 1u << t->p[i].slot;
@@ -221,13 +244,21 @@ int nxin_touch_event(nxin_touch *t, int action, int id, float x, float y) {
     nxin_pointer *p = &t->p[k]; p->x = x; p->y = y;
     int r = p->ctl >= 0 ? 1 : p->ctl == -1 ? 2 : 0;
     if (action == AM_MOVE) { if (p->ctl >= 0) drive(t, p); return r; }
-    if (action == AM_UP || action == AM_POINTER_UP) { release(t, p->ctl); t->p[k] = t->p[--t->np]; return r; }
+    if (action == AM_UP || action == AM_POINTER_UP) {
+        release(t, p->ctl);
+        if (p->ctl >= 0) ar_release_check(t, &t->c[p->ctl], x, y);   // PEANUTS: the release may latch the auto run
+        t->p[k] = t->p[--t->np]; return r;
+    }
     return 0;
 }
 static int32_t axis(float v) { return (int32_t)lrintf(v * DM_STICK_MAX); }
 void nxin_touch_pad(const nxin_touch *t, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry) {
     uint64_t b = 0; for (int i = 0; i < t->n; i++) b |= t->pressed[i];
     *buttons = b; *lx = axis(t->sx[0]); *ly = axis(t->sy[0]); *rx = axis(t->sx[1]); *ry = axis(t->sy[1]);
+    if (t->autorun) {   // PEANUTS: the latched run, no finger on the stick; sprint mode holds B as well (the game's dash, its stamina drains)
+        *lx = 0; *ly = DM_STICK_MAX;
+        if (t->ar_sprint) *buttons |= DM_BTN_B;
+    }
 }
 int nxin_touch_fingers(const nxin_touch *t, nxin_finger *out, int max) {
     int n = 0;

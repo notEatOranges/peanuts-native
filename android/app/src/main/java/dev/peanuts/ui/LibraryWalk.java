@@ -17,7 +17,7 @@ final class LibraryWalk {
     private LibraryWalk() {}
 
     /** Folders the walk does not go into: where emulators and Atmosphere keep mods */
-    private static final Set<String> MOD_FOLDERS = new HashSet<>(Arrays.asList("mods", "load", "atmosphere"));
+    private static final Set<String> MOD_FOLDERS = new HashSet<>(Arrays.asList("Mod", "load", "atmosphere"));
 
     /** What the walk found: a dump folder, or a file (any name: the scanner keeps the extensions it reads) */
     interface Sink {
