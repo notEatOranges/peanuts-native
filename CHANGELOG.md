@@ -1,5 +1,54 @@
 # CHANGELOG
 
+## 在线 Mod 真正能装了 + 详情页 titleID 挪位 + 首页间距与右栏一屏（2026-12-05 用户令）
+
+用户原话三条：
+1. 「mod 我说的是在在线下载自动安装功能要做好！！！」
+2. 「关于页游戏界面 游戏详情 titleID 你放上面啊 放版本号旁边啊，还有我的夸克链接你也放进去啊」
+3. 「首页界面 上面标题和 下面内容区域你搞那么大间隙干什么？ 右边展示选中区域就应该是尽可能一屏内展示全 不能滑动 不会被遮挡的效果」
+
+### 1. 在线下载自动安装（两个真断点，实测定位）
+
+**断点 A：多 Mod 包必然报「未找到 romfs、exefs 或 cheats 文件夹」。**
+抽样在线库 18 个包，发现**多数不是单个 Mod，而是一个包里并排放好几个**：
+```
+[120FPS v1.0.1]WIP/exefs
+[4K-2K v1.0.1]/exefs
+[Ultrawide v1.0.1]/exefs     ← Super Mario RPG
+01-720p/romfs  02-900p/romfs ← Resolution Mods
+```
+`ModImporter.detect()` 刻意「多个 Mod 不猜」（面向手动选文件夹的场景，是对的），于是一碰到这种包就整包放弃 —— 而 Mod 就在眼前。
+
+修法：新增 `ModImporter.pack(staging, titleId)`，把顶层并列且各自能识别为 Mod 的子目录列出来（`detect` 已经能识别出单个 Mod 时返回空表，不干扰原有路径）。`ModImportUi.doImport` 在导入前调用它，非空就弹一次**选择列表**（标题「这个包里有 N 个 Mod」，每行是文件夹自己的名字，就是库给它的标签），选完继续走原有导入，全程无手动解压/选路径。取消则整包不装并清 staging。
+`ModImporter` 拿不到包时 `ModImportUi` 不弹窗，行为与之前一致。
+
+**断点 B：大仓库一律 403。**
+jsDelivr 对仓库体积超过 50 MB 的**任何文件**返回 403（`Package size exceeded the configured limit of 50 MB`）。库里有几个大仓库，此前在线必失败：马力欧卡丁车 8 豪华版、宝可梦传说 阿尔宙斯、超级马力欧 3D 世界+狂怒世界、伊苏 X。
+修法：`ModFetch.downloadTo` 在四个 jsDelivr 镜像全挂之后，**追加一次 GitHub raw 回退**（同一提交号，路径逐段 URL 编码，`encodePath`）。raw 在本机 DNS 下解析不到，所以排在最后，只在镜像全废时才用，不影响原来的成功率。
+
+**实测**
+- `pack()` 对真实多 Mod 包（Super Mario RPG 3 个）返回 3 条，对单 Mod 包（`21.9 Ultrawide`）返回 0 条 —— 原有路径不受影响。
+- jsDelivr 下载正常包 OK（830 B）；403 的 Mario Kart 8 包走 raw 能取到。
+- `ModImporter` 33 例单元测试零新增回归（仍剩 4 例既有 Windows 环境失败，与改动前基线一致）。
+
+### 2. 关于 › 游戏 › 详情：title ID 移到版本号旁 + 夸克链接真填
+
+- title ID 并入 key art 页脚的 meta 行：`版本 1.3.0  ·  ID 0100000000010000  ·  新增于 0.1.11`，跟在版本号后面。长按该行可复制 title ID（原来单独一行的长按复制能力保留）。
+- 页脚原来那行孤立的 title ID 删除，`divider` 与夸克分享区保留。
+- `assets/quark.json` **从占位模板换成 89 条真实地址**（键 = 16 位大写 title ID）。数据源是 2026-12-05 整理的 89 款清单里的**每款独立分享**，全部经夸克 `share/sharepage/token` 逐个校验：**89 条有效 / 0 失效**。原先的 `PLACEHOLDER-VERIFY-ONLY` 已删除。
+
+### 3. 首页：标题与内容之间的大间隙 + 右栏一屏
+
+**间隙根因**：`FixedHeader.place()` 里的 gap View 高度取的是 `box.getHeight()` —— 而 box 的 padding 里含 `ScrollView.getPaddingTop()`（状态栏 + 8dp），`ScrollView` 自己上方也留了同样一份。等于**状态栏高度被算了两遍**，标题下方凭空多出一条死白带。
+修法：gap 高度改取 box 里那个标题栏**自己**的高度（`bar.getHeight()`），padding 不再重复计入。
+
+**右栏一屏**：新增 `paneSide()` / `fitPane(step)`。pane 建成后实测它的窗口底边，若越过页面可视底边（并扣掉 dock 高度），就把封面图按超出量缩小后重建一次（`PANE 320` 起，下限 `PANE_MIN 150`，最多 4 步）。文字、状态、游玩时长、PLAY 按钮永远不落到折叠线以下 —— 封面是唯一「小一点不损失信息」的部分，先让位给它。
+
+### 未做 / 已知
+- 在线库索引仍可能有个别条目在仓库里已被删除（清单是打包时快照）。这类下载会走完 5 个地址后报「库里已经找不到这个文件」，需重新生成 `mod-index.tsv`。
+- 右栏的 `fitPane` 只在 pane 重建后跑一次；极端窄高窗口可能落到 150dp 下限仍略超，此时不再缩（保可读性）。
+
+
 ## 首页顶部标题栏固定不滚（2026-12-05 用户令）
 
 用户原话：「你这滚动顶部的标题按钮啥的得固定啊！！！！」

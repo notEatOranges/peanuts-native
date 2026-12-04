@@ -546,6 +546,10 @@ final class AboutPage {
 
         StringBuilder meta = new StringBuilder();
         if (!g.version.isEmpty()) meta.append("版本 ").append(g.version);
+        // PEANUTS: the title ID belongs here, beside the version, not at the foot of the page under the share row — it reads as part of what this game is
+        // (its identity and its version), and the owner asked for exactly that. A long tap copies it, as the foot line did.
+        boolean hasId = !g.titleId.isEmpty();
+        if (hasId) meta.append(meta.length() > 0 ? "  ·  " : "").append("ID ").append(g.titleId);
         if (g.isNew) meta.append(meta.length() > 0 ? "  ·  " : "").append("新增于 ").append(appVersion);
         if (g.companion) meta.append(meta.length() > 0 ? "  ·  " : "").append("副屏伴侣");
         if (meta.length() > 0) {
@@ -553,6 +557,15 @@ final class AboutPage {
             m.setTextColor(ink2);
             if (onArt) m.setShadowLayer(PUi.dp(a, 6), 0, PUi.dp(a, 1), 0x99000000);
             m.setFontFeatureSettings("tnum");
+            if (hasId) {
+                m.setTextIsSelectable(true);
+                m.setOnLongClickListener(v -> {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("title ID", g.titleId));
+                    Toast.makeText(a, "已复制 " + g.titleId, Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+            }
             PUi.add(cap, m, 4);
         }
         col.addView(hero);
@@ -586,10 +599,11 @@ final class AboutPage {
                 PUi.add(body, row, i == 0 ? 9 : 7);
             }
         }
-        if (!g.titleId.isEmpty()) {
+        if (hasId) {
             PUi.add(body, PUi.divider(a), 18);
             // PEANUTS: the game's own 夸克 share page (QuarkShares, assets/quark.json), one per title: a row that opens the browser, and Copy for the
             // players who want the address in a chat. A game without one shows no row at all, rather than an empty "没有地址" line on most cards.
+            // The title ID itself no longer has a line down here: it reads beside the version, at the foot of the key art (above).
             String share = QuarkShares.of(a, g.titleId);
             if (share != null) {
                 PUi.add(body, PUi.section(a, "夸克网盘分享"), 0);
@@ -614,9 +628,6 @@ final class AboutPage {
                 shareRow.setBackground(PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 12), 0, 0));
                 PUi.add(body, shareRow, 10);
             }
-            TextView t = PUi.text(a, g.titleId, 11, R.color.bn_text_2, 400);
-            t.setFontFeatureSettings("tnum");
-            PUi.add(body, t, 10);
         }
         col.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 

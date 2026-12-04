@@ -2030,6 +2030,50 @@ public final class Library {
     /** The width the grid has, in dp: Home's column, less the pane when Home is split */
     private int gridDp() { return Math.min(widthDp(), 900) - (split ? PANE + 16 : 0); }
 
+    // ---- The split's pane: it shows whole in one screen (tile, name, state, play time, the buttons), so its art gives way when the window is short ----
+    private static final int PANE_MIN = 150;          // the smallest the art goes before the window is simply too short to honour this
+    private int paneSide = PANE;                      // the side this render gives the pane's art, in dp (the last fit)
+    private int paneFitFor = -1;                      // the height the last fit was made for; a rebuild at another height fits again from PANE
+
+    /**
+     * The pane's art side: {@link #PANE}, less whatever the rest of the pane needs to stay inside the window. This is the first guess; {@link #fitPane}
+     * measures the built pane and takes off any overhang it finds, which is what actually guarantees the owner's rule ("右边展示选中区域就应该是尽可能一屏内
+     * 展示全 不能滑动 不会被遮挡").
+     */
+    private int paneSide() {
+        int h = heightDp();
+        if (paneFitFor != h) { paneFitFor = h; paneSide = PANE; }
+        return paneSide;
+    }
+
+    /**
+     * Keeps the pane inside the window's visible band: the pinned pane's own bottom must not pass the page's bottom, nor the dock's top. Runs after the
+     * layout that built the pane; when it does not fit, the art loses exactly the overhang and the pane is built again (once per step, and at most a few
+     * steps, since the art is the only part that shrinks).
+     */
+    private void fitPane(int step) {
+        LinearLayout pane = paneBox;
+        android.widget.ScrollView pg = page();
+        if (pane == null || pg == null || pane.getParent() == null || step > 4) return;
+        FrameLayout f = frame();
+        int[] at = new int[2], pageAt = new int[2];
+        pane.getLocationInWindow(at);
+        pg.getLocationInWindow(pageAt);
+        int bottom = pageAt[1] + pg.getHeight() - pg.getPaddingBottom();
+        HomeDock d = HomeDock.of(f);
+        if (d != null && d.getVisibility() == View.VISIBLE) bottom -= d.room();   // the dock floats over the page: the pane stops above it
+        int over = at[1] + pane.getHeight() - bottom;
+        if (over <= 0) return;
+        int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
+        int next = paneSide - Math.max(1, (over + pxPerDp - 1) / pxPerDp);
+        if (next < PANE_MIN || next >= paneSide) return;
+        paneSide = next;
+        Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
+        if (k == null) return;
+        fillPane(k, false);   // same game, smaller art: the words and the buttons are what must not be cut
+        pane.post(() -> fitPane(step + 1));
+    }
+
     /** Split: a row in the box with the grid's column at the left and the pane at the right; grid() fills the column */
     private void splitStart() {
         if (!split) return;
@@ -2075,17 +2119,23 @@ public final class Library {
         // A rebuild puts the page back where it was after this (afterRender): no scroll follows, so the pane is placed for that position now, or it would
         // stand at the row's top while the covers beside it start halfway down the list.
         if (pg != null) pane.setTranslationY(pg.getScrollY());
+        // The pane must show whole: once it is laid out, take off any overhang below the window (or under the dock) by shrinking its art.
+        pane.post(() -> fitPane(0));
     }
 
     /** The pane: the chosen game's cover large, its name, its state and play time, and what A and Y do */
     private void fillPane(Cover k, boolean fade) {
         if (paneBox == null || k == null) return;
         paneBox.removeAllViews();
-        TextView tile = PUi.tile(a, k.name, PANE);
+        // The tile's side: PANE, unless the window is too short to show the whole pane (tile, name, state, play time and the buttons) beside the covers.
+        // The owner's rule for the pane is that it shows in one screen — no scrolling, nothing cut off at the bottom — so the art gives way first, being
+        // the one part that loses nothing by being a little smaller; the words and the Play button never go below the fold.
+        int side = paneSide();
+        TextView tile = PUi.tile(a, k.name, side);
         Bitmap bm = icons.get(k.r.id());
         if (bm != null) PUi.tileIcon(tile, bm);
         tile.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        paneBox.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, PANE), PUi.dp(a, PANE)));
+        paneBox.addView(tile, new LinearLayout.LayoutParams(PUi.dp(a, side), PUi.dp(a, side)));
         paneTile = tile;   // kept so an icon that lands later (preloadIcons, scan, coverChanged) reaches this tile too, not just the grid cell
         paneTileId = k.r.id();
         TextView n = PUi.text(a, k.name, 22, R.color.bn_text, 800);

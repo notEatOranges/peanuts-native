@@ -126,8 +126,10 @@ public final class ModFetch {
     }
 
     /**
-     * 下载一个 Mod 到 {@code out}（调用方的线程上跑，别在主线程调）。四个域名依次试，任一成功即返回；
-     * 都失败时抛最后一条原因（{@link #why} 把它说成一句中文）。
+     * 下载一个 Mod 到 {@code out}（调用方的线程上跑，别在主线程调）。jsDelivr 的四个镜像依次试，任一成功即返回；
+     * <b>四个都失败时退回 GitHub 自己的 raw 地址</b>——仓库超过 50 MB 时 jsDelivr 一律 403（"Package size exceeded the configured limit of 50 MB"），
+     * 而库里正是有几个大仓库（马力欧卡丁车 8、宝可梦传说 阿尔宙斯、超级马力欧 3D 世界），此前它们在线必失败。raw 在本机的 DNS 下解析不到，
+     * 所以它排在最后，只当镜像全都不行时才用。都失败时抛最后一条原因（{@link #why} 把它说成一句中文）。
      */
     public static void downloadTo(Context c, Entry e, File out, Progress progress) throws IOException {
         String repo = e.repo + "@" + rev(c, e.repo);
@@ -141,7 +143,29 @@ public final class ModFetch {
                 out.delete();
             }
         }
+        // jsDelivr 不肯给的大文件：走 GitHub raw（同一个提交号，路径要逐段 URL 编码，空格和方括号最多）
+        try {
+            get("https://raw.githubusercontent.com/" + e.repo + "/" + rev(c, e.repo) + "/" + encodePath(e.path), out, progress);
+            return;
+        } catch (IOException | RuntimeException ex) {
+            if (last == null) last = why(ex);
+            out.delete();
+        }
         throw new IOException(last == null ? "连不上 Mod 库。" : last);
+    }
+
+    /** 一个仓库内的相对路径逐段编码：空格、方括号、百分号都不能原样进 URL（清单里的路径就是这样写的） */
+    private static String encodePath(String path) {
+        StringBuilder b = new StringBuilder(path.length() + 24);
+        for (String seg : path.split("/", -1)) {
+            if (b.length() > 0) b.append('/');
+            try {
+                b.append(java.net.URLEncoder.encode(seg, StandardCharsets.UTF_8.name()).replace("+", "%20"));
+            } catch (java.io.UnsupportedEncodingException impossible) {
+                b.append(seg);   // UTF-8 is always there
+            }
+        }
+        return b.toString();
     }
 
     private static void get(String url, File out, Progress progress) throws IOException {

@@ -170,6 +170,42 @@ public final class ModImporter {
         return l == null || l.mismatchedTitleId != null ? null : l.root;
     }
 
+    /**
+     * PEANUTS: the several mods inside one download, for the online library's packages (用户令「在线下载自动安装功能要做好」).
+     * <p>
+     * A quarter of the library's zips are not one mod but a pack of them: {@code [120FPS v3.0.3]/exefs}, {@code [4K-2K v1.0.1]/exefs}, {@code 01-720p/romfs},
+     * {@code 02-900p/romfs} — each a mod of its own, side by side at the top of the archive. {@link #detect} deliberately does not guess between them (a
+     * player who picks a folder picks a mod), so such a download used to end in "未找到 romfs、exefs 或 cheats 文件夹" with the mods right there. For the
+     * online case the choice belongs to the player, one tap: this lists what each of those folders is, so the caller can ask.
+     * <p>
+     * Empty: not a pack (one mod, which the normal import takes; {@code detect} found it) or nothing usable found. Each entry's name is the folder's own
+     * name, and the Layout is what {@link #importFrom} would make of that folder alone.
+     */
+    public static List<PackMod> pack(File staging, String titleId) {
+        List<PackMod> out = new ArrayList<>();
+        Layout whole = detect(staging, titleId);
+        if (found(whole)) return out;   // one mod: the normal path has it, and a pack is only what that path cannot take
+        File[] kids = staging.listFiles(File::isDirectory);
+        if (kids == null) return out;
+        for (File k : kids) {
+            String n = k.getName();
+            if (n.equalsIgnoreCase("atmosphere") || n.equalsIgnoreCase("mods") || n.equalsIgnoreCase("contents")
+                    || n.startsWith(".") || n.equalsIgnoreCase("__MACOSX")) continue;
+            Layout l = detect(k, titleId, 0);
+            if (!found(l) || l.mismatchedTitleId != null) continue;
+            out.add(new PackMod(n, k));
+        }
+        out.sort((x, y) -> x.name.compareToIgnoreCase(y.name));
+        return out.size() > 1 ? out : new ArrayList<>();   // one folder is a wrapper, not a pack: detect's own chain follows it
+    }
+
+    /** One mod inside a pack: its folder's name (the pack's own label for it) and the folder */
+    public static final class PackMod {
+        public final String name;
+        public final File dir;
+        PackMod(String name, File dir) { this.name = name; this.dir = dir; }
+    }
+
     private static final class Layout {
         File romfs, exefs, exefsPatches, cheats;
         File root;   // the folder that holds romfs/ and exefs/, which a ModPort's paths are relative to (null: patches only)

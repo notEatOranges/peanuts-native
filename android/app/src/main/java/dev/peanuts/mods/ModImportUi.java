@@ -14,6 +14,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -157,19 +159,55 @@ public final class ModImportUi {
         return "解压此压缩包所需的空间可能超过此设备的可用空间。请释放空间，或导入更小的 Mod。";
     }
 
+    /**
+     * A pack's mods, listed for the player to pick one (called on the import's worker thread; blocks it until the choice is made). null: cancelled.
+     * Each row is the folder's own name — the pack labels its mods that way ("120FPS v3.0.3", "4K-2K v1.0.1", "01-720p") — so the player recognises them.
+     */
+    private static ModImporter.PackMod choosePackMod(Activity a, java.util.List<ModImporter.PackMod> pack) {
+        final java.util.concurrent.CountDownLatch wait = new java.util.concurrent.CountDownLatch(1);
+        final ModImporter.PackMod[] out = {null};
+        UI.post(() -> {
+            if (a.isFinishing() || a.isDestroyed()) { wait.countDown(); return; }
+            String[] labels = new String[pack.size()];
+            for (int i = 0; i < pack.size(); i++) labels[i] = pack.get(i).name;
+            android.app.AlertDialog d = new android.app.AlertDialog.Builder(a)
+                    .setTitle("这个包里有 " + pack.size() + " 个 Mod")
+                    .setItems(labels, (di, i) -> { out[0] = pack.get(i); wait.countDown(); })
+                    .setNegativeButton("取消", (di, w) -> wait.countDown())
+                    .setCancelable(false)
+                    .create();
+            dev.peanuts.ui.Feel.dialog(d);
+            d.show();
+        });
+        try { wait.await(10, java.util.concurrent.TimeUnit.MINUTES); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        return out[0];
+    }
+
     /** Already off the UI thread (called from {@code importFolder}'s or {@code extractAndImport}'s own worker thread): the import itself, plus the
      *  staging cleanup and the result callback, so every import path reports the same "Installed <name>" / "<error>" wording */
     private static void doImport(Activity a, File staging, ModPort kit, File modsRoot, String titleId, String displayName, Map<String, String> gameBuilds, ModPort.GameFiles gameFiles, boolean deleteStagingAfter, ProgressUi progress, Callback done) {
+        // A download that is a pack of mods (a quarter of the online library: [120FPS v3.0.3]/exefs beside [4K-2K v1.0.1]/exefs) is not one mod, so the normal
+        // import would refuse it with "未找到 romfs、exefs 或 cheats 文件夹" while the mods sit right there. Ask which one, then import that one folder.
+        // This runs on the import's own worker thread and waits for the tap (nothing else is using the main thread for this import meanwhile).
+        File from = staging;
+        List<ModImporter.PackMod> pack = kit == null ? ModImporter.pack(staging, titleId) : new ArrayList<>();
+        if (!pack.isEmpty()) {
+            ModImporter.PackMod picked = choosePackMod(a, pack);
+            if (picked == null) { if (deleteStagingAfter) ModImporter.deleteTree(staging); UI.post(() -> done.onDone(false, "已取消，未安装任何 Mod。")); return; }
+            from = picked.dir;
+            displayName = picked.name;   // the pack's own label for it, which is the mod's name far better than the zip's filename
+        }
         ModPort port = kit;   // a zip's, got before it was extracted
         ModImporter.Result r = null;
         String replaced = null;
         try {
-            File root = port == null ? ModImporter.root(staging, titleId) : null;
+            File root = port == null ? ModImporter.root(from, titleId) : null;
             dev.peanuts.build.ModKits.Mod kitMod = root == null ? null : dev.peanuts.build.ModKits.of(a, titleId, root);
             if (kitMod != null) port = dev.peanuts.ui.ModKitGet.port(a, kitMod, s -> UI.post(() -> progress.onProgress(0, 0, s)));
             else if (root != null) r = converted(a, titleId, root);
         } catch (dev.peanuts.ui.ModKitGet.NoKit e) { r = ModImporter.Result.fail(e.getMessage()); }
-        if (r == null) r = ModImporter.importFrom(staging, modsRoot, titleId, displayName, gameBuilds, port == null ? null : java.util.Collections.singletonList(port), gameFiles, throttled(progress));
+        final File stage = from;
+        if (r == null) r = ModImporter.importFrom(stage, modsRoot, titleId, displayName, gameBuilds, port == null ? null : java.util.Collections.singletonList(port), gameFiles, throttled(progress));
         if (deleteStagingAfter) ModImporter.deleteTree(staging);
         String name = r.modName;
         // installed with a record (its kit's, or the one of a port's install it was picked as): the same mod added before (before mod kits, as it is, or once
