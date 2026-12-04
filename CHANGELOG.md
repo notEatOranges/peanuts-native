@@ -791,3 +791,4 @@ Intent extra key、目录名数组、JSON key（`m.get("on")`）、控制协议�
 - 应用后必须 grep 断言：`k("游戏")|k("文件夹")|Job.存档|m.get("开")|equals("开")|Arrays.asList(...开...)` 零命中。
 - 词典 tr 里的 `save`/`Game`/`Folders`/`on` 会在 UI 场景被正确翻译，但技术场景靠 GUARD 保护；
   新增翻译词若也是技术标识，先补 GUARD 再加进词典。
+- 2026-12-04：origin 远程由 https://github.com/... 改为 SSH（git@github.com:...）。原因：GCM 的 GitHub OAuth 令牌 2026-11-29 已撤销，Windows 凭据库无 github.com 存凭据，HTTPS 远程每次访问都触发 git-credential-manager 弹「字符串绑定无效」错误框。本机 GitHub git 操作统一走 SSH（~/.ssh/config 经 VPS 代理）；另已在全局 gitconfig 配 credential.https://github.com.helper 置空，github.com 域名永不再调 GCM。
