@@ -93,6 +93,8 @@ public final class FixedHeader {
      */
     public static void setTabs(FrameLayout frame, View line) {
         LinearLayout col = column(frame);
+        android.util.Log.i("peanuts", "setTabs line=" + (line == null ? "null" : line.getClass().getSimpleName()) + " col=" + (col == null ? "null" : col.getChildCount())
+                + " has=" + has(frame) + " strip=" + (strip(frame) == null ? "null" : ((View) strip(frame)).getHeight()));
         if (col == null) return;
         LinearLayout tabs = tabsBox(col);   // a place of its own under the header: the line comes and goes inside it, the column's height never changes shape
         if (line == null) { tabs.removeAllViews(); tabs.setVisibility(View.GONE); place(frame, strip(frame)); return; }
