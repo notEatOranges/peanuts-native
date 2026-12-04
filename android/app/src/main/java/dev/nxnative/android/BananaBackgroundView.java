@@ -33,6 +33,7 @@ public final class BananaBackgroundView extends View implements Choreographer.Fr
     private final java.util.HashMap<Long, Long> popped = new java.util.HashMap<>();   // BananaGrid.key → uptime (ms) of its pop
     private final Paint shard = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Runnable onPop;
+    private BananaBackgroundView mirror;   // PEANUTS: this view shows the field of another one (Home's pinned strip shows the window's), drawn on its clock
 
     public BananaBackgroundView(Context c) {
         super(c);
@@ -48,6 +49,16 @@ public final class BananaBackgroundView extends View implements Choreographer.Fr
     public void setRunning(boolean on) {
         wanted = on;
         update();
+    }
+
+    /**
+     * PEANUTS: this view shows the field {@code other} shows — the same grid, in the same places, drifting on the same clock — clipped to its own bounds. Home's
+     * pinned strip uses it to carry the window's peanuts up over the header ("把花生飘动背景往上提一点 index 在顶部固定区的背景上但是又在元素之下"), so the bananas
+     * run on across the strip and line up with the ones below instead of starting a grid of their own. Any number of views may follow one field.
+     */
+    public void setField(BananaBackgroundView other) {
+        mirror = other;
+        invalidate();
     }
 
     private boolean running() { return wanted && attached && ValueAnimator.areAnimatorsEnabled() && dev.peanuts.ui.Backdrop.moves(this); }   // PEANUTS: the theme's background moves or stands still, and reduced motion stops it (dev.peanuts.ui.Backdrop)
@@ -110,6 +121,7 @@ public final class BananaBackgroundView extends View implements Choreographer.Fr
      * @return true when a banana was popped
      */
     public boolean popAt(float x, float y) {
+        if (mirror != null) return false;   // PEANUTS: a strip's field is the window's: the window's own taps find those bananas (they pass under the strip's words)
         if (!dev.peanuts.ui.Backdrop.taps(this, x, y)) return false;   // PEANUTS: only Classic's peanuts crack, Winter's snow puffs (dev.peanuts.ui.Backdrop)
         double wx = phase * BananaGrid.SPEED_X_DP * density, wy = phase * BananaGrid.SPEED_Y_DP * density;
         double[] flow = dev.peanuts.ui.BackgroundFlow.drift(this, BananaGrid.GRID_DEG, BananaGrid.SPEED_X_DP, BananaGrid.SPEED_Y_DP); if (flow != null) { wx = flow[0]; wy = flow[1]; }   // PEANUTS: the tap finds the banana where the shared background drew it
@@ -164,6 +176,20 @@ public final class BananaBackgroundView extends View implements Choreographer.Fr
     }
 
     @Override protected void onDraw(Canvas canvas) {
+        if (mirror == null) { drawField(canvas); return; }
+        // PEANUTS: this view shows the field of the view it follows: that view's own drawing, shifted into this one's place by the distance between the two,
+        // and cut to these bounds by the canvas. The grid, the drift and the pops are all the followed view's — the same bananas, on the same clock.
+        int[] mine = new int[2], theirs = new int[2];
+        getLocationOnScreen(mine);
+        mirror.getLocationOnScreen(theirs);
+        int save = canvas.save();
+        canvas.translate(theirs[0] - mine[0], theirs[1] - mine[1]);
+        mirror.drawField(canvas);
+        canvas.restoreToCount(save);
+    }
+
+    /** The peanuts themselves, in this view's own coordinates (a follower draws its mirror's) */
+    void drawField(Canvas canvas) {
         if (dev.peanuts.ui.Backdrop.draw(this, canvas)) return;   // PEANUTS: the chosen theme's background (dev.peanuts.ui.Backdrop); Classic draws on here
         int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0) return;

@@ -572,6 +572,7 @@ public final class MainActivity extends Activity {
     private void onResumeViews() {
         if (gameBox != null) dev.peanuts.ui.Library.accessNeeded(this, !Environment.isExternalStorageManager() && listNeedsAccess());   // Home: "允许文件访问" over its tabs (Library.accessRow)
         bananas.setRunning(true);
+        dev.peanuts.ui.FixedHeader.running((FrameLayout) bananas.getParent(), true);   // PEANUTS: Home's pinned strip drifts with the window's field (dev.peanuts.ui.FixedHeader)
         refreshSettings();
     }
 
@@ -579,6 +580,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         resumed = false;
         bananas.setRunning(false);
+        dev.peanuts.ui.FixedHeader.running((FrameLayout) bananas.getParent(), false);   // PEANUTS: and stops with it
         Ondevice.pause(this);
         ExitWatch.pause();
         updateUi.removeCallbacks(updateRun);

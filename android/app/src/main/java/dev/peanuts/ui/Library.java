@@ -1599,6 +1599,33 @@ public final class Library {
             });
         }
         if (enter) Motion.enterRows(box, firstRow);
+        // "首次进软件 右边的展示区大小会闪一下 刚进来会大些然后变小": the first build asks seedPane before the window has ever been laid out, so the strip's
+        // height and the page's band are both still zero and the answer is the full 320 dp — the pane is drawn that size, and shrinks on the next pass. This
+        // settles it in the frame before that one is drawn, so the art the owner first sees is already its final size.
+        settlePane(0);
+    }
+
+    /** {@link #seedPane} again once the layout has given the strip and the page their sizes, before that frame is drawn (see afterRender) */
+    private void settlePane(int step) {
+        final LinearLayout pane = paneBox;
+        final android.widget.ScrollView pg = page();
+        if (pane == null || pg == null || step > 3) return;
+        final android.view.ViewTreeObserver vto = pane.getViewTreeObserver();
+        if (!vto.isAlive()) return;
+        vto.addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (vto.isAlive()) vto.removeOnPreDrawListener(this);
+                if (paneBox == null || paneBox != pane) return true;
+                int seed = seedPane();
+                if (seed >= paneSide) return true;   // already the size the window leaves it: nothing to correct
+                paneSide = seed;
+                Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
+                if (k == null) return true;
+                fillPane(k, false);
+                settlePane(step + 1);   // the smaller art is measured on the draw that follows
+                return false;
+            }
+        });
     }
 
     /** After a shoulder-button filter change the first cover (else the chosen chip) takes the focus, so the controller stays in the grid */
