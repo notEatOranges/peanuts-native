@@ -100,10 +100,11 @@ public final class FixedHeader {
         if (line.getParent() instanceof ViewGroup) ((ViewGroup) line.getParent()).removeView(line);
         tabs.removeAllViews();
         tabs.setVisibility(View.VISIBLE);
-        // the page's own row was added with a -4 dp start margin so the first chip's words line up with the covers; a strip has no margins to carry it,
-        // so the same 4 dp comes off this row's start padding
-        tabs.setPadding(-PUi.dp(frame.getContext(), 4), 0, 0, 0);
-        tabs.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        tabs.setPadding(0, PUi.dp(frame.getContext(), 12), 0, 0);   // the gap the owner wants under the header's buttons stays
+        // The page's own row was added with a -4 dp start margin so the first chip's words line up with the covers; that margin comes with it here.
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = -PUi.dp(frame.getContext(), 4);
+        tabs.addView(line, lp);
         place(frame, strip(frame));
     }
 
