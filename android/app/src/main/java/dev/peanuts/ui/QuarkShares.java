@@ -1,7 +1,6 @@
 package dev.peanuts.ui;
 
 import android.content.Context;
-import android.content.res.Resources;
 
 import org.json.JSONObject;
 
@@ -54,7 +53,7 @@ final class QuarkShares {
                 String v = games.optString(k, "");
                 if (!k.isEmpty() && v.startsWith("http")) m.put(k.toUpperCase(java.util.Locale.ROOT), v);
             }
-        } catch (Resources.NotFoundException | java.io.IOException | org.json.JSONException | RuntimeException e) {
+        } catch (java.io.IOException | org.json.JSONException | RuntimeException e) {
             android.util.Log.w("peanuts", "quark: the share links are not readable: " + e);   // no links at all: every game simply shows none
             m.clear();
         }
