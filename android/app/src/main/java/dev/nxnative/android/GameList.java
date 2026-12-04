@@ -38,6 +38,33 @@ final class GameList {
 
     static boolean samePath(String a, String b) { return a != null && b != null && canon(a).equals(canon(b)); }
 
+    /**
+     * Whether a list entry's dump is certainly not there any more: a plain /storage path whose volume is plugged in right now (its root is there) but whose
+     * file (or folder) is not. Everything that cannot be told for sure counts as not gone, so the list is never emptied by a guess: an empty path, a
+     * content:// pick (SAF: the app cannot stat it), a path outside /storage (an app-storage or a symlinked one), or a volume that is out at the moment (the
+     * SD card taken out, /storage/&lt;uuid&gt; itself missing) all keep their entry, and it comes back with the volume. Used by {@link Game#load}: an entry an
+     * older version left behind pointing at a dump the player deleted otherwise stays on Home as a card that cannot be played.
+     */
+    static boolean gone(String gameDir) {
+        if (gameDir == null || gameDir.isEmpty()) return false;
+        String p = Frontend.normal(gameDir);
+        if (p.regionMatches(true, 0, "content://", 0, 10) || !p.startsWith("/storage/")) return false;
+        if (p.indexOf('\0') >= 0) return false;
+        if (new File(p).exists()) return false;
+        String root = volumeRoot(p);
+        return root != null && new File(root).isDirectory();   // the volume is there, so the file's absence is real (not a card that is out)
+    }
+
+    /** "/storage/7E3F-55AD/AAAGame/x.nup" and "/storage/emulated/0/Games/x.nup" → their volume root; null when the path is too short to name one */
+    private static String volumeRoot(String path) {
+        String[] parts = path.split("/");
+        // ["", "storage", "<volume>", ...] -- /storage/emulated/0 keeps its "0": that is its root, not a folder in it
+        if (parts.length < 4 || !"storage".equals(parts[1])) return null;
+        String root = "/" + parts[1] + "/" + parts[2];
+        if (parts.length > 4 && "emulated".equals(parts[2])) root = root + "/" + parts[3];
+        return root;
+    }
+
     /** Whether two entries are the same game: the same file, or the same title with the same known build key */
     static boolean same(View a, String keyA, View b, String keyB) {
         if (samePath(a.gameDir(), b.gameDir())) return true;

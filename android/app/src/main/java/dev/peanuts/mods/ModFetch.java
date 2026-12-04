@@ -88,7 +88,7 @@ public final class ModFetch {
                     m.computeIfAbsent(tid, k -> new ArrayList<>()).add(new Entry(tid, col[1].trim(), col[2].trim(), size, col[4].trim()));
                 }
             } catch (IOException e) {
-                android.util.Log.w("peanuts", "mods: reading " + INDEX_ASSET + " 里选「" + e);
+                android.util.Log.w("peanuts", "mods: reading " + INDEX_ASSET + ": " + e);
             }
             index = m;
         }

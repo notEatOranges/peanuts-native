@@ -216,7 +216,7 @@ public final class CtlPort {
         for (Upstream.Entry e : Upstream.games(c)) {
             Row r = new Row();
             r.titleId = e.titleId; r.name = e.name; r.game = e.gameDir; r.pack = e.packDir.isEmpty() ? null : e.packDir; r.listed = true;
-            r.state = !Upstream.hasProfile(e.titleId) ? "not_in_app" : e.ready ? "ready" : "构建";
+            r.state = !Upstream.hasProfile(e.titleId) ? "not_in_app" : e.ready ? "ready" : "build";
             for (LibraryScanner.Title t : titles) if (t.launch != null && new File(e.gameDir).equals(t.launch)) { taken.add(t); if (!t.name.isEmpty()) r.name = t.name; break; }
             File pack = r.pack == null ? null : new File(r.pack).getParentFile();
             r.companionRoot = pack == null ? null : new File(pack, "peanuts");
@@ -228,7 +228,7 @@ public final class CtlPort {
             r.titleId = t.titleId; r.name = t.name;
             r.game = t.launch != null ? t.launch.getPath() : t.base != null ? t.base.file.getPath() : null;
             r.pack = t.packDir == null ? null : t.packDir.getPath();
-            r.state = t.status == LibraryScanner.Status.READY ? "ready" : t.status == LibraryScanner.Status.BUILD ? "构建" : "not_in_app";
+            r.state = t.status == LibraryScanner.Status.READY ? "ready" : t.status == LibraryScanner.Status.BUILD ? "build" : "not_in_app";
             r.companionRoot = t.companionRoot();
             out.add(r);
         }

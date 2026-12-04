@@ -56,7 +56,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
 
     /** The technical line Details starts with: the id, the step, the exit code and the tool's reason, the app's copy of the repository shortened */
     static String tech(String id, String step, int code, String red) {
-        return id + " 里选「" + step + ", code " + code + (red.isEmpty() ? "" : "，本步骤已完成 " + REPO_COPY.matcher(red).replaceAll(""));
+        return id + ": " + step + ", code " + code + (red.isEmpty() ? "" : "，" + REPO_COPY.matcher(red).replaceAll(""));
     }
 
     private static Failure coded(String id, String step, int code, String red, Failure f) {
@@ -165,7 +165,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
 
     /** The job itself failed (an exception in the service): plain words, the exception in Details */
     static Failure crashed(String step, String exception) {
-        Failure f = new Failure(step + " 因应用自身出现问题而停止。 " + RETRY_SHARE, ID_APP + " 里选「" + step + "，本步骤已完成 " + exception, FIX_RETRY);
+        Failure f = new Failure(step + " 因应用自身出现问题而停止。 " + RETRY_SHARE, ID_APP + ": " + step + "，" + exception, FIX_RETRY);
         f.id = ID_APP;
         return f;
     }
@@ -173,7 +173,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     /** PEANUTS: repeated service restarts can follow a crash, memory pressure, or an unreported exit. */
     static Failure killed(String step, int times) {
         Failure f = new Failure("Android 已中断构建 " + times + " 次（当时正在 " + lower(step) + "）。请关闭其他应用，然后点按重试。",
-                ID_KILLED_AGAIN + " 里选「" + step + ", ended by Android " + times + " times\n"
+                ID_KILLED_AGAIN + ": " + step + ", ended by Android " + times + " times\n"
                 + "如果 Android 报告内存不足，请在重试前先关闭其他应用。如果再次停止，请在错误报告中附上构建日志。", FIX_RETRY);
         f.id = ID_KILLED_AGAIN;
         return f;
@@ -193,7 +193,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     private static String count(long n) { return String.format(Locale.getDefault(), "%,d", n); }
 
     /** The game for a main text: its name, then the version in the player's words when there is one ("Some Game, version 1.2.0"; Profile.shownVersion) */
-    private static String forGame(String name, String version) { return name + (version == null || version.isEmpty() ? "" : "，本步骤已完成 " + version); }
+    private static String forGame(String name, String version) { return name + (version == null || version.isEmpty() ? "" : "，" + version); }
 
     /** A RomFS path for the card's main text, which carries no slash: "/Course/Gu_Cloud/course.ptcl" → "Course › Gu_Cloud › course.ptcl" */
     static String shown(String romfsPath) { return romfsPath.replaceFirst("^/+", "").replace("/", " › "); }
@@ -267,7 +267,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
         } else if (kept > 0) {
             s.append("，着色器已是最新");
         }
-        if (during && eta != null && !eta.isEmpty()) s.append("，本步骤已完成 ").append(eta);
+        if (during && eta != null && !eta.isEmpty()) s.append("，").append(eta);
         if (kept > 0 && total > 0) s.append(String.format(Locale.getDefault(), "，其中 %,d 个沿用此前结果", kept));
         return s.toString();
     }
@@ -277,7 +277,7 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
      * "Rewriting the game's code: rewriting main (1 of 3)". The tools write the text in lower case after the colon
      */
     static String withNote(String step, String note, String count) {
-        return step + (note == null || note.isEmpty() ? "" : " 里选「" + note) + (count == null || count.isEmpty() ? "" : "，本步骤已完成 " + count);   // PEANUTS: build text in the player's words (0.1.8)
+        return step + (note == null || note.isEmpty() ? "" : ": " + note) + (count == null || count.isEmpty() ? "" : "，" + count);   // PEANUTS: build text in the player's words (0.1.8)
     }
 
     /**
@@ -308,13 +308,13 @@ public final class PrepareText {   // PEANUTS: Home and Prepare use the same fai
     static String countText(boolean files, long done, long total, String part) {
         String c = total > 0 ? String.format(Locale.getDefault(), files ? "共 %,d / %,d 个" + (total == 1 ? "file" : "files") : "%,d／%,d", done, total) : "";   // PEANUTS: build text in the player's words (0.1.8)
         String p = part != null && part.matches("\\d+%") ? part.replace("%", " %") + "（大文件进度）" : "";
-        return c.isEmpty() ? p : p.isEmpty() ? c : c + "，本步骤已完成 " + p;
+        return c.isEmpty() ? p : p.isEmpty() ? c : c + "，" + p;
     }
 
     static String stepCountText(String step, boolean files, long done, long total, String part) {
         String count = files ? (total > 0 ? String.format(Locale.getDefault(), "：%,d / %,d 个%s", done, total, total == 1 ? "file" : "files") : "")
                 : total > 1 ? String.format(Locale.getDefault(), "：%,d／%,d", done, total) : total == 1 || done == 0 ? "" : String.format(Locale.getDefault(), ": %,d", done);   // PEANUTS: build text in the player's words (0.1.8)
-        return step + count + (part != null && part.matches("\\d+%") ? (count.isEmpty() ? " 里选「" : "，本步骤已完成 ") + part.replace("%", " %") + "（大文件进度）" : "");
+        return step + count + (part != null && part.matches("\\d+%") ? (count.isEmpty() ? ": " : "，") + part.replace("%", " %") + "（大文件进度）" : "");
     }
 
     /**

@@ -430,6 +430,17 @@ public final class GameListJvmTest {
         // transitive: a folder, its .nup by one spelling and by another
         List<E> chain = List.of(four.get(0), four.get(2), new E("040074A01BF12000", "/sdcard/Switch2/nup-test//DKB.nup", 9, false));
         check(GameList.collapse(chain, keyOf, e -> e.ready).equals(List.of(chain.get(1))), "transitive");
+
+        // gone: only a plain /storage path whose volume is there while the file is not; everything unsure keeps its entry
+        check(!GameList.gone(null) && !GameList.gone(""), "no path: kept");
+        check(!GameList.gone("content://com.android.externalstorage.documents/tree/x.nup"), "a SAF pick: kept");
+        check(!GameList.gone("/data/user/0/app/files/x.nup"), "an app path: kept");
+        check(!GameList.gone("/storage/NO-SUCH-VOLUME/AAAGame/x.nup"), "its volume is out: kept");
+        check(!GameList.gone("/storage/emulated/0/AAAGame/x.nup") || !new File("/storage/emulated/0").isDirectory(), "the volume is there and the file is not: gone");
+        File there = new File(run, "gone-check.nup");
+        write(there, "x");
+        if (new File("/storage/emulated/0").isDirectory()) check(!GameList.gone("/storage/emulated/0/" + there.getName()), "a file that is there: kept");
+        check(!GameList.gone("/storage/emulated"), "too short to name a volume: kept");
     }
 
     static void real(String[] a) throws Exception {

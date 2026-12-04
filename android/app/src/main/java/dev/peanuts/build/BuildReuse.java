@@ -74,7 +74,7 @@ public final class BuildReuse {
         if (k.shaders > 0) parts.add(String.format(Locale.ROOT, "%,d shader%s", k.shaders, k.shaders == 1 ? "" : "s"));
         if (k.modules > 0) parts.add(String.format(Locale.ROOT, "%,d part%s of the game's code", k.modules, k.modules == 1 ? "" : "s"));   // (not "modules": the player's words, UI-RULES 5)
         if (k.files > 0) parts.add(String.format(Locale.ROOT, "%,d game file%s", k.files, k.files == 1 ? "" : "s"));
-        String list = parts.size() == 1 ? parts.get(0) : String.join("，本步骤已完成 ", parts.subList(0, parts.size() - 1)) + " 和 " + parts.get(parts.size() - 1);
+        String list = parts.size() == 1 ? parts.get(0) : String.join("，", parts.subList(0, parts.size() - 1)) + " 和 " + parts.get(parts.size() - 1);
         String took = seconds >= 60 ? (seconds / 60) + " min " + (seconds % 60) + " 秒" : seconds + " 秒";
         return " It took " + took + "，并且 " + list + " were kept from before.";
     }

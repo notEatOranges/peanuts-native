@@ -308,7 +308,7 @@ public final class Kits {
         if (unchecked(c, titleId).isFile()) { log.line("build kit: a kit file that is not checked (no code, the app's own game.tsv), picked on this phone"); return unchecked(c, titleId); }
         boolean reached = refresh(c, log);
         Kit k = manifest(c).get(titleId);
-        if (k == null) throw new BuildListener.Failure("This app version has no build kit for " + name + ". Update the app, then build it again.", BuildListener.OTHER);
+        if (k == null) throw new BuildListener.Failure("此应用版本没有 " + name + " 的构建套件。请更新应用，然后重新构建。", BuildListener.OTHER);
         File f = cached(c, k);
         if (f.isFile() && matches(f, k.sha256)) { log.line("build kit: " + k.file + " (" + k.version + ") in the cache, checked"); pin(c, k); return f; }
         if (f.isFile()) { log.line("build kit: " + k.file + " in the cache does not match its SHA-256: downloading it again"); f.delete(); }
@@ -318,28 +318,28 @@ public final class Kits {
         if (!reached) {   // say so now, not after a download's own timeout
             if (beforeHere) return olderKit(c, before, log, allowed(c) ? "there is no internet" : "downloads are not allowed");
             if (!allowed(c))
-                throw new BuildListener.Failure("构建中 " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") from Peanuts Native's releases on GitHub. "
-                        + "Nothing is downloaded until you allow it, so nothing was started. Tap Allow build kit downloads, or use a kit file.", BuildListener.NO_KIT);
-            throw new BuildListener.Failure("构建中 " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. There is no internet now, so nothing was started. "
-                    + "Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+                throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "），来自 Peanuts Native 在 GitHub 上的发布页。"
+                        + "在你允许之前不会下载任何内容，所以没有开始任何操作。请点「允许下载构建套件」，或使用套件文件。", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "）一次。现在没有网络，所以没有开始任何操作。"
+                    + "请联网后点「重试」，或使用套件文件。", BuildListener.NO_KIT);
         }
-        log.line("build kit: downloading " + k.file + "，本步骤已完成 " + k.size + " bytes");
+        log.line("build kit: downloading " + k.file + "，" + k.size + " bytes");
         try {
             try { download(c, k, p); }
             catch (Mismatch e) { log.line("build kit: " + e.getMessage() + ", downloading it once more"); download(c, k, p); }
         } catch (Mismatch e) {
             log.line("build kit: " + e.getMessage());
             if (beforeHere) return olderKit(c, before, log, "it did not match its checksum");
-            throw new BuildListener.Failure("The build kit for " + name + " did not match its checksum, so it was not used. Nothing was changed. Try again later.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure(name + " 的构建套件与它的校验值不符，因此未被使用。未做任何更改。请稍后重试。", BuildListener.NO_KIT);
         } catch (Busy e) {
             log.line("build kit: " + e.getMessage());
             if (beforeHere) return olderKit(c, before, log, "GitHub is busy");
-            throw new BuildListener.Failure("GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("GitHub 繁忙，构建套件未能下载。未做任何更改。请过几分钟再试。", BuildListener.NO_KIT);
         } catch (IOException e) {
             log.line("build kit: " + e);
             if (beforeHere) return olderKit(c, before, log, offline(e) ? "there is no internet" : "it could not be downloaded");
-            throw new BuildListener.Failure("构建中 " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. "
-                    + (offline(e) ? "There is no internet now" : "It could not be downloaded") + ", so nothing was started. Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "）一次。"
+                    + (offline(e) ? "现在没有网络" : "无法下载它") + "，所以没有开始任何操作。请联网后点「重试」，或使用套件文件。", BuildListener.NO_KIT);
         }
         log.line("build kit: " + k.file + " checked (SHA-256 " + k.sha256 + ")");
         pin(c, k);
@@ -417,11 +417,11 @@ public final class Kits {
                 if (t.stop) { end = Tally.End.STOPPED; break; }   // its part file went with it (download)
                 failed++;
                 t.missed();
-                log.line("build kits ahead: " + k.file + " 里选「" + e.getMessage());
+                log.line("build kits ahead: " + k.file + ": " + e.getMessage());
                 if (offline(e)) { end = Tally.End.OFFLINE; break; }   // the network went: the others wait for the next check, not a timeout each
             }
         }
-        log.line("build kits ahead: " + got + " downloaded" + (failed > 0 ? "，本步骤已完成 " + failed + " not now" : "") + (end != null ? "，本步骤已完成 " + end : ""));
+        log.line("build kits ahead: " + got + " downloaded" + (failed > 0 ? "，" + failed + " not now" : "") + (end != null ? "，" + end : ""));
         t.end(end != null ? end : failed > 0 ? Tally.End.FAILED : Tally.End.ALL);
     }
 
@@ -615,7 +615,7 @@ public final class Kits {
 
     /** apkFiles: the APK's own game.tsv and profiles files of a game, by kit path (null: read them from the APK) */
     static Taken importFile(Context c, InputStream in, java.util.function.Function<String, Map<String, byte[]>> apkFiles) throws IOException {
-        File part = partOf(dir(c), "导入");
+        File part = partOf(dir(c), "import");
         String sha;
         try (OutputStream out = new FileOutputStream(part)) { sha = copy(in, out, MAX_KIT, null); }
         catch (IOException e) { part.delete(); throw new IOException("This file is not a kit this app knows, so it was not used.", e); }
@@ -776,7 +776,7 @@ public final class Kits {
         return f != null && f.isFile() ? f : null;
     }
 
-    public static final String FIX_PLAY = "play", FIX_BUILD = "构建";
+    public static final String FIX_PLAY = "play", FIX_BUILD = "build";
 
     /**
      * Whether the manifest in hand has a newer kit for the game than the one its pack was built with: {@link #FIX_BUILD} when what a build reads changed (the
@@ -795,7 +795,7 @@ public final class Kits {
             }
         } catch (IOException e) { return null; }
         if (isUnchecked(c, titleId) || k.sha256.equals(was.get("sha256")) || KitNotes.compare(k.version, was.get("version")) <= 0 && !was.containsKey("unchecked")) return null;
-        return !k.build.isEmpty() && k.build.equals(was.get("构建")) ? FIX_PLAY : FIX_BUILD;
+        return !k.build.isEmpty() && k.build.equals(was.get("build")) ? FIX_PLAY : FIX_BUILD;
     }
 
     /** The version of the game's kit in this app version's manifest, "" when it has none */

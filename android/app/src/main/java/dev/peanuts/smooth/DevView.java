@@ -23,7 +23,7 @@ public final class DevView {
     /** The setting's name, as SettingsSections, SettingsHelp and LibrarySettings spell it (the test holds them to it) */
     public static final String NAME = "开发者视图";
 
-    private static final String FILE = "peanuts_devview", KEY = "开";
+    private static final String FILE = "peanuts_devview", KEY = "on";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
 

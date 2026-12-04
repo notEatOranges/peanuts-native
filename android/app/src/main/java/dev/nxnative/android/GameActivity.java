@@ -179,6 +179,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // Auto with a gamepad connected, or Off: the handle goes with the controls (Back or a gamepad's Home button opens the panel)
         controls.onSwitch = v -> handle.setVisibility(v ? View.VISIBLE : View.GONE);
         controls.setMode(TouchControls.mode(this));
+        controls.setTitle(titleId());   // PEANUTS(touch-game): the layout style is the game's own (a mobile layout for the games that have one)
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> handle.setTranslationY((b - t) * 0.3f - 70 * dp));
         InGamePanel.attach(this, root, panel);   // PEANUTS: the game menu at the left (dev.peanuts.ingame.GameMenu) and its swipe in from the left edge
         // Paused (pause(): the in-game panel's Pause, or the screen coming back with pause-on-return on): the game is suspended until a tap, or A / Start on a gamepad.
@@ -875,7 +876,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!fails.isEmpty()) {
             if (dev.peanuts.build.ShaderCapture.active(this)) { fail(readinessLine); return; }   // PEANUTS: report preparation failure to Build, no Play prompt
             StringBuilder m = new StringBuilder("缺少：");
-            for (Readiness.Check c : fails) m.append(c.title).append("，本步骤已完成 ");
+            for (Readiness.Check c : fails) m.append(c.title).append("，");
             m.setLength(m.length() - 2);
             // Without placed memory maps the GPU sees none of the game's memory: draws are off (vka_draw.c), so the result is certain, not "may"
             boolean placed = false;
@@ -910,8 +911,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** The Details of the start-up notice: each failure and warning with its sentence, then the GPU and memory */
     private static String details(List<Readiness.Check> fails, List<Readiness.Check> warns, String gpu) {
         StringBuilder m = new StringBuilder();
-        for (Readiness.Check c : fails) m.append("✕ ").append(c.title).append(" 里选「").append(c.message).append("\n\n");
-        for (Readiness.Check c : warns) m.append("! ").append(c.title).append(" 里选「").append(c.message).append("\n\n");
+        for (Readiness.Check c : fails) m.append("✕ ").append(c.title).append(": ").append(c.message).append("\n\n");
+        for (Readiness.Check c : warns) m.append("! ").append(c.title).append(": ").append(c.message).append("\n\n");
         return m.append(gpu).toString();
     }
 
@@ -996,7 +997,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             env.addAll(Cheats.env(true, true, folder));
             cheatsMerged = true;   // PEANUTS: the mods' cheats are in this folder: no second DM_CHEATS line (start)
             cheatList = Cheats.panel(true, true, l);
-            cheatNote = "[nxlaunch] cheats: " + cheatList.size() + " cheats for build " + build + (shipped == null ? " (imported only: the pack has no profile cheat file)" : "") + "，本步骤已完成 " + Prefs.cheatsOn(this, id).size() + " on";
+            cheatNote = "[nxlaunch] cheats: " + cheatList.size() + " cheats for build " + build + (shipped == null ? " (imported only: the pack has no profile cheat file)" : "") + "，" + Prefs.cheatsOn(this, id).size() + " on";
         } catch (IOException e) { unknownNotes.add("[nxlaunch] Cheats: not set up (" + e.getMessage() + "); this start runs without cheats"); }
     }
 
@@ -1186,7 +1187,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             for (String n : quietNotes) Native.note(n);   // PEANUTS
             { String t = dev.peanuts.smooth.DevView.startToast(this, unknownNotes); if (t != null) android.widget.Toast.makeText(this, t.replace("[RED] ", ""), android.widget.Toast.LENGTH_LONG).show(); }   // PEANUTS: Developer view off: a switch nothing reads goes to the log only
             if (!refused.isEmpty()) {
-                String msg = "未采纳：" + String.join("，本步骤已完成 ", refused) + "：启动器会自行设定游戏的路径（DM_SAVE、DM_ROMFS、DM_TEMP、DM_ROOT、DM_AOC_DIR、HOME）"
+                String msg = "未采纳：" + String.join("，", refused) + "：启动器会自行设定游戏的路径（DM_SAVE、DM_ROMFS、DM_TEMP、DM_ROOT、DM_AOC_DIR、HOME）"
                         + (testApp() ? "；DM_SAVE 只从 env-<title ID>.txt 读取" : "");
                 Native.note("[RED] env: " + msg);
                 if (!dev.peanuts.smooth.DevView.plain(this)) android.widget.Toast.makeText(this, "环境变量行 " + msg, android.widget.Toast.LENGTH_LONG).show();   // PEANUTS: Developer view off: the log only

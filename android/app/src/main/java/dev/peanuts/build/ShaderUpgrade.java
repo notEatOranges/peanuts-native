@@ -234,7 +234,7 @@ public final class ShaderUpgrade {
         for (File lib : libs) {
             int p = tool.run(new String[] {"--path", lib.getPath()});
             if (p != UPGRADED) {
-                why.add(lib.getParentFile().getName() + " 里选「" + (p == NO_PATH ? "no upgrade path" : "cannot be read (exit " + p + ")") + lastLine(log));
+                why.add(lib.getParentFile().getName() + ": " + (p == NO_PATH ? "no upgrade path" : "cannot be read (exit " + p + ")") + lastLine(log));
                 if (p != NO_PATH) code = ERROR;
                 continue;
             }
@@ -252,7 +252,7 @@ public final class ShaderUpgrade {
             if (bad != null) target.delete();   // whatever it is, the launcher must not take it for this version's library
             tmp.delete();
             if (made) { new File(dir, "inputs.tsv").delete(); dir.delete(); }   // a folder this run made: the tool's stamp beside it goes too, then the folder when empty
-            why.add(lib.getParentFile().getName() + " 里选「" + (bad != null ? bad : u == NO_PATH ? "no upgrade path" : "the upgrade stopped (exit " + u + ")") + lastLine(log));
+            why.add(lib.getParentFile().getName() + ": " + (bad != null ? bad : u == NO_PATH ? "no upgrade path" : "the upgrade stopped (exit " + u + ")") + lastLine(log));
             if (u != NO_PATH) code = ERROR;
         }
         return new Result(code, null, "", String.join("; ", why));

@@ -63,7 +63,7 @@ public final class UsersPort {
     /** A new user with a fresh ID; null when there are already eight or it failed */
     public static User add(Context c, String name) {
         try {
-            Object u = call("添加", new Class<?>[] {Context.class, String.class}, c, name);
+            Object u = call("add", new Class<?>[] {Context.class, String.class}, c, name);
             if (u == null) return null;
             Field id = u.getClass().getDeclaredField("uid"), nm = u.getClass().getDeclaredField("name");
             id.setAccessible(true); nm.setAccessible(true);

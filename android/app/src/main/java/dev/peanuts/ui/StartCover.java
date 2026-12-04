@@ -207,7 +207,7 @@ public final class StartCover extends FrameLayout implements Choreographer.Frame
             tp.topMargin = PUi.dp(act, 18);
             col.addView(title, tp);
         } else title = null;
-        setContentDescription((name != null ? name + " 里选「" : "") + "starting");
+        setContentDescription((name != null ? name + ": " : "") + "starting");
         if (home) setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);   // Home's layer is only the picture; the game's start screen says it
         addView(col, new LayoutParams(-2, -2, Gravity.CENTER));
         if (!marks) { peanut.setAlpha(0f); if (title != null) title.setAlpha(0f); }

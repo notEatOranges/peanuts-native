@@ -168,7 +168,7 @@ public final class MiiEditor extends Activity {
         out.putByteArray("original", original);
         out.putByteArray("undo", MiiEditState.undo(undo));
         out.putInt("tab", tab);
-        out.putString("组", group);
+        out.putString("group", group);
         out.putBoolean("more", more);
     }
 
@@ -181,7 +181,7 @@ public final class MiiEditor extends Activity {
         undo.clear();
         undo.addAll(MiiEditState.undo(saved.getByteArray("undo")));   // newest first, as push keeps them
         tab = Math.max(0, Math.min(TABS.length - 1, saved.getInt("tab")));
-        group = saved.getString("组");
+        group = saved.getString("group");
         more = saved.getBoolean("more");
     }
 
@@ -669,7 +669,7 @@ public final class MiiEditor extends Activity {
         dev.peanuts.users.UserFace.rowIcon(c, name, "mii");
         card.addView(name);
         PUi.add(col, UiPort.segmented(c, new String[] {"男", "女"}, m.get("gender"), k -> change("gender", k, true)), 10);
-        for (String[] s : new String[][] {{"height", "身高"}, {"构建", "构建"}}) {
+        for (String[] s : new String[][] {{"height", "身高"}, {"build", "构建"}}) {
             PUi.add(col, PUi.section(c, s[1]), 10);
             SeekBar bar = new SeekBar(c);
             bar.setMax(127);

@@ -53,7 +53,7 @@ public final class CheatNames {
                 if (!k.isEmpty() && !m.containsKey(k)) m.put(k, line.substring(t + 1).trim());
             }
         } catch (IOException e) {
-            android.util.Log.w("peanuts", "cheats: reading " + ASSET + " 里选「" + e);
+            android.util.Log.w("peanuts", "cheats: reading " + ASSET + ": " + e);
         }
         table = m;
         return m;
@@ -87,11 +87,11 @@ public final class CheatNames {
 
     /** 显示用的净化版：去掉装饰与编号前缀，压平空白；查表键也用它 */
     static String clean(String name) {
-        String s = icons(invisible(name).replace('№', '#'));
+        String s = icons(invisible(name).replace('№', '#').replace('♯', '#').replace('♪', '#'));   // ♯ 也是编号前缀
         s = s.replace((char) 0x2605, ' ').replace((char) 0x2606, ' ');   // ★☆
         s = s.replaceAll("[►◥◤▲▼◆■□●○•·*]+", " ");
         s = s.replaceFirst("^\\s*--+", "").replaceAll("--+\\s*$", "");
-        java.util.regex.Matcher n = java.util.regex.Pattern.compile("^\\s*#\\s*([0-9]+)\\s*[.、)]?\\s*").matcher(s);   // #01. / № 12 →「12. 」统一编号
+        java.util.regex.Matcher n = java.util.regex.Pattern.compile("^\\s*#\\s*([0-9]+[a-z]?)\\s*[.、)]?\\s*").matcher(s);   // #01. / № 12 / ♯18c →「12. 」统一编号
         if (n.find()) s = n.group(1) + ". " + s.substring(n.end());
         s = s.replaceAll("\\s{2,}", " ").trim();
         return s;
@@ -355,6 +355,65 @@ public final class CheatNames {
         {"am develop force craft and unlock", "机甲开发：强制打造并解锁"}, {"am develop", "机甲开发"},
         {"unlock fashion gear", "解锁时装装备"}, {"view all achievements", "查看全部成就"},
         {"flight module", "飞行模块"}, {"robot appendage", "机甲部位"},
+
+        // ---- 2026-12-04 补：金手指库里实际出现但缺失的词（此前整条退回英文） ----
+        // 注意：ON/OFF 状态后缀不在这里，由 engine() 用「末尾」正则单独处理（"No cooldown on skills" 里的 on 是介词，不是开关）
+        {"dont decrease", "不减少"}, {"dont", "不"}, {"will still break", "仍会损坏"},
+        {"have zora skill set", "拥有卓拉技能套装"}, {"zora", "卓拉"},
+        {"data trace", "数据追踪"}, {"right stick", "右摇杆"}, {"stick", "摇杆"},
+        {"through gate", "穿过大门"}, {"gate zl+a", "大门 ZL+A"},
+        {"health blocker", "生命格挡"}, {"blocker", "格挡"}, {"meter", "槽"},
+        {"desert heat and cold", "沙漠高温与严寒"}, {"desert", "沙漠"},
+        {"ice/fire/thunder-proof", "冰/火/雷免疫"}, {"ice", "冰"}, {"fire", "火"}, {"thunder", "雷"},
+        {"fast travel all", "快速传送全部"}, {"fast travel", "快速传送"}, {"travel", "传送"},
+        {"inf zero cycle fuel", "无限零循环燃料"}, {"zero cycle", "零循环"}, {"zero", "零"},
+        {"great secret realm once", "大秘境一次"}, {"secret realm", "秘境"}, {"realm", "秘境"}, {"once", "一次"},
+        {"use only for master sword quest", "仅用于大师之剑任务"}, {"master sword", "大师之剑"}, {"quest", "任务"}, 
+        {"set to minimum", "设为最小"}, {"minimum qty", "最小数量"}, {"qty", "数量"},
+        {"show all", "显示全部"}, {"all village and stable", "全部村庄与驿站"}, {"village", "村庄"}, {"stable", "驿站"},
+        {"venue not visited", "未访问的场所"}, {"venue", "场所"}, {"visited", "已访问"},
+        {"skyview tower", "瞭望塔"}, {"tower", "塔"}, {"tears of the dragon", "龙之泪"},
+        {"devil statue", "恶魔雕像"}, {"statue", "雕像"}, {"great fairy", "大妖精"}, {"fairy", "妖精"},
+        {"caves", "洞穴"}, {"cave", "洞穴"}, {"wells", "水井"}, {"well", "水井"}, {"chasm", "深穴"},
+        {"zonai device dispenser", "左纳乌扭蛋机"}, {"dispenser", "扭蛋机"},
+        {"misko's treasure", "米斯科的宝藏"}, {"treasure", "宝藏"},
+        {"game field and restaurant", "原野与餐厅"}, {"restaurant", "餐厅"},
+        {"inf daruk's protection usage", "无限达尔克尔守护使用"}, {"daruk", "达尔克尔"},
+        {"inf revail's gale usage", "无限力巴尔疾风使用"}, {"revail", "力巴尔"}, {"gale", "疾风"},
+        {"inf urbosa's fury usage", "无限乌尔波扎怒火使用"}, {"urbosa", "乌尔波扎"}, {"fury", "怒火"},
+        {"glider speed", "滑翔伞速度"}, {"glider", "滑翔伞"}, {"damage multiplier", "伤害倍率"},
+        {"time stop", "时间停止"}, {"walk", "行走"},
+        // 2026-12-04 二次补：剩余几条
+        {"bombs have quick cd", "炸弹快速冷却"}, {"bomb", "炸弹"}, {"bombs", "炸弹"},
+        {"have quick", "快速"}, {"shrine", "神庙"}, {"shrines", "神庙"}, {"root", "树根"}, {"roots", "树根"},
+        {"gem hole punch", "宝石打孔"}, {"hole punch", "打孔"}, {"punch", "打孔"},
+        {"materials locked", "材料锁定"}, {"locked", "锁定"}, {"stabble", "驿站"},
+        {"equipment durability", "装备耐久"}, {"experimental health", "实验性生命"},
+        {"hit damage increase", "击伤害提升"}, {"magic acquisition rate", "魔法获取率"},
+        {"acquisition", "获取"}, {"currency", "货币"}, {"doubling", "翻倍"},
+        {"pickup", "拾取"}, {"picking", "拾取"}, {"identify", "鉴定"},
+        {"unlock fashion gear", "解锁时装装备"}, {"fashion", "时装"}, {"gear", "装备"},
+        {"craft items quickly", "快速制作物品"}, {"craft", "制作"}, {"items", "物品"},
+        {"critical hit", "暴击"}, {"critical", "暴击"}, {"hit", "击中"},
+        {"damage increased", "伤害提升"}, {"consume materials", "消耗材料"},
+        {"kana cube", "卡奈魔盒"}, {"kanai magic box", "卡奈魔盒"}, {"magic box", "魔盒"},
+        {"inf", "无限"}, {"rapid", "快速"}, {"production", "制作"}, {"appraisal", "鉴定"},
+        {"legendary gems", "传奇宝石"}, {"secret progress", "秘境进度"}, {"auto pickup", "自动拾取"},
+        {"all transmog", "全部幻化"}, {"transmog", "幻化"}, {"all wings", "全部翅膀"},
+        {"inf energy", "无限能量"}, {"no cool down", "无冷却"}, {"attack speed", "攻击速度"},
+        {"movement speed", "移动速度"}, {"instant kill", "一击必杀"}, {"one hit kill", "一击必杀"},
+        // 2026-12-04 三次补：功能词 / 标点残留 / 作者名
+        {"it", "它"}, {"they", "它们"}, {"them", "它们"}, {"must", "必须"}, {"should", "应该"},
+        {"be", "为"}, {"is", "为"}, {"are", "为"}, {"was", "为"}, {"will", "将"},
+        {"fire will still break it", "火焰仍会损坏它"}, {"still break", "仍会损坏"},
+        {"and other", "及其他"}, {"other", "其他"}, {"others", "其他"},
+        {"ument durability", "装备耐久"}, {"durability", "耐久"},
+        {"+down", "下"}, {"down", "下"}, {"up", "上"}, {"right", "右"}, {"left", "左"},
+        {"patjenova", "Patjenova"},
+        // 按键+方向连写（R3Down / ZLUp），前面是按键字母数字时也要认得
+        {"r3down", "R3 下"}, {"r3up", "R3 上"}, {"l3down", "L3 下"}, {"l3up", "L3 上"},
+        // 在线库里的错字（原文就少个字母），照样翻
+        {"ritical", "暴击"},
     };
     private static final String[][] PHRASES;   // WORDS sorted by phrase length, longest first
 
@@ -374,7 +433,12 @@ public final class CheatNames {
     private static final java.util.regex.Pattern MODE_RES = java.util.regex.Pattern.compile("^(Handheld|Docked)\\s+(\\d+p)$");
     private static final java.util.regex.Pattern FPS = java.util.regex.Pattern.compile("^(\\d+)\\s*FPS\\s*(default)?$", java.util.regex.Pattern.CASE_INSENSITIVE);
     private static final java.util.regex.Pattern PCT = java.util.regex.Pattern.compile("^(Contrast|Saturation)\\s+(\\d+)%$", java.util.regex.Pattern.CASE_INSENSITIVE);
-    private static final java.util.regex.Pattern DOES_NOT = java.util.regex.Pattern.compile("(?i)\\b(?:does|do)\\s+not\\s+(decrease|reduce|deplete|consume|dec)\\b");
+    /** "does not deplete ingredients" → 「不消耗食材」；动词不限四个，任何情况都吃掉 does/do not */
+    private static final java.util.regex.Pattern DOES_NOT = java.util.regex.Pattern.compile(
+        "(?i)\\b(?:does|do)\\s+n[o']?t?\\s+(decrease|reduce|deplete|consume|dec|drop|break|run out|use up)\\b");
+
+    /** 末尾的开关状态（"Craft items quickly ON" / "Inf HP OFF"）——只在名字最后，介词 on 不受影响 */
+    private static final java.util.regex.Pattern TAIL_ON = java.util.regex.Pattern.compile("(?i)\\s+(on|off)$");
 
     /**
      * The name read by rules; null when some word of it is not known — the caller keeps the clean
@@ -383,13 +447,19 @@ public final class CheatNames {
     static String engine(String name) {
         String s = name;
         String no = "";   // leading menu numbering ("62. "), kept in the output
-        java.util.regex.Matcher n = java.util.regex.Pattern.compile("^(\\d+\\.\\s+)(.*)$", java.util.regex.Pattern.DOTALL).matcher(s);
+        java.util.regex.Matcher n = java.util.regex.Pattern.compile("^(\\d+[a-z]?\\.\\s+)(.*)$", java.util.regex.Pattern.DOTALL).matcher(s);
         if (n.matches()) { no = n.group(1); s = n.group(2); }
         java.util.regex.Matcher m;
         if ((m = RES.matcher(s)).matches()) return no + mode(m.group(1)) + "分辨率缩放 " + m.group(2) + "%（" + m.group(3) + "）";
         if ((m = MODE_RES.matcher(s)).matches()) return no + mode(m.group(1)) + " " + m.group(2);
         if ((m = FPS.matcher(s)).matches()) return no + m.group(1) + " 帧" + (m.group(2) != null ? "（默认）" : "");
         if ((m = PCT.matcher(s)).matches()) return no + ("Contrast".equalsIgnoreCase(m.group(1)) ? "对比度" : "饱和度") + " " + m.group(2) + "%";
+        String tail = "";
+        java.util.regex.Matcher t = TAIL_ON.matcher(s);
+        if (t.find()) {   // 末尾 ON/OFF 先摘掉，主体翻完后拼回去，避免把介词 on 当开关
+            tail = "ON".equalsIgnoreCase(t.group(1)) ? "（开启）" : "（关闭）";
+            s = s.substring(0, t.start());
+        }
         java.util.regex.Matcher d = DOES_NOT.matcher(s);
         StringBuilder sb = new StringBuilder();
         while (d.find()) {
@@ -400,7 +470,7 @@ public final class CheatNames {
         d.appendTail(sb);
         s = sb.toString();
         String r = words(s);
-        return r == null ? null : no + r;
+        return r == null ? null : no + r + tail;
     }
 
     private static String mode(String m) { return "Handheld".equals(m) ? "掌机" : "主机"; }
@@ -442,6 +512,8 @@ public final class CheatNames {
             if (Character.isDigit(ch) || ch == '%' || ch == '+' || ch == '-' || ch == '/' || ch == ':') {
                 int j = i;
                 while (j < s.length() && (Character.isDigit(s.charAt(j)) || "+-/%.:x×".indexOf(s.charAt(j)) >= 0)) j++;
+                // "ZL+A" 里的 + 后面跟按键字母，不能把 + 吞掉、也不能让它和后面的字母黏一起
+                if (j > i && "+-".indexOf(s.charAt(j - 1)) >= 0 && j < s.length() && Character.isLetter(s.charAt(j))) j--;
                 append(out, s.substring(i, j));
                 i = j;
                 continue;

@@ -75,7 +75,7 @@ final class DriverMatch {
         if (l.isEmpty()) return "";
         if (families.contains(MALI)) return "Mali and Immortalis";
         if (l.size() == 1) return "Adreno " + l.get(0);
-        return "Adreno " + String.join("，本步骤已完成 ", l.subList(0, l.size() - 1)) + " 和 " + l.get(l.size() - 1);
+        return "Adreno " + String.join("，", l.subList(0, l.size() - 1)) + " 和 " + l.get(l.size() - 1);
     }
 
     /** Whether a file claims families and this phone's is not one of them */

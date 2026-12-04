@@ -194,7 +194,7 @@ public final class NspDirect {
         if (missing == null || missing.isEmpty()) return "";
         List<String> names = new ArrayList<>();
         for (File f : missing) names.add(f.getName());
-        return String.join("，本步骤已完成 ", names);
+        return String.join("，", names);
     }
 
     /** All dump paths referenced by this direct folder (empty set if not direct or unreadable). */
@@ -429,7 +429,7 @@ public final class NspDirect {
             }
             return data;
         } catch (Throwable t) {
-            throw new IOException("cannot read " + clean + "，来自 " + spec + " 里选「" + t.getMessage(), t);
+            throw new IOException("cannot read " + clean + "，来自 " + spec + ": " + t.getMessage(), t);
         }
     }
 

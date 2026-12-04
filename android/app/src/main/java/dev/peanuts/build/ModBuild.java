@@ -141,6 +141,6 @@ public final class ModBuild {
     public static String checkMainBuildId(String moddedMainBuildId16, List<String> registeredBuildIds16) {
         for (String id : registeredBuildIds16) if (id.equalsIgnoreCase(moddedMainBuildId16)) return null;
         return "The mod replaces the game's code with a version the app has not tested, so the game may not run correctly with it. It was not built.\n"
-                + "Technical: the mod's main is build " + moddedMainBuildId16 + ", the app's list for this game has " + String.join("，本步骤已完成 ", registeredBuildIds16) + ".";
+                + "Technical: the mod's main is build " + moddedMainBuildId16 + ", the app's list for this game has " + String.join("，", registeredBuildIds16) + ".";
     }
 }

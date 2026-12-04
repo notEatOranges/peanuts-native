@@ -114,13 +114,13 @@ final class CompanionPort {
             Class<?> k = Class.forName(INSTALLER);
             Class<?> pi = Class.forName(INSTALLER + "$Progress");
             Object proxy = progress == null ? null : java.lang.reflect.Proxy.newProxyInstance(k.getClassLoader(), new Class<?>[] {pi}, (p, m0, args) -> {
-                if (m0.getName().equals("开") && args != null && args.length == 3) { progress.on(String.valueOf(args[0]), ((Number) args[1]).longValue(), ((Number) args[2]).longValue()); return null; }
+                if (m0.getName().equals("on") && args != null && args.length == 3) { progress.on(String.valueOf(args[0]), ((Number) args[1]).longValue(), ((Number) args[2]).longValue()); return null; }
                 if (m0.getName().equals("toString")) return "CompanionPort.Progress";
                 if (m0.getName().equals("hashCode")) return System.identityHashCode(p);
                 if (m0.getName().equals("equals")) return p == args[0];
                 return null;
             });
-            Method m = k.getDeclaredMethod("导入", Class.forName(CATALOG + "$Item"), File.class, File.class, pi, String.class, Context.class); m.setAccessible(true);
+            Method m = k.getDeclaredMethod("install", Class.forName(CATALOG + "$Item"), File.class, File.class, pi, String.class, Context.class); m.setAccessible(true);
             Object warning = m.invoke(null, item.raw, root, cacheDir, proxy, knownBuildId, ctx);
             return warning == null ? null : warning.toString();
         } catch (ReflectiveOperationException e) {

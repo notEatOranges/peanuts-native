@@ -61,9 +61,22 @@ final class Native {
 
     static native void touchControlsEnable(boolean on);
 
-    /** The on-screen controls' layout, six floats per control: kind (0 button, 1 stick, 2 D-pad), buttons (DM_BTN_* bits), stick (0 left, 1 right), x, y (normalized
-     *  to the view), r (in units of the view's height). The number the host kept; -1 when this host has no such entry point (no controls are drawn). */
+    /** The on-screen controls' layout, six floats per control: kind (0 button, 1 stick, 2 D-pad, 3 floating stick), buttons (DM_BTN_* bits), stick (0 left, 1 right),
+     *  x, y (normalized to the view), r (in units of the view's height). The number the host kept; -1 when this host has no such entry point (no controls are drawn). */
     static native int touchControlsSet(float[] controls);
+
+    /** The look area: a rectangle of the view (normalized) where a finger turns the camera instead of reaching the game's touchscreen. Width <= 0 for none. */
+    static native void touchSetLook(float x, float y, float w, float h);
+
+    /** One frame while a look finger is down (dt in seconds): the finger's movement becomes the right stick. True when the stick changed. */
+    static native boolean touchTick(float dt);
+
+    /** The feel knobs, live: a floating stick's full-tilt distance and sprint threshold, the share of that threshold the run survives at (the thumb comes in
+     *  off the rim to steer), and the look area's speed (screen heights a second for a full stick; lower turns faster). 0 keeps one as it is. */
+    static native boolean touchTune(float full, float run, float keep, float look);
+
+    /** A held button that stays held with no finger on it (the panel's tap-to-latch on ZL / ZR): on holds it, off lets it go. */
+    static native boolean touchLatch(int ctl, boolean on);
 
     /** What each control holds now (DM_BTN_* bits) and the sticks (lx, ly, rx, ry; -1..1, y up). */
     static native void touchControlsState(long[] pressed, float[] stick);

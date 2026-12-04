@@ -66,7 +66,7 @@ public final class ModNames {
                 if (!k.isEmpty()) m.put(k.toLowerCase(java.util.Locale.ROOT), line.substring(t + 1).trim());
             }
         } catch (IOException e) {
-            android.util.Log.w("peanuts", "mods: reading " + ASSET + " 里选「" + e);
+            android.util.Log.w("peanuts", "mods: reading " + ASSET + ": " + e);
         }
         table = m;
         return m;

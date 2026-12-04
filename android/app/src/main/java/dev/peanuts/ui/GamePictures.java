@@ -89,7 +89,7 @@ public final class GamePictures {
     static void rows(Activity a, LinearLayout body, String id, Runnable again) {
         PUi.add(body, PUi.section(a, "图片"), body.getChildCount() == 0 ? 6 : 18);
         LinearLayout card = PUi.add(body, PUi.listCard(a), 6);
-        String cf = frontendOf(mark(from(a, id, "封面"))), bf = frontendOf(mark(from(a, id, "横幅")));
+        String cf = frontendOf(mark(from(a, id, "cover"))), bf = frontendOf(mark(from(a, id, "banner")));
         PUi.Setting cover = new PUi.Setting(a, "", "封面", Haptics.on(Haptics.Word.TICK, v -> coverChoice(a, id, again)))
                 .value(cf != null ? "来自 " + cf : ownCover(a, id) ? "你的图片" : "来自游戏").chevron(a);
         look(cover.view, "picture");
@@ -143,7 +143,7 @@ public final class GamePictures {
             String w = items.get(which);
             if (which == 0) pick(a, id, REQ_BANNER);
             else if (w.equals(FETCH)) fetch(a, id, false, again);
-            else work(a, again, () -> { Files.deleteIfExists(banner(a, id).toPath()); mark(from(a, id, "横幅"), "none"); GameArt.pictureChanged(id); }, null);
+            else work(a, again, () -> { Files.deleteIfExists(banner(a, id).toPath()); mark(from(a, id, "banner"), "none"); GameArt.pictureChanged(id); }, null);
         }).show();
     }
 
@@ -208,7 +208,7 @@ public final class GamePictures {
             String m = FRONTEND + ix.layout + "\t" + FrontendMedia.signature(f);
             if (m.equals(last)) return true;
             try (InputStream in = new FileInputStream(f)) { if (cover) setCover(c, id, in); else setBanner(c, id, in); }
-            mark(from(c, id, cover ? "封面" : "横幅"), m);
+            mark(from(c, id, cover ? "cover" : "banner"), m);
             return true;
         }
         return false;
@@ -226,11 +226,11 @@ public final class GamePictures {
             String id = t.titleId.toUpperCase(Locale.ROOT);
             List<String> names = names(t);
             try {
-                String m = mark(from(c, id, "封面"));
+                String m = mark(from(c, id, "cover"));
                 if (m == null ? !gameCover(c, id).isFile() : m.startsWith(FRONTEND)) frontend(c, id, t.name, names, true, m, covers);
-                m = mark(from(c, id, "横幅"));
+                m = mark(from(c, id, "banner"));
                 if (m == null ? !banner(c, id).isFile() : m.startsWith(FRONTEND)) frontend(c, id, t.name, names, false, m, banners);
-            } catch (IOException | RuntimeException e) { Log.w(TAG, "frontend pictures of " + id + " 里选「" + e); }
+            } catch (IOException | RuntimeException e) { Log.w(TAG, "frontend pictures of " + id + ": " + e); }
         }
     }
 
@@ -258,7 +258,7 @@ public final class GamePictures {
             try (InputStream in = a.getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new IOException("无法读取内容");
                 if (request == REQ_COVER) setCover(a, id, in); else setBanner(a, id, in);
-                mark(from(a, id, request == REQ_COVER ? "封面" : "横幅"), "own");   // the player's own: the frontend's no longer replaces it
+                mark(from(a, id, request == REQ_COVER ? "cover" : "banner"), "own");   // the player's own: the frontend's no longer replaces it
             }
         }, "该文件不是这台手机能读取的图片。");
         return true;
@@ -296,7 +296,7 @@ public final class GamePictures {
     /** The game's own cover back in its place */
     static void fromGame(Context c, String id) throws IOException {
         File kept = gameCover(c, id), shown = shown(c, id);
-        mark(from(c, id, "封面"), "game");   // and it stays: the frontend's no longer replaces it
+        mark(from(c, id, "cover"), "game");   // and it stays: the frontend's no longer replaces it
         if (!kept.isFile()) return;
         Files.move(kept.toPath(), shown.toPath(), StandardCopyOption.REPLACE_EXISTING);
         changed(c, id, BitmapFactory.decodeFile(shown.getPath()));

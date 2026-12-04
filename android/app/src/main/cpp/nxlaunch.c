@@ -47,6 +47,10 @@ void nxhost_prewarm_skip(void);
 #pragma weak nxhost_touch_controls_enable
 #pragma weak nxhost_touch_controls_set
 #pragma weak nxhost_touch_controls_state
+#pragma weak nxhost_touch_set_look
+#pragma weak nxhost_touch_tick
+#pragma weak nxhost_touch_tune
+#pragma weak nxhost_touch_latch
 #pragma weak nxhost_motion_start
 #pragma weak nxhost_motion_stop
 #pragma weak nxhost_motion_rotation
@@ -415,6 +419,26 @@ JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_touchControlsSet(JNIEnv 
     if (n > 0) (*env)->GetFloatArrayRegion(env, a, 0, n * 6, f);
     for (int i = 0; i < n; i++) { const jfloat *o = f + 6 * i; t[i].kind = (int)o[0]; t[i].buttons = (uint64_t)o[1]; t[i].stick = (int)o[2]; t[i].x = o[3]; t[i].y = o[4]; t[i].r = o[5]; }
     return nxhost_touch_controls_set(n > 0 ? t : NULL, n);
+}
+// PEANUTS(touch-game): the look area (normalized to the view; w <= 0 for none) and the once-a-frame tick that turns a look finger's movement into the right stick
+JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touchSetLook(JNIEnv *env, jclass cls, jfloat x, jfloat y, jfloat w, jfloat h) {
+    (void)env; (void)cls; if (nxhost_touch_set_look) nxhost_touch_set_look(x, y, w, h);
+}
+JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_touchTick(JNIEnv *env, jclass cls, jfloat dt) {
+    (void)env; (void)cls; return nxhost_touch_tick && nxhost_touch_tick(dt) ? JNI_TRUE : JNI_FALSE;
+}
+// The panel's feel knobs (TouchControls): a floating stick's full-tilt distance, its sprint threshold and how much of that threshold the run survives at, and the
+// look area's speed; <= 0 keeps one as it is
+JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_touchTune(JNIEnv *env, jclass cls, jfloat full, jfloat run, jfloat keep, jfloat look) {
+    (void)env; (void)cls;
+    if (!nxhost_touch_tune) return JNI_FALSE;
+    return nxhost_touch_tune(full, run, keep, look) ? JNI_TRUE : JNI_FALSE;
+}
+// A held button that stays held with no finger on it (the panel's tap-to-latch on ZL / ZR): on = 1 holds it, 0 lets it go
+JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_touchLatch(JNIEnv *env, jclass cls, jint ctl, jboolean on) {
+    (void)env; (void)cls;
+    if (!nxhost_touch_latch) return JNI_FALSE;
+    return nxhost_touch_latch(ctl, on ? 1 : 0) ? JNI_TRUE : JNI_FALSE;
 }
 // What each control holds now (pressed[i]) and the sticks' deflection (lx, ly, rx, ry; -1..1, y up), for drawing and the haptic tick
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touchControlsState(JNIEnv *env, jclass cls, jlongArray pressed, jfloatArray stick) {

@@ -100,7 +100,7 @@ public final class MiiImport {
         if (empty(id)) return null;
         int w0 = b.getInt(off), w1 = b.getInt(off + 4), w2 = b.getInt(off + 8), w3 = b.getInt(off + 12), w4 = b.getInt(off + 16), w5 = b.getInt(off + 20), w6 = b.getInt(off + 24);
         MiiStore.Mii m = new MiiStore.Mii(MiiStore.cleanName(name(b, off + 0x1C, 10)), id);
-        m.set("hair_type", bits(w0, 0, 8)); m.set("height", bits(w0, 8, 7)); m.set("mole_type", bits(w0, 15, 1)); m.set("构建", bits(w0, 16, 7));
+        m.set("hair_type", bits(w0, 0, 8)); m.set("height", bits(w0, 8, 7)); m.set("mole_type", bits(w0, 15, 1)); m.set("build", bits(w0, 16, 7));
         m.set("hair_flip", bits(w0, 23, 1)); m.set("hair_color", bits(w0, 24, 7));
         m.set("eye_color", bits(w1, 0, 7)); m.set("gender", bits(w1, 7, 1)); m.set("eyebrow_color", bits(w1, 8, 7)); m.set("mouth_color", bits(w1, 16, 7));
         m.set("beard_color", bits(w1, 24, 7));

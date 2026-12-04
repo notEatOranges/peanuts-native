@@ -158,9 +158,9 @@ public final class ModsTab {
         Map<String, Group> byHeading = new LinkedHashMap<>();
         for (CheatSources.Block b : blocks) {
             for (CheatFile.Cheat ch : b.parsed.cheats) {
-                String heading = blocks.size() > 1 ? (ch.group.isEmpty() ? b.name : b.name + " 里选「" + ch.group) : ch.group;
+                String heading = blocks.size() > 1 ? (ch.group.isEmpty() ? b.name : b.name + ": " + ch.group) : ch.group;
                 if (!heading.isEmpty()) {   // "源名: 组名" 只译组名，源名保持原样
-                    int sep = heading.indexOf(" 里选「");
+                    int sep = heading.indexOf(": ");
                     heading = sep > 0 ? heading.substring(0, sep + 2) + CheatNames.zh(c, heading.substring(sep + 2)) : CheatNames.zh(c, heading);
                 }
                 Group g = byHeading.computeIfAbsent(heading, Group::new);
@@ -363,7 +363,7 @@ public final class ModsTab {
         int r = CheatsBridge.set(b.key, on);
         if (r == 1) {
             CheatsBridge.on(s.a, s.titleId, b.key, on);
-            b.state = on ? "开" : "off";
+            b.state = on ? "on" : "off";
             b.reason = "";
         } else {
             s.updating = true;
@@ -633,7 +633,7 @@ public final class ModsTab {
                     }
                 }
             } catch (IOException e) {
-                android.util.Log.w("peanuts", "mods tab: the number of " + key + " 里选「" + e);
+                android.util.Log.w("peanuts", "mods tab: the number of " + key + ": " + e);
             }
             int got = r;
             android.util.Log.i("peanuts", "mods tab: " + key + " writes " + v + (got >= 0 ? " (the host read the cheats again: " + got + " entries)" : " from the next start (" + got + ")"));
@@ -803,7 +803,7 @@ public final class ModsTab {
             String ferr = err;
             UI.post(() -> {
                 v.setEnabled(true);
-                if (ferr != null) { android.util.Log.w("peanuts", "mods tab: " + m.name + " 里选「" + ferr); reverting[0] = true; v.setChecked(!on); reverting[0] = false; return; }
+                if (ferr != null) { android.util.Log.w("peanuts", "mods tab: " + m.name + ": " + ferr); reverting[0] = true; v.setChecked(!on); reverting[0] = false; return; }
                 modsChanged = true;
                 if (shown == s) s.restart.setVisibility(View.VISIBLE);
             });

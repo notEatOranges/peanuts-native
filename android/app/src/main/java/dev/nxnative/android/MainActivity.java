@@ -394,8 +394,8 @@ public final class MainActivity extends Activity {
         crt.value(CrtFilter.label(CrtFilter.mode(this)));
         perf.addView(crt.view);
         if (dev.peanuts.CompanionCrt.supported())   // PEANUTS: the CRT filter on the companion's page too (dev.peanuts.CompanionCrt; Android 13 and later)
-            perf.addView(new Ui.Setting(this, "🖥️", "CRT filter on the bottom screen", null).toggle(this, CrtFilter.bottom(this), (b, on) -> CrtFilter.bottom(this, on))
-                    .value("The same look on a game's companion screen").view);
+            perf.addView(new Ui.Setting(this, "🖥️", "副屏上的 CRT 滤镜", null).toggle(this, CrtFilter.bottom(this), (b, on) -> CrtFilter.bottom(this, on))
+                    .value("与副屏（双屏伴侣）上的效果相同").view);
         drsRow = new Ui.Setting(this, "📐", "动态分辨率", v -> DrsSlider.dialog(this, "", Prefs.drs(this), null, true, w -> Prefs.drsDefault(this, w),
                 this::refreshSettings)).chevron(this);
         perf.addView(drsRow.view);
@@ -525,7 +525,7 @@ public final class MainActivity extends Activity {
         File pack = p != null ? new File(p) : Folders.packFor(this, dir, id);
         if (pack == null) { error("未找到游戏包：" + id + "，位于 " + game + "."); return; }
         if (!addWithPack(dir, id, pack)) return;
-        String save = i.getStringExtra("存档");
+        String save = i.getStringExtra("save");
         if (save != null) Prefs.folder(this, "save_" + id, new File(save).getPath());
         if (i.getBooleanExtra("run", false)) for (Game g : games) if (GameList.samePath(g.gameDir, dir.getPath())) { launch(g); break; }
     }
@@ -757,7 +757,7 @@ public final class MainActivity extends Activity {
         if (PackCheck.rewriting(this, pd, gd, p.titleId) != null) return new Problem("准备中…", false);
         BuildCheck.Result b = BuildCheck.build(p, gd);
         if (!b.ok()) {
-            android.util.Log.w("nxnative", g.titleId + " " + g.gameDir + " with pack " + g.packDir + " 里选「" + b.label() + " 里选「" + b.detail);
+            android.util.Log.w("nxnative", g.titleId + " " + g.gameDir + " with pack " + g.packDir + ": " + b.label() + ": " + b.detail);
             Problem s = new Problem(b.label(), dump && (b.kind == BuildCheck.Kind.OTHER_BUILD || b.kind == BuildCheck.Kind.MISSING));   // Prepare makes a pack of the dump's build; it cannot fix unreadable files, an unsupported build or another version's data
             s.anyway = b.kind == BuildCheck.Kind.UNSUPPORTED || b.kind == BuildCheck.Kind.ROMFS;
             s.reason = s.anyway ? "未经测试：可能无法启动或崩溃。点「游玩」时会先询问。" : s.prepare ? "该游戏包对应此游戏的另一次更新。重新准备会重写游戏代码（需几分钟；着色器会保留）。" : "";
@@ -840,14 +840,14 @@ public final class MainActivity extends Activity {
                     play.setText("修复存档文件夹");
                     play.setOnClickListener(v -> Folders.saveGoneDialog(this, g, problem.saveGone));
                     st.setOnClickListener(v -> play.performClick());   // the state chip does what the state needs
-                    st.setContentDescription(play.label.getText() + " 里选「" + st.getText());
+                    st.setContentDescription(play.label.getText() + ": " + st.getText());
                 }
                 if (problem != null && problem.repick) {
                     play.setText("重新选择");
                     play.setIcon(R.drawable.ic_add);
                     play.setOnClickListener(v -> relink(g));
                     st.setOnClickListener(v -> play.performClick());   // the state chip does what the state needs
-                    st.setContentDescription(play.label.getText() + " 里选「" + st.getText());
+                    st.setContentDescription(play.label.getText() + ": " + st.getText());
                 }
                 if (problem != null && problem.legacy) {   // Play stays Play; a chip says why the shaders want one more update
                     TextView n = Ui.warnChip(this, "着色器需要再更新一次", "着色器需要再更新一次", ShaderLibs.LEGACY_WARNING);
@@ -860,7 +860,7 @@ public final class MainActivity extends Activity {
                     play.setIcon(R.drawable.ic_build);
                     play.setOnClickListener(v -> { if (!needAccess(new File(g.gameDir))) Ondevice.prepare(this, new File(g.gameDir), false); });
                     st.setOnClickListener(v -> play.performClick());   // the state chip does what the state needs
-                    st.setContentDescription(play.label.getText() + " 里选「" + st.getText());
+                    st.setContentDescription(play.label.getText() + ": " + st.getText());
                 }
                 if (!Boolean.FALSE.equals(code)) return;
                 // The app's own pack whose code older tools made (an APK update changed the rewriter or the profile's patches): updated in the background, no question;
@@ -1211,7 +1211,7 @@ public final class MainActivity extends Activity {
                 try { k.id = Pack.playableIdOf(g); } catch (IOException e) {   // playableIdOf: program 0, else a program n > 0 this APK runs (a Switch 2 Edition)
                     k.error = e.getMessage();
                     if (e instanceof Nsp.Refused) k.plain = ((Nsp.Refused) e).plain;
-                    android.util.Log.w("nxnative", "[RED] Add game: " + g.getName() + " 里选「" + e);
+                    android.util.Log.w("nxnative", "[RED] Add game: " + g.getName() + ": " + e);
                     continue;
                 }
                 String why = Profile.missing(k.id, single ? null : g.getName());
@@ -1228,7 +1228,7 @@ public final class MainActivity extends Activity {
                 k.key = Game.key(g.getPath(), k.id);   // read here, off the main thread: the add takes the keys from the cache
                 List<Game> list = Game.load(this);
                 for (int i : GameList.others(list, k.id, g.getPath(), k.key, Game::key)) k.others.add(list.get(i));
-                android.util.Log.i("nxnative", "Add game: " + g + " (" + k.id + "，本步骤已完成 " + k.key + "): " + (k.pack == null ? "no usable pack" : "pack " + k.pack.dir + (k.pack.tier == PackFind.READY ? " (ready)" : " (shader update)"))
+                android.util.Log.i("nxnative", "Add game: " + g + " (" + k.id + "，" + k.key + "): " + (k.pack == null ? "no usable pack" : "pack " + k.pack.dir + (k.pack.tier == PackFind.READY ? " (ready)" : " (shader update)"))
                         + (k.others.isEmpty() ? "" : "; " + k.others.size() + " other dump(s) of it on the list"));
             }
             runOnUiThread(() -> { if (!isFinishing()) added(out, single); });
@@ -1269,11 +1269,11 @@ public final class MainActivity extends Activity {
         List<String> ok = new ArrayList<>(), unsupported = new ArrayList<>(), prepare = new ArrayList<>(), noPack = new ArrayList<>(), failed = new ArrayList<>(), twice = new ArrayList<>();
         for (Pick k : picks) {
             if (k.unsupported) { unsupported.add(k.game.getName() + " (" + k.id + ")"); continue; }
-            if (k.error != null) { failed.add(k.plain != null ? k.game.getName() + " 里选「" + k.plain : k.error); continue; }
+            if (k.error != null) { failed.add(k.plain != null ? k.game.getName() + ": " + k.plain : k.error); continue; }
             if (k.pack != null) {
                 String err = add(k.game, k.id, k.pack.dir, null);
                 if (err == null) ok.add(k.pack.pack.name.isEmpty() ? k.name : k.pack.pack.name);
-                else failed.add(k.game.getName() + " 里选「" + err);
+                else failed.add(k.game.getName() + ": " + err);
             } else if (k.dump) {
                 cardFor(k.game, k.id);
                 prepare.add(k.name);
@@ -1282,16 +1282,16 @@ public final class MainActivity extends Activity {
         }
         refresh();
         StringBuilder m = new StringBuilder();
-        if (!ok.isEmpty()) m.append("已添加：").append(TextUtils.join("，本步骤已完成 ", ok)).append(".");
-        if (!prepare.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("需要准备：").append(TextUtils.join("，本步骤已完成 ", prepare))
+        if (!ok.isEmpty()) m.append("已添加：").append(TextUtils.join("，", ok)).append(".");
+        if (!prepare.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("需要准备：").append(TextUtils.join("，", prepare))
                 .append("。未找到适配的游戏包：在其卡片上点「准备」可在这台手机上生成一个（一次处理一个游戏）。");
-        if (!unsupported.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(getString(R.string.not_supported_yet)).append(" 里选「").append(TextUtils.join("，本步骤已完成 ", unsupported))   // PEANUTS: shared unsupported-game label
+        if (!unsupported.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append(getString(R.string.not_supported_yet)).append(": ").append(TextUtils.join("，", unsupported))   // PEANUTS: shared unsupported-game label
                 .append("。请安装包含这些游戏的构建（设置 › 关于列出了此构建所含的游戏）。");
-        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("未找到游戏包：").append(TextUtils.join("，本步骤已完成 ", noPack))
+        if (!noPack.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("未找到游戏包：").append(TextUtils.join("，", noPack))
                 .append("。请单独添加它，以便选择它的游戏包文件夹。");
         if (!failed.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("未添加：").append(TextUtils.join(" ", failed));
         if (!twice.isEmpty()) m.append(m.length() > 0 ? "\n\n" : "").append("列表中已有同一游戏的另一个转储，因此两张卡片都保留：")
-                .append(TextUtils.join("，本步骤已完成 ", twice)).append("。可在游戏页面 › 从列表中移除处移除其一（不会删除任何文件）。");
+                .append(TextUtils.join("，", twice)).append("。可在游戏页面 › 从列表中移除处移除其一（不会删除任何文件）。");
         android.util.Log.i("nxnative", "Add game: " + m.toString().replace("\n\n", " | "));
         new PadFocus.Builder(this).setTitle(ok.isEmpty() && prepare.isEmpty() ? "未添加任何游戏" : "已添加游戏").setMessage(m).setPositiveButton("确定", null).show();
     }
@@ -1353,7 +1353,7 @@ public final class MainActivity extends Activity {
         if (packDir.equals(pendingPackPick)) Folders.pickedPack(this, id, packDir.getPath());   // a pack folder the user picked is remembered for this game's next pick and updates
         String note = "";
         String lp = Pack.libraryProblem(packDir, id);
-        if (lp != null) { note += " " + Pack.libraryText(packDir, id); android.util.Log.i("nxnative", id + ": added with " + packDir + " 里选「" + lp); }   // PEANUTS: plain words in the toast; the folders in the log
+        if (lp != null) { note += " " + Pack.libraryText(packDir, id); android.util.Log.i("nxnative", id + ": added with " + packDir + ": " + lp); }   // PEANUTS: plain words in the toast; the folders in the log
         String name;
         try { name = Pack.read(packDir).name; } catch (IOException e) { name = id; }
         Toast.makeText(this, "已添加 " + (name.isEmpty() ? id : name) + "." + note, Toast.LENGTH_LONG).show();
@@ -1488,7 +1488,7 @@ public final class MainActivity extends Activity {
                         .setNegativeButton("取消", null).show();
                 return;
             }
-            android.util.Log.w("nxnative", g.titleId + ": Play anyway: " + b.kind + " 里选「" + b.detail);
+            android.util.Log.w("nxnative", g.titleId + ": Play anyway: " + b.kind + ": " + b.detail);
         }
         // PEANUTS begin: an older app version's shaders that this version's tools upgrade in place (seconds, no game files: dev.peanuts.build.ShaderUpgradeUi)
         // are upgraded first, behind a short wait; then, or when there is nothing to upgrade or the upgrade cannot be made, the launch goes on as before

@@ -179,7 +179,7 @@ final class Prepare {
         }
         String rid = Upstream.str(Upstream.get(r, "titleId"));
         if (!rid.isEmpty()) id = rid;
-        File dumpR = (File) Upstream.get(r, "转储");
+        File dumpR = (File) Upstream.get(r, "dump");
         long version = ((Number) Upstream.get(r, "version")).longValue();
         Object job = null;
         if (reimported) existing = null;   // the job of the old game file: step 3 takes its pack over with the shaders to make again
@@ -312,7 +312,7 @@ final class Prepare {
             }
             if (state.equals("failed")) {
                 String err = o.optString("error");
-                log("prepare: the job failed at " + step + " 里选「" + err + (o.optString("error_detail").isEmpty() ? "" : " (" + o.optString("error_detail").replace('\n', ' ') + ")"));
+                log("prepare: the job failed at " + step + ": " + err + (o.optString("error_detail").isEmpty() ? "" : " (" + o.optString("error_detail").replace('\n', ' ') + ")"));
                 String fix = o.optString("fix"), cause = o.optString("cause");
                 // a game file the split found damaged (issue #561): the same file stops the same way again, so the card offers the game's sheet, not Retry
                 if (dev.nxnative.android.PrepareText.CAUSE_DAMAGED.equals(cause)) throw new BuildListener.Failure(err, BuildListener.FILE_DAMAGED);

@@ -14,12 +14,12 @@ final class AdvancedTable {
 
     static final String ASSET = "advanced/advanced_settings.tsv", MEANINGS_ASSET = "advanced/env_switches.tsv";
     static final int SEARCH_MAX = 50;
-    static final String[] AREAS = {"画面", "性能", "内存", "输入", "音频", "封装", "游戏", "诊断"};
+    static final String[] AREAS = {"Graphics", "Performance", "Memory", "Input", "Audio", "Packing", "Game", "Diagnostics"};
     /** The TSV's area column is English; map it to the Chinese shown (an unknown area keeps its own name) */
     static String areaName(String area) {
         switch (area) {
-            case "画面": return "画面"; case "性能": return "性能"; case "内存": return "内存"; case "Input": return "输入";
-            case "Audio": return "音频"; case "Packing": return "封装"; case "游戏": return "游戏"; case "Diagnostics": return "诊断";
+            case "Graphics": return "画面"; case "Performance": return "性能"; case "Memory": return "内存"; case "Input": return "输入";
+            case "Audio": return "音频"; case "Packing": return "封装"; case "Game": return "游戏"; case "Diagnostics": return "诊断";
             default: return area;
         }
     }

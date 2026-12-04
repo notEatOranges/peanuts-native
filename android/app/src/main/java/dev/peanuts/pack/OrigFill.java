@@ -70,7 +70,7 @@ public final class OrigFill {
             } catch (NumberFormatException e) {
                 throw new Refused(name + ".changed.tsv line " + no + " is not an offset and a length");
             }
-            if (len <= 0 || len > Integer.MAX_VALUE || off % 4 != 0 || len % 4 != 0) throw new Refused(name + ".changed.tsv line " + no + " is not whole instructions (" + x(off) + "，本步骤已完成 " + x(len) + ")");
+            if (len <= 0 || len > Integer.MAX_VALUE || off % 4 != 0 || len % 4 != 0) throw new Refused(name + ".changed.tsv line " + no + " is not whole instructions (" + x(off) + "，" + x(len) + ")");
             if (off < end) throw new Refused(name + ".changed.tsv line " + no + " starts at " + x(off) + ", before the end of the run above it (" + x(end) + ")");
             if (t.n == t.off.length) { t.off = Arrays.copyOf(t.off, t.n * 2); t.len = Arrays.copyOf(t.len, t.n * 2); }
             t.off[t.n] = off; t.len[t.n++] = (int) len;

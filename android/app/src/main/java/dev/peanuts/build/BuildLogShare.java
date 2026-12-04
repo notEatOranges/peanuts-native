@@ -144,7 +144,7 @@ public final class BuildLogShare {
             m.bytes = done.length();
             m.cut = !z.cut.isEmpty() || !z.left.isEmpty();
         }
-        android.util.Log.i(TAG, "build log of " + t + " 里选「" + m.zip + " (" + m.files + " 个文件，" + m.bytes + " 字节）");
+        android.util.Log.i(TAG, "build log of " + t + ": " + m.zip + " (" + m.files + " 个文件，" + m.bytes + " 字节）");
         return m;
     }
 
@@ -215,7 +215,7 @@ public final class BuildLogShare {
                     if (keep.size() > LOGCAT_LINES) keep.removeFirst();
                 }
             }
-            StringBuilder b = new StringBuilder("# The app's own logcat lines (Android shows an app only its own) of the tags " + String.join("，本步骤已完成 ", TAGS)
+            StringBuilder b = new StringBuilder("# The app's own logcat lines (Android shows an app only its own) of the tags " + String.join("，", TAGS)
                     + ": the newest " + keep.size() + " / 共 " + all + " lines read. Android's buffer is shared by every app and on a busy phone reaches back only minutes;"
                     + " the build's own log (build/) is the full record.\n");
             for (String l : keep) b.append(l).append('\n');
@@ -247,7 +247,7 @@ public final class BuildLogShare {
             for (int i = 0; i < Math.min(EXITS_PER_PROCESS, es.size()); i++) {
                 ApplicationExitInfo e = es.get(i);
                 String meaning = BuildLogBundle.meaning(e.getReason(), e.getStatus());
-                lines.add("  " + BuildLogBundle.time(e.getTimestamp()) + " 里选「" + BuildLogBundle.reason(e.getReason()) + (meaning.isEmpty() ? "" : " (" + meaning + ")")
+                lines.add("  " + BuildLogBundle.time(e.getTimestamp()) + ": " + BuildLogBundle.reason(e.getReason()) + (meaning.isEmpty() ? "" : " (" + meaning + ")")
                         + " status " + e.getStatus() + ", importance " + BuildLogBundle.importance(e.getImportance()) + ", pss " + e.getPss() / 1024 + " MB, rss " + e.getRss() / 1024
                         + " MB, pid " + e.getPid() + (e.getDescription() == null || e.getDescription().isEmpty() ? "" : ", \"" + e.getDescription().replace('\n', ' ') + "\""));
                 if (!traced && e.getReason() == ApplicationExitInfo.REASON_ANR) {
@@ -313,7 +313,7 @@ public final class BuildLogShare {
 
         s.head("Build log");
         String text = BuildLog.tail(log, 256 << 10);
-        s.kv("file", log.isFile() ? log.getName() + "，本步骤已完成 " + BuildLogBundle.size(log.length()) + (older.isFile() ? "; older runs in " + older.getName() : "") : "none (no build of this game since the app had build logs)");
+        s.kv("file", log.isFile() ? log.getName() + "，" + BuildLogBundle.size(log.length()) + (older.isFile() ? "; older runs in " + older.getName() : "") : "none (no build of this game since the app had build logs)");
         String start = BuildLog.lastStart(text), end = BuildLog.lastEnd(text);
         if (start != null) {
             s.kv("newest run", start);
@@ -328,7 +328,7 @@ public final class BuildLogShare {
         for (BuildLogBundle.Job j : jobs) {
             s.line("");
             s.kv((j.mods ? "job with mods" : "job") + " in zip", (j.mods ? "mods/" : "job/") + j.label);
-            s.kv("文件夹", j.dir);
+            s.kv("folder", j.dir);
             String json = BuildLogBundle.head(j.file, 1 << 20);
             if (json == null) { s.kv("job.json", j.file.isFile() ? "could not be read" : "missing (only its logs are there)"); continue; }
             try {
@@ -345,7 +345,7 @@ public final class BuildLogShare {
                 JSONObject steps = o.optJSONObject("steps");
                 if (steps != null) for (String st : new String[] {"identify", "rewrite", "split", "shaders", "pack"}) {
                     JSONObject x = steps.optJSONObject(st);
-                    if (x != null) s.kv("  " + st, x.optString("state") + "，本步骤已完成 " + x.optLong("done") + " / 共 " + x.optLong("total") + (x.optInt("starts") > 1 ? ", started " + x.optInt("starts") + " 次" : ""));
+                    if (x != null) s.kv("  " + st, x.optString("state") + "，" + x.optLong("done") + " / 共 " + x.optLong("total") + (x.optInt("starts") > 1 ? ", started " + x.optInt("starts") + " 次" : ""));
                 }
                 JSONObject apk = o.optJSONObject("apk");
                 boolean other = apk == null || !dev.nxnative.android.BuildConfig.NX_PACK_ENGINE.equals(apk.optString("engine")) || !dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN.equals(apk.optString("dmsh_vk_chain"))
@@ -354,7 +354,7 @@ public final class BuildLogShare {
                 s.kv("created", BuildLogBundle.time(o.optLong("created")));
                 s.kv("updated", BuildLogBundle.time(o.optLong("updated")) + " (" + Math.max(0, (now - o.optLong("updated")) / 60000) + " min ago)");
                 if (!o.optString("mod_args").isEmpty()) s.kv("mod arguments", o.optString("mod_args").split("\n").length + " (the job's own job.json has them)");
-                s.kv("game file", o.optString("转储"));
+                s.kv("game file", o.optString("dump"));
                 s.kv("pack", o.optString("pack"));
             } catch (org.json.JSONException e) {
                 s.kv("job.json", "damaged: " + e.getMessage());
@@ -383,7 +383,7 @@ public final class BuildLogShare {
         for (String l : exits) s.line(l);
 
         s.head("In this zip");
-        s.kv("files", (z.files + 1) + "，本步骤已完成 " + BuildLogBundle.size(z.raw) + " before compression");
+        s.kv("files", (z.files + 1) + "，" + BuildLogBundle.size(z.raw) + " before compression");
         if (!z.cut.isEmpty()) s.kv("cut", String.join("\n", z.cut));
         if (!z.left.isEmpty()) s.kv("left out", String.join("\n", z.left));
         if (!z.unreadable.isEmpty()) s.kv("could not be read", String.join("\n", z.unreadable));
@@ -393,7 +393,7 @@ public final class BuildLogShare {
     private static void free(BuildLogBundle.Text s, String what, String path) {
         if (path == null) { s.kv(what, "未设置"); return; }
         File f = new File(path);
-        s.kv(what, path + " 里选「" + (f.isDirectory() ? BuildLogBundle.size(f.getUsableSpace()) + " free of " + BuildLogBundle.size(f.getTotalSpace()) : "cannot be read now (not there, its volume is out, or no access)"));
+        s.kv(what, path + ": " + (f.isDirectory() ? BuildLogBundle.size(f.getUsableSpace()) + " free of " + BuildLogBundle.size(f.getTotalSpace()) : "cannot be read now (not there, its volume is out, or no access)"));
     }
 
     /** The game's name for a sheet's title: the launcher's list, else the newest build's start line, else the title ID */

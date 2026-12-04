@@ -143,7 +143,7 @@ public final class Library {
     /** A build as the card shows it */
     static final class Build {
         final int id; final String titleId, name;
-        String step = "导入", detail = "正在启动"; int percent; boolean failed; String error = "", code = "";
+        String step = "import", detail = "正在启动"; int percent; boolean failed; String error = "", code = "";
         boolean reimport;   // Import again: a stop in its import step is not resumed (Resume would build from the old .nup), the sheet is opened instead
         Build(int id, String titleId, String name) { this.id = id; this.titleId = titleId; this.name = name; }
     }
@@ -727,7 +727,7 @@ public final class Library {
         act.runOnUiThread(() -> {
             try {
                 Class<?> g = Class.forName("dev.nxnative.android.Game");
-                java.lang.reflect.Method load = g.getDeclaredMethod("load", Context.class), save = g.getDeclaredMethod("存档", Context.class, List.class);
+                java.lang.reflect.Method load = g.getDeclaredMethod("load", Context.class), save = g.getDeclaredMethod("save", Context.class, List.class);
                 java.lang.reflect.Field dir = g.getDeclaredField("gameDir");
                 load.setAccessible(true); save.setAccessible(true); dir.setAccessible(true);
                 synchronized (g) {   // Game's own lock (its put/load/save take Game.class): a scan thread adding a game between our load and save would be lost
@@ -739,7 +739,7 @@ public final class Library {
                 Log.i("peanuts", "[library] removed the entry of a missing game: " + gameDir);
                 rescan(act);
             } catch (ReflectiveOperationException | RuntimeException e) {
-                Log.w("peanuts", "[library] could not remove the entry of " + gameDir + " 里选「" + e);
+                Log.w("peanuts", "[library] could not remove the entry of " + gameDir + ": " + e);
             }
         });
     }
@@ -880,7 +880,7 @@ public final class Library {
 
     // ---- The control interface (dev.peanuts.ctl, through CtlPort): Home's view state read and set, the build without the sheet ----
 
-    static final String[] FILTER_NAMES = {"all", "building", "ready", "构建", "not_in_app"};   // by ALL, BUILDING, READY, BUILD, NO_PROFILE
+    static final String[] FILTER_NAMES = {"all", "building", "ready", "build", "not_in_app"};   // by ALL, BUILDING, READY, BUILD, NO_PROFILE
 
     /** The library of this activity, null when its Home was never drawn */
     /** Game options › Pictures (GamePictures): a game's cover was chosen again; Home's tile and the bottom screen's card take it at once. Any thread */
@@ -1074,7 +1074,7 @@ public final class Library {
         if (qid == 0) return true;   // refused: the listener says why (a game file that is gone, no title ID)
         BuildQueue.Item qi = BuildPipeline.queued(r.titleId);
         String p = qi == null || BuildPipeline.queueNow() == null ? "" : BuildPipeline.queueNow().placeText(qi);
-        Toast.makeText(a, "有另一个游戏正在构建，因此 " + r.name + " 将在其后构建" + (p.isEmpty() ? "." : "，本步骤已完成 " + p + " 在构建队列中。"), Toast.LENGTH_LONG).show();
+        Toast.makeText(a, "有另一个游戏正在构建，因此 " + r.name + " 将在其后构建" + (p.isEmpty() ? "." : "，" + p + " 在构建队列中。"), Toast.LENGTH_LONG).show();
         if (l != null) l.followQueue();
         return true;
     }
@@ -1291,7 +1291,7 @@ public final class Library {
         b.failed = true;
         b.error = i.message;
         b.code = i.code;
-        b.step = i.step.isEmpty() ? "导入" : i.step;
+        b.step = i.step.isEmpty() ? "import" : i.step;
         b.reimport = i.request.replaceNup != null;
         return b;
     }
@@ -1782,7 +1782,7 @@ public final class Library {
     /** A cover's words for TalkBack with its place in the list, as the strip says it: "…, Grid, 3 of 12" */
     private String placed(Cover k) {
         Integer at = gridPos.get(k.r.id());
-        return at == null || showNow.isEmpty() ? k.description() : k.description() + "，本步骤已完成 " + HomeViews.NAMES[view] + "，本步骤已完成 " + (at + 1) + " / 共 " + showNow.size();
+        return at == null || showNow.isEmpty() ? k.description() : k.description() + "，" + HomeViews.NAMES[view] + "，" + (at + 1) + " / 共 " + showNow.size();
     }
 
 
@@ -2314,9 +2314,9 @@ public final class Library {
             }
         } else if (st == BUILD) {
             LibraryScanner.VersionState vs = k.r.title != null ? k.r.title.versionState : k.r.directMissing() ? LibraryScanner.VersionState.FILE_GONE : LibraryScanner.VersionState.UNKNOWN;
-            if (vs == LibraryScanner.VersionState.FILE_GONE) m = round(markDp, R.color.bn_danger_tint, R.color.bn_danger, "文件夹", R.color.bn_danger);
+            if (vs == LibraryScanner.VersionState.FILE_GONE) m = round(markDp, R.color.bn_danger_tint, R.color.bn_danger, "folder", R.color.bn_danger);
             else if (vs == LibraryScanner.VersionState.UNSUPPORTED) m = round(markDp, R.color.bn_danger_tint, R.color.bn_danger, "layers", R.color.bn_danger);
-            else m = round(markDp, R.color.bn_banana, edge, "构建", R.color.bn_on_banana);
+            else m = round(markDp, R.color.bn_banana, edge, "build", R.color.bn_on_banana);
         } else return null;
         FrameLayout.LayoutParams lp = CoverMarks.place(a, markDp);
         if (m instanceof ImageView) lp.width = PUi.dp(a, markDp);
@@ -2617,7 +2617,7 @@ public final class Library {
                 k.tap.run();
             }
             @Override public void hold(int i) { if (i >= 0 && i < ks.size()) ks.get(i).hold.run(); }
-            @Override public CharSequence describe(int i) { return i >= 0 && i < ks.size() ? ks.get(i).description() + "，本步骤已完成 " + HomeViews.NAMES[view] : ""; }
+            @Override public CharSequence describe(int i) { return i >= 0 && i < ks.size() ? ks.get(i).description() + "，" + HomeViews.NAMES[view] : ""; }
         });
         made[0] = sh;
         shelf = sh;
@@ -3137,7 +3137,7 @@ public final class Library {
      */
     static View[] kitButtons(Activity a, Runnable resume, String titleId) {
         View left = dev.peanuts.build.Kits.allowed(a) ? PUi.button(a, "重试", PUi.Kind.TONAL, v -> resume.run())
-                : PUi.button(a, "Allow build kit downloads", PUi.Kind.TONAL, v -> {   // the player's yes to downloads of build kits (Kits.allowed): then the build goes on
+                : PUi.button(a, "允许下载构建套件", PUi.Kind.TONAL, v -> {   // the player's yes to downloads of build kits (Kits.allowed): then the build goes on
                     if (dev.peanuts.build.Kits.allow(a, true)) dev.peanuts.build.KitsAhead.schedule(a);
                     resume.run();
                 });
@@ -3472,7 +3472,7 @@ public final class Library {
             // the card without a file picker of its own: open the sheet (unchanged — it already has the Version row, the re-pick chevrons and the relabeled
             // Build/"仍然构建" button, so "open the sheet" is never a dead end), or really resume the job (now implemented, below)
             Runnable openSheet = () -> { if (t != null) sheet(t); };
-            String code = b.reimport && b.step.equals("导入") && !BuildListener.OUT_OF_SPACE.equals(b.code) ? BuildListener.FILE_MISSING : b.code;   // an import again that stopped: the sheet has Import again; Resume would build from the old .nup
+            String code = b.reimport && b.step.equals("import") && !BuildListener.OUT_OF_SPACE.equals(b.code) ? BuildListener.FILE_MISSING : b.code;   // an import again that stopped: the sheet has Import again; Resume would build from the old .nup
             switch (code) {
                 case BuildListener.ADDON_MISSING: {
                     // Prepare stopped and asks (dev.peanuts.build.AutoRelax): the shaders come with add-on content that was not imported. What mends it, by
@@ -3574,7 +3574,7 @@ public final class Library {
             String first = b.error.split("\n")[0].trim();
             LibraryScanner.Title bt = titleFor(b.titleId);
             boolean btNup = bt != null && bt.base != null && bt.base.isNup();
-            String action = b.reimport && b.step.equals("导入") && !BuildListener.OUT_OF_SPACE.equals(b.code) ? " 打开游戏页面，再点一次「导入」。"
+            String action = b.reimport && b.step.equals("import") && !BuildListener.OUT_OF_SPACE.equals(b.code) ? " 打开游戏页面，再点一次「导入」。"
                     : BuildListener.ADDON_MISSING.equals(b.code) ? (btNup && PeanutsPrefs.addonDirs(a).isEmpty() && !GameSheet.dlcFound(bt) ? " 还没有设置更新和 DLC 文件夹。点「添加 DLC 文件夹」，然后重新导入游戏。"
                             : btNup && GameSheet.dlcFound(bt) ? " 已找到该游戏的 DLC。点按“带 DLC 重新导入”即可添加。" : " 在游戏页面的 DLC 卡片上添加 DLC。")
                     : BuildListener.FILE_DAMAGED.equals(b.code) || BuildListener.NO_KIT.equals(b.code) ? ""   // its message says what to do (Compressed.failure, Kits.fetch)
@@ -3582,7 +3582,10 @@ public final class Library {
                     : BuildListener.WRONG_VERSION.equals(b.code) ? (first.contains("仍然构建") ? "" : " 如果要强行尝试，打开游戏页面点「仍然尝试构建」，或者在「更新」卡片里选它推荐的版本。")
                     : BuildListener.INVALID_DUMP.equals(b.code) ? (bt != null && bt.base != null && dev.peanuts.build.VersionFolder.is(bt.base.file) ? ""   // its message says where the files go (GitHub issue #370)
                             : " 「详情」里写了原因。打开游戏页面检查文件，或者重新提取游戏。")
-                    : BuildListener.OUT_OF_SPACE.equals(b.code) ? (first.contains("Free up") || first.contains("Free some") || first.contains("释放") ? "" : " 请先释放空间，再点按“重试”。")   // the packer's own sentence says "Free some space" (PrepareText)
+                    // PEANUTS 汉化：PrepareText 的满盘文案已译作「存储空间已满。请先释放一些空间，然后点按重试。」，
+                    // 它自己已经说了「请先释放一些空间」，这里就不要再追加一句「请先释放空间」——
+                    // 上游靠 "Free up" / "Free some" 判断，汉字后必须换成「释放」才认得出来。
+                    : BuildListener.OUT_OF_SPACE.equals(b.code) ? (first.contains("Free up") || first.contains("Free some") || first.contains("释放") || first.contains("空间已满") ? "" : " 请先释放空间，再点按“重试”。")   // the packer's own sentence says "Free some space" (PrepareText)
                     : BuildListener.STALLED.equals(b.code) || BuildListener.CANCELLED.equals(b.code) ? (first.contains("继续") ? "" : " 点按“继续”可从中断处接着进行。")
                     : BuildListener.TOOL_STOPPED.equals(b.code) || first.contains("Tap ") || first.contains(" tap ") || first.contains("点按") ? "" : " 点按“重试”可重新构建。";   // a first line that says what to tap gets no second instruction
             buildBody.setText((first.isEmpty() ? "构建已停止。" : first) + action);

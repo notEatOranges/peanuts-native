@@ -198,11 +198,11 @@ public final class Screens {
         d.getRealMetrics(m);
         DeviceProductInfo p = productInfo(d);
         Display.Mode mode = d.getMode();
-        return "display " + d.getDisplayId() + " \"" + d.getName() + "\" " + ScreenRole.typeName(type(d)) + "，本步骤已完成 " + m.widthPixels + "x" + m.heightPixels
+        return "display " + d.getDisplayId() + " \"" + d.getName() + "\" " + ScreenRole.typeName(type(d)) + "，" + m.widthPixels + "x" + m.heightPixels
                 + " at " + Math.round(mode.getRefreshRate()) + " Hz, " + String.format(java.util.Locale.ROOT, "%.1f in", inches(d))
                 + (p != null ? ", maker " + p.getManufacturerPnpId() + " \"" + p.getName() + "\"" : ", no maker")
                 + ((d.getFlags() & Display.FLAG_PRESENTATION) != 0 ? ", presentation" : "") + ((d.getFlags() & Display.FLAG_PRIVATE) != 0 ? ", private" : "")
-                + " 里选「" + ScreenRole.name(role(c, d));
+                + ": " + ScreenRole.name(role(c, d));
     }
 
     /** Every display in the log, when the displays change (Companion, BottomScreen) */

@@ -416,11 +416,11 @@ final class GameSettings {
             head.setClickable(true);
             head.setFocusable(true);
             Ui.add(content, head, 12);
-            TextView sum = info(a, content, s.info + " " + String.join("，本步骤已完成 ", s.titles) + ".");
+            TextView sum = info(a, content, s.info + " " + String.join("，", s.titles) + ".");
             Ui.add(content, s.rows, 6);
             Runnable show = () -> {
                 s.rows.setVisibility(advancedOpen ? View.VISIBLE : View.GONE);
-                sum.setText(advancedOpen ? s.info : s.info + " " + String.join("，本步骤已完成 ", s.titles) + ".");
+                sum.setText(advancedOpen ? s.info : s.info + " " + String.join("，", s.titles) + ".");
                 act.setText(advancedOpen ? "收起" : "展开 " + s.titles.size());
                 ch.setRotation(advancedOpen ? -90 : 90);
                 head.setContentDescription(advancedOpen ? "收起高级设置" : "展开高级设置，共 " + s.titles.size() + " 项设置");

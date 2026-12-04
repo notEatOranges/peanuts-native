@@ -54,7 +54,7 @@ final class RomfsCheck {
             String whose = version == 0 ? "游戏本体的" : shown != null ? "version " + shown + "'s" : "此更新的";
             String say = "这些游戏文件中的游戏数据并非" + whose + ". "
                     + (version == 0 ? "请重新转储游戏" : "请重新转储更新并合入其游戏数据") + (nup ? "." : ", or use a .nup file.");
-            return new Bad(say, c[0] + " 里选「" + found + "，应为 " + want + (text == null ? "，行号 " + line : "") + "。检查目标为" + what + " 里选「" + romfs);
+            return new Bad(say, c[0] + ": " + found + "，应为 " + want + (text == null ? "，行号 " + line : "") + "。检查目标为" + what + ": " + romfs);
         }
         return null;
     }

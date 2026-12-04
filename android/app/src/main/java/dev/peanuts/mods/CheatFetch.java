@@ -200,7 +200,7 @@ public final class CheatFetch {
             String s = readAsset(c, REV_ASSET).trim();
             if (s.matches("(?i)[0-9a-f]{40}")) r = s;
         } catch (IOException e) {
-            android.util.Log.w("peanuts", "cheats: reading " + REV_ASSET + " 里选「" + e);
+            android.util.Log.w("peanuts", "cheats: reading " + REV_ASSET + ": " + e);
         }
         rev = r;
         return r;
@@ -216,7 +216,7 @@ public final class CheatFetch {
                     if (c2.length >= 2 && c2[1].matches("(?i)[0-9a-f]{40}")) m.put(c2[0].trim(), new String[] {c2[1].trim(), c2.length > 2 ? c2[2].trim() : "main"});
                 }
             } catch (IOException e) {
-                android.util.Log.w("peanuts", "cheats: reading " + REVS_ASSET + " 里选「" + e);
+                android.util.Log.w("peanuts", "cheats: reading " + REVS_ASSET + ": " + e);
             }
             revs = m;
         }
@@ -237,7 +237,7 @@ public final class CheatFetch {
                 m.computeIfAbsent(tid, k -> new ArrayList<>()).add(new String[] {bid, col[2].trim(), col[3].trim()});
             }
         } catch (IOException e) {
-            android.util.Log.w("peanuts", "cheats: reading " + INDEX_ASSET + " 里选「" + e);
+            android.util.Log.w("peanuts", "cheats: reading " + INDEX_ASSET + ": " + e);
         }
         index = m;
         return m;

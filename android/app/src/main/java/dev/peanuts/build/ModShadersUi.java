@@ -69,8 +69,8 @@ public final class ModShadersUi {
         bar.setIndeterminate(true);
         bar.setMax(1000);
         PUi.add(box, bar, 14, PUi.fill());
-        AlertDialog wait = PUi.sheet(a, "Translating mod shaders", box).setCancelable(false)
-                .setNegativeButton(play ? "Play without them" : "暂不", (d, w) -> {
+        AlertDialog wait = PUi.sheet(a, "正在转换 Mod 着色器", box).setCancelable(false)
+                .setNegativeButton(play ? "不带它们游玩" : "暂不", (d, w) -> {
                     try { if (service[0] != null) service[0].send(Message.obtain(null, 8)); } catch (RemoteException e) { /* the packer is gone: its answer ends the wait */ }   // PackService.MSG_MOD_SHADERS_STOP
                 }).create();
 
@@ -82,7 +82,7 @@ public final class ModShadersUi {
             ui.removeCallbacksAndMessages(null);
             try { wait.dismiss(); } catch (RuntimeException e) { /* its activity is gone */ }
             try { if (conn[0] != null) app.unbindService(conn[0]); } catch (RuntimeException e) { /* not bound */ }
-            if (code == ModShaders.DONE) Log.i(TAG, "mod shaders: " + titleId + " 里选「" + line);
+            if (code == ModShaders.DONE) Log.i(TAG, "mod shaders: " + titleId + ": " + line);
             else Log.w(TAG, "mod shaders: " + titleId + ": not translated (" + (code == ModShaders.BUSY ? "the packer is busy" : code == ModShaders.STOPPED ? "stopped" : "error, code " + code)
                     + "): " + line + "; the game goes on without them (log " + log + ")");
             if (code != ModShaders.DONE && code != ModShaders.BUSY && code != ModShaders.STOPPED) failed.addAll(ask);

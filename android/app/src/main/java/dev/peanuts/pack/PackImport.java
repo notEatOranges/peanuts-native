@@ -85,7 +85,7 @@ public final class PackImport {
         try {
             return run0(c, g, source, titles);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            Log.w(TAG, "import pack: " + g.titleId + "，来自 " + source + " 里选「" + e, e);
+            Log.w(TAG, "import pack: " + g.titleId + "，来自 " + source + ": " + e, e);
             throw failed(g, "游戏包无法导入：应用遇到了错误（见详情）", "游戏包文件夹：" + g.target + "\n" + e);
         } finally {
             give(g.titleId);

@@ -91,7 +91,7 @@ final class Install {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         for (PackageInstaller.SessionInfo s : pi.getMySessions()) {
             try { pi.abandonSession(s.getSessionId()); Log.i(TAG, "install session " + s.getSessionId() + " of an earlier start removed"); }
-            catch (RuntimeException e) { Log.w(TAG, "install session " + s.getSessionId() + " 里选「" + e); }
+            catch (RuntimeException e) { Log.w(TAG, "install session " + s.getSessionId() + ": " + e); }
         }
     }
 
@@ -125,7 +125,7 @@ final class Install {
                 s.commit(PendingIntent.getBroadcast(app, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());   // mutable: the installer adds its status
             }
         } catch (IOException | RuntimeException e) {
-            if (id != 0) try { pi.abandonSession(id); } catch (RuntimeException x) { Log.w(TAG, "install session " + id + " 里选「" + x); }
+            if (id != 0) try { pi.abandonSession(id); } catch (RuntimeException x) { Log.w(TAG, "install session " + id + ": " + x); }
             if (e instanceof Problem) throw (Problem) e;
             throw e instanceof IOException && ApkDownload.full((IOException) e, 0).why == Problem.Why.NO_SPACE ? ApkCheck.status(PackageInstaller.STATUS_FAILURE_STORAGE, e.toString())
                     : new Problem(Problem.Why.INSTALLER, e.toString());

@@ -52,7 +52,7 @@ public final class ScreensOff {
                 cover(p, a, false);
                 shown.add(p);
             } catch (RuntimeException e) {   // a display that takes no window of ours (a private one): the others are covered
-                android.util.Log.w("peanuts", "screens off: display " + d.getDisplayId() + " 里选「" + e);
+                android.util.Log.w("peanuts", "screens off: display " + d.getDisplayId() + ": " + e);
             }
         }
         dev.peanuts.ctl.Ctl.screen();   // the control interface's status file says whether the screens are off

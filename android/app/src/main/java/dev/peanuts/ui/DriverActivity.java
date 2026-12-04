@@ -73,7 +73,7 @@ public final class DriverActivity extends Activity {
         ABOUT.put("StevenMXZ/Adreno-Tools-Drivers", "Turnip 构建与高通官方驱动，多数面向 Adreno 8xx。");
         ABOUT.put("Balemuni/Balemunis-Aurora", "面向 Adreno 的 Turnip 构建，含骁龙 8 Gen 2 特调版。");
         ABOUT.put("JimVulkan/mali-panvk", "Mesa PanVK 构建，支持使用 Arm kbase 内核驱动的 Mali/Immortalis GPU。");
-        ABOUT.put("faux123/panvk-faux123-driver-rp4pro", "面向 Mali-G57/G77/G610/G710 的 PanVK 构建。v1.1.5 起在 G57/G77 上支持 placed memory maps。");
+        ABOUT.put("faux123/panvk-faux123-driver-rp4pro", "面向 Mali-G57/G77/G610/G710 的 PanVK 构建。v1.1.5 起在 G57/G77 上支持预置内存映射（placed memory maps）。");
     }
 
     static final class Asset {
@@ -343,7 +343,7 @@ public final class DriverActivity extends Activity {
         new Thread(() -> {
             String msg; boolean failed = false;
             try { DriverPort.Driver d = install.run(); select(this, d, false); msg = installedMessage(d); }
-            catch (Throwable e) { failed = true; msg = "未安装：" + reason(e) + "。驱动与你的选择保持原样。"; Log.w(TAG, "driver " + name + " 里选「" + e); }
+            catch (Throwable e) { failed = true; msg = "未安装：" + reason(e) + "。驱动与你的选择保持原样。"; Log.w(TAG, "driver " + name + ": " + e); }
             String m = msg; boolean f = failed;
             ui.post(() -> { fileResult = m; fileFailed = f; installFinished(); });
         }, "peanuts-driver-file").start();
@@ -414,7 +414,7 @@ public final class DriverActivity extends Activity {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.addView(PUi.text(this, r.title, 17, R.color.bn_text, 700));
-            col.addView(PUi.small(this, when + "，本步骤已完成 " + r.assets.size() + " 个文件。"));
+            col.addView(PUi.small(this, when + "，" + r.assets.size() + " 个文件。"));
             head.addView(col, PUi.weight());
             if (toggle != null) head.addView(toggle);
             card.addView(head);
@@ -435,7 +435,7 @@ public final class DriverActivity extends Activity {
         col.addView(title != null ? PUi.text(this, title, 17, R.color.bn_text, 700) : PUi.text(this, a.name, 15, R.color.bn_text, 600));
         String gpus = DriverMatch.words(a.gpus);
         boolean other = DriverMatch.otherGpu(a.gpus, phone);
-        col.addView(PUi.small(this, (when != null ? when + "，本步骤已完成 " : "") + mb(a.size) + (gpus.isEmpty() ? "." : "，适用于 " + gpus + ".")));
+        col.addView(PUi.small(this, (when != null ? when + "，" : "") + mb(a.size) + (gpus.isEmpty() ? "." : "，适用于 " + gpus + ".")));
         boolean installed = from.containsKey(a.url);
         boolean mine = job != null && job.url.equals(a.url);
         if (other) PUi.add(col, PUi.status(this, "并非为本机的 " + DriverPort.gpu(), R.color.bn_danger), 2);
@@ -507,7 +507,7 @@ public final class DriverActivity extends Activity {
             } catch (Throwable e) {
                 failed = true;
                 msg = "未安装：" + reason(e) + "。驱动与你的选择保持原样。";
-                Log.w(TAG, "driver download " + a.url + " 里选「" + e);
+                Log.w(TAG, "driver download " + a.url + ": " + e);
             } finally { if (tmp != null && !tmp.delete()) tmp.deleteOnExit(); }
             String m = msg; boolean f = failed;
             ui.post(() -> { j.finished = true; j.result = m; j.failed = f; installFinished(); });
@@ -523,7 +523,7 @@ public final class DriverActivity extends Activity {
         new Thread(() -> {
             Read r = new Read();
             try { r.releases = releases(repo); }
-            catch (Throwable e) { r.error = reason(e); r.releases = new ArrayList<>(); Log.w(TAG, "driver releases " + repo + " 里选「" + e); }
+            catch (Throwable e) { r.error = reason(e); r.releases = new ArrayList<>(); Log.w(TAG, "driver releases " + repo + ": " + e); }
             ui.post(() -> { READ.put(repo, r); if (source != null && source[0].equals(repo) && !isFinishing() && !isDestroyed()) render(); });
         }, "peanuts-driver-releases").start();
     }

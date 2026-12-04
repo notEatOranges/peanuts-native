@@ -355,7 +355,11 @@ final class BuildWatch {
 
     /** Whether a tool's or the importer's error says the storage is full (strerror's words for ENOSPC, or the packer's own sentence for them, PrepareText) */
     static boolean full(String... texts) {
-        for (String t : texts) if (t != null && (t.contains("No space left") || t.contains("ENOSPC") || t.contains("The storage is full"))) return true;
+        // PEANUTS 汉化：PrepareText 的 OUT_OF_SPACE 文案已译成「存储空间已满。请先释放一些空间，然后点按重试。」，
+        // 上游这里比的是 "The storage is full"。汉字后若不补中文判据，打包器自己报的满盘永远认不出来，
+        // 队列会反复重试同一个一定失败的任务。strerror 的 "No space left"/"ENOSPC" 来自 native，保留可用。
+        for (String t : texts) if (t != null && (t.contains("No space left") || t.contains("ENOSPC")
+                || t.contains("存储空间已满") || t.contains("空间不足") || t.contains("The storage is full"))) return true;
         return false;
     }
 
@@ -365,7 +369,7 @@ final class BuildWatch {
      * another thread is not the importer's: the game runs again, as after any other end
      */
     static boolean stopsAtOnce(int reason, String step, String thread) {
-        return reason == CRASH_NATIVE && "导入".equals(step) && (thread == null || thread.startsWith(IMPORT_THREAD));
+        return reason == CRASH_NATIVE && "import".equals(step) && (thread == null || thread.startsWith(IMPORT_THREAD));
     }
 
     /**

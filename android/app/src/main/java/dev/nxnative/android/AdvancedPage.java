@@ -218,7 +218,7 @@ final class AdvancedPage {
     private static View tapRow(MainActivity a, AdvancedTable.Row r, String titleId) {
         String own = AdvancedSettings.own(a, r.name, titleId), glob = titleId == null ? null : AdvancedSettings.own(a, r.name, null);
         Ui.Setting s = new Ui.Setting(a, r.developer() ? "🛠" : "⚙", r.developer() ? r.name : r.title(), null);
-        String shown = own != null ? r.optionLabel(own) : glob != null ? r.optionLabel(glob) + "（来自设置）" : "自动" + (r.deflt.isEmpty() ? "" : " 里选「" + r.deflt);
+        String shown = own != null ? r.optionLabel(own) : glob != null ? r.optionLabel(glob) + "（来自设置）" : "自动" + (r.deflt.isEmpty() ? "" : ": " + r.deflt);
         if (r.owned()) {
             s.value("设置于" + r.owner + ".");
             s.view.setOnClickListener(v -> new PadFocus.Builder(a).setTitle(r.title()).setMessage("此项有专门的设置界面：" + r.owner + ".").setPositiveButton("确定", null).show());
@@ -249,7 +249,7 @@ final class AdvancedPage {
         Ui.add(box, t, 8);
         Runnable after = () -> {
             String own = AdvancedSettings.own(a, r.name, titleId);
-            s.value(own != null ? r.optionLabel(own) : "自动" + (r.deflt.isEmpty() ? "" : " 里选「" + r.deflt));
+            s.value(own != null ? r.optionLabel(own) : "自动" + (r.deflt.isEmpty() ? "" : ": " + r.deflt));
             s.tag(a, own != null ? "已更改" : null, false);
         };
         Ui.sheet(a, r.developer() ? r.name : r.title(), box).setPositiveButton("保存", (x, w) -> {

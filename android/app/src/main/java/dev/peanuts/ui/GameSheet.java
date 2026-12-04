@@ -639,7 +639,7 @@ public final class GameSheet {
         b.setEnabled(blocked() == null && PeanutsPrefs.hasKeys(a) && PeanutsPrefs.hasFonts(a));
         PUi.add(c, b, 12, PUi.wrap());
         PUi.add(box, c, gap());
-        explain(c, () -> show(start("rebuild", "构建", "重新构建", "重新生成与本应用版本不再兼容的内容，并更新双屏伴侣。 "
+        explain(c, () -> show(start("rebuild", "build", "重新构建", "重新生成与本应用版本不再兼容的内容，并更新双屏伴侣。 "
                 + "新的构建完成之前，「游玩」会继续使用现有的构建。", null), keys(new String[] {"A", "重新构建"}, new String[] {"Y", "游玩"}, new String[] {"B", "返回"})));
         if (title.packDir == null) return;
         File pack = title.packDir;
@@ -734,15 +734,15 @@ public final class GameSheet {
         for (File f : extraDlc) { boolean known = false; for (LibraryScanner.Source d : title.dlcs) if (d.file.equals(f)) known = true; if (!known) { names.add(f.getName()); added.add(f); } }
         int dlcAll = names.size() + left.size();
         String dlcValue = dlcAll == 0 ? "未找到" : left.isEmpty() ? (dlcAll == 1 ? "找到 1 个" : "找到 " + dlcAll + " 个") : names.isEmpty() ? dlcAll + " 个都未启用" : "已用 " + names.size() + " / " + dlcAll;
-        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? "你已将其排除" : String.join("，本步骤已完成 ", names);
+        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? "你已将其排除" : String.join("，", names);
         String dlcAct = found.isEmpty() ? "添加" : "选择";
         View.OnClickListener add = building ? null : v -> { Haptics.play(v, Haptics.Word.TICK); chooseDlc(); };
         String note = without == null ? null : String.format(Locale.getDefault(), "有 %,d / %,d 个着色器未构建", without[0], without[1]);
         View dlc = fileCard(wide, "dlc", wide ? "DLC" : "DLC", wide ? dlcValue : (dlcAll == 0 ? "未找到" : left.isEmpty() ? dlcLine : dlcValue + ". " + dlcLine), wide ? dlcLine : null, 0, null,
                 note == null ? null : new Object[] {note, R.color.bn_danger}, add == null ? null : new Object[] {dlcAct, add});
         place(row, list, dlc, 2);
-        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "没有找到此游戏的 DLC。" : names.isEmpty() ? "按你的选择，不加入 DLC。" : (left.isEmpty() ? "找到:" : "加入：") + String.join("，本步骤已完成 ", names) + ".")
-                + (left.isEmpty() ? "" : " 未加入：" + String.join("，本步骤已完成 ", left) + ".") + (note == null ? "" : " " + note + "。有些 DLC 没有导入：游戏本体照常运行，但缺少它们带来的内容。\n"
+        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "没有找到此游戏的 DLC。" : names.isEmpty() ? "按你的选择，不加入 DLC。" : (left.isEmpty() ? "找到:" : "加入：") + String.join("，", names) + ".")
+                + (left.isEmpty() ? "" : " 未加入：" + String.join("，", left) + ".") + (note == null ? "" : " " + note + "。有些 DLC 没有导入：游戏本体照常运行，但缺少它们带来的内容。\n"
                 + "再次导入会收录现在找到的 DLC。") + (found.isEmpty() ? "「添加」可自行选择 DLC 文件。" : "「选择」可以排除某个或添加一个文件。"), null),
                 keys(building ? null : new String[] {"A", dlcAct}, yKey(), new String[] {"B", "返回"})));
         // the DLC added here: each can be taken out again
@@ -991,7 +991,7 @@ public final class GameSheet {
         PUi.Setting destination = new PUi.Setting(a, "🗂️", "目标位置", building ? null : Haptics.on(Haptics.Word.TICK, v -> pickBuildFolder())).value(dest);
         if (!building) destination.chevron(a);
         destination.view.setEnabled(!building);
-        tile(destination, "文件夹");
+        tile(destination, "folder");
         list.addView(destination.view);
         explain(destination.view, () -> show(start("destination", "文件夹", "目标位置", "构建产物写到哪里：它的 .nup 和构建包。默认是「设置」›「游戏库」里的第一个构建文件夹；在那里点「添加文件夹」可以再加一个。", dest), keys(building ? null : new String[] {"A", "更改"}, yKey(), new String[] {"B", "返回"})));
         View kitRow = KitsUi.sheetRow(a, titleId, title.name, title.packDir);   // the game's build kit and What's new (dev.peanuts.build.Kits)
@@ -1120,7 +1120,7 @@ public final class GameSheet {
         if (!any) return;
         section("更多方式");
         if (unsupported && !building && probing == null && title.status != LibraryScanner.Status.READY) quietWay("仍然构建", "游戏可能无法启动、可能崩溃，或某些画面画错。会先询问。\n"
-                + "你的游戏文件和存档保持原样。", v -> startBuild(), "构建");
+                + "你的游戏文件和存档保持原样。", v -> startBuild(), "build");
         if (nupBase) {
             View again = quietWay("重新导入…", "用你的游戏文件重新生成 .nup，使用上面选定的更新和 DLC。会先询问，并说明会删除和保留什么。",
                     v -> importAgain(a, Library.now(), title, companion, this::refresh), "pack-in");
@@ -1177,7 +1177,7 @@ public final class GameSheet {
     void explainPrimary() {
         Primary p = primary();
         if (p == null || title == null) return;
-        BottomScreen.Explain e = start("primary", "构建", p.label, p.enabled ? (p.label.equals("构建") || p.label.equals("加入队列")
+        BottomScreen.Explain e = start("primary", "build", p.label, p.enabled ? (p.label.equals("构建") || p.label.equals("加入队列")
                 ? (isDirectBuild() ? "直接读取你的 NSP/XCI 文件（不生成 .nup 副本），然后构建游戏。请把原始文件留在原处。\n"
                         + "它会在后台进行，熄屏时也继续。"
                         : "先用这些文件生成一个 .nup，再生成游戏。它会在后台进行，熄屏时也继续。") : p.line) : p.line, null);
@@ -1194,7 +1194,7 @@ public final class GameSheet {
     private void explainLive() {
         BuildSteps.Now n = BuildSteps.now(a);
         String step = n == null || n.stage < 0 ? "正在启动" : BuildSteps.NAMES[n.stage];
-        BottomScreen.Explain e = start("live", "构建", "构建中", step + "。熄屏时和离开应用后都会继续。点「停止」会保留已完成的部分。", null);
+        BottomScreen.Explain e = start("live", "build", "构建中", step + "。熄屏时和离开应用后都会继续。点「停止」会保留已完成的部分。", null);
         if (n != null) {
             e.rows = new ArrayList<>();
             e.rows.add(new CharSequence[] {"完成", n.percent + " %"});
@@ -1334,7 +1334,7 @@ public final class GameSheet {
             String d = e.getValue() != null ? e.getValue() : versionText(e.getKey());
             parts.add(d + (e.getKey() == title.recommendedVersion ? "（推荐）" : ""));
         }
-        return parts.isEmpty() ? "暂无已知版本" : String.join("，本步骤已完成 ", parts);
+        return parts.isEmpty() ? "暂无已知版本" : String.join("，", parts);
     }
 
     /** "1.0.3" when the profile names the version, else "v5" */

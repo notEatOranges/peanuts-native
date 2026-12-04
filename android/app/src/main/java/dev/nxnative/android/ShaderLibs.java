@@ -243,7 +243,7 @@ final class ShaderLibs {
 
     /**
      * A game card's state while a background shader update runs (MainActivity's card, from the update's job): "Ready · updating shaders 1,234 / 22,852 · about 12 min
-     * left"，本步骤已完成 "Ready · shader update paused 1,234 / 22,852", or without the count while the job has none yet. eta: Job.etaText ("" while unknown)
+     * left"，"Ready · shader update paused 1,234 / 22,852", or without the count while the job has none yet. eta: Job.etaText ("" while unknown)
      */
     static String updatingText(Locale l, long done, long total, String eta, boolean paused) {
         String count = total > 0 ? String.format(l, " %,d / %,d", Math.min(done, total), total) : "";
@@ -358,7 +358,7 @@ final class ShaderLibs {
     /** The one line for the log when a dump lacks only what other listed versions have (PackService), as scripts/pack_android.py prints it */
     static String otherVersionsLine(int theirs, int total, List<String> others, long version) {
         return String.format(java.util.Locale.US, "%,d of %,d shaders in this app's table belong to other versions of the game (%s): not needed for v%d", theirs, total,
-                String.join("，本步骤已完成 ", others), version);
+                String.join("，", others), version);
     }
     // PEANUTS end
 

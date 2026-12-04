@@ -181,7 +181,7 @@ public final class BuildQueue {
         else s.append(ready == 0 ? (total == 1 ? "The game is not ready." : "None of the " + total + " games is ready.") : ready + " / 共 " + total + " games are ready to play.");
         for (Item i : stopped) {
             String why = firstLine(i.message);
-            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " was stopped." : " stopped" + (why.isEmpty() ? "." : " 里选「" + withStop(why)));
+            s.append(' ').append(i.name()).append(BuildListener.CANCELLED.equals(i.code) ? " was stopped." : " stopped" + (why.isEmpty() ? "." : ": " + withStop(why)));
         }
         return s.toString();
     }

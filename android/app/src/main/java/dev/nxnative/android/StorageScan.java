@@ -75,7 +75,7 @@ final class StorageScan {
             this.ext = ext; this.files = files; this.cache = cache; this.noBackup = noBackup;
             for (File r : new File[] {ext, files}) {
                 if (r == null) continue;
-                for (String n : new String[] {"saves", "存档", "save-backups", "save-import"}) saves.add(new File(r, n));
+                for (String n : new String[] {"saves", "save", "save-backups", "save-import"}) saves.add(new File(r, n));
             }
         }
         /** A save folder elsewhere (picked in Folders, an older default): it, its insides and its siblings named after it are protected too */

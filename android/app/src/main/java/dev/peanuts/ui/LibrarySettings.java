@@ -660,8 +660,11 @@ public final class LibrarySettings {
                     long now = android.os.SystemClock.elapsedRealtime();
                     if (now - shown >= 500) {   // from a cloud app a zip of 300 MB takes a while: the row says how far, twice a second
                         shown = now;
-                        String line = "Copying the firmware zip, " + (total >> 20) + (size > 0 ? " / 共 " + (size >> 20) : "") + " MB";
-                        UI.post(() -> { if (fontsState != null && fontsState.startsWith("Copying the firmware zip")) { fontsState = line; refreshRows(); } });
+                        String line = "正在复制固件 zip，已 " + (total >> 20) + (size > 0 ? " / 共 " + (size >> 20) : "") + " MB";
+                        // PEANUTS 汉化：上面 fontsState 已被赋为中文「正在复制固件 zip…」，
+                        // 上游这里 startsWith("Copying the firmware zip")。汉字后若不改，
+                        // 进度行每秒 2 次的更新永远不会落地 → 复制几百 MB 固件时进度条一直停在 0%。
+                        UI.post(() -> { if (fontsState != null && fontsState.startsWith("正在复制固件 zip")) { fontsState = line; refreshRows(); } });
                     }
                 }
             } catch (IOException | RuntimeException e) {   // RuntimeException: a SecurityException or a provider's own failure, off the main thread

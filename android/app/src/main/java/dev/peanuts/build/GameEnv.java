@@ -41,10 +41,10 @@ public final class GameEnv {
             try {
                 String env = Upstream.gameEnv(c, titleId);
                 String out = without(env, d[1], d[2]);
-                if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + " 里选「" + d[1] + "=" + d[2] + " taken out (now a setting)"); }
+                if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": " + d[1] + "=" + d[2] + " taken out (now a setting)"); }
                 p.edit().putBoolean(flag, true).apply();
             } catch (ReflectiveOperationException e) {
-                Log.w(TAG, "env " + titleId + " 里选「" + e);
+                Log.w(TAG, "env " + titleId + ": " + e);
             }
         }
         for (String[] d : DEFAULTS) {
@@ -52,9 +52,9 @@ public final class GameEnv {
             try {
                 String env = Upstream.gameEnv(c, titleId);
                 String out = withDefault(env, d[1], d[2]);
-                if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + " 里选「" + d[1] + "=" + d[2] + " (Peanuts default)"); }
+                if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": " + d[1] + "=" + d[2] + " (Peanuts default)"); }
             } catch (ReflectiveOperationException e) {
-                Log.w(TAG, "env " + titleId + " 里选「" + e);
+                Log.w(TAG, "env " + titleId + ": " + e);
             }
         }
         try {   // the player's own Miis (Settings › Users › Miis): games list them as the console's; independent of the fonts
@@ -64,7 +64,7 @@ public final class GameEnv {
             if (pics.isDirectory()) out = withDefault(out, "DM_USER_IMAGES", pics.getPath());
             if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": DM_MII_DB set"); }
         } catch (ReflectiveOperationException e) {
-            Log.w(TAG, "env " + titleId + " 里选「" + e);
+            Log.w(TAG, "env " + titleId + ": " + e);
         }
     }
 
@@ -82,7 +82,7 @@ public final class GameEnv {
             if (new File(mii, "ShapeHigh.dat").isFile()) out = withDefault(out, "DM_MII_MODEL", mii.getPath());
             if (!out.equals(env == null ? "" : env)) { Upstream.gameEnv(c, titleId, out); Log.i(TAG, "env " + titleId + ": shared fonts set"); }
         } catch (ReflectiveOperationException e) {
-            Log.w(TAG, "env " + titleId + " 里选「" + e);
+            Log.w(TAG, "env " + titleId + ": " + e);
         }
     }
 
@@ -97,7 +97,7 @@ public final class GameEnv {
             Object ids = Upstream.get(found, "buildIds");
             Object main = ids instanceof java.util.Map ? ((java.util.Map<?, ?>) ids).get("main") : null;
             if (main == null || main.toString().length() < 16) {   // no PN_BUILD_ID: a companion module that lists whole build ids then refuses the game, so say why
-                Log.w(TAG, "env " + titleId + " build id: none from " + dump + " 里选「" + Upstream.get(found, "error"));
+                Log.w(TAG, "env " + titleId + " build id: none from " + dump + ": " + Upstream.get(found, "error"));
                 return;
             }
             String env = Upstream.gameEnv(c, titleId);

@@ -72,7 +72,7 @@ public final class Problem extends IOException {
     public Problem(Why why, String detail) { this(why, why.text, detail); }
 
     Problem(Why why, String text, String detail) {
-        super(why + (detail == null || detail.isEmpty() ? "" : " 里选「" + detail));
+        super(why + (detail == null || detail.isEmpty() ? "" : ": " + detail));
         this.why = why; this.text = text; this.detail = detail;
     }
 
@@ -91,7 +91,7 @@ public final class Problem extends IOException {
     /** A network failure as a Problem; check: while asking for the list (nothing is being downloaded) */
     public static Problem of(Throwable e, boolean check) {
         if (e instanceof Problem) return (Problem) e;
-        String d = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " 里选「" + e.getMessage());
+        String d = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
         if (e instanceof SSLException) return new Problem(Why.SECURE, d);
         if (e instanceof SocketTimeoutException) return check ? new Problem(Why.CHECK_OFFLINE, d) : new Problem(Why.SLOW, d);
         if (e instanceof UnknownHostException || e instanceof ConnectException || e instanceof NoRouteToHostException || e instanceof SocketException || e instanceof IOException && !check)

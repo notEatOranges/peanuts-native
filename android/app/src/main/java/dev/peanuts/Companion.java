@@ -222,7 +222,7 @@ public final class Companion {
                             | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION),
                     android.app.ActivityOptions.makeBasic().setLaunchDisplayId(id).toBundle());
             return true;
-        } catch (RuntimeException e) { Log.w(TAG, "the game could not go back to display " + id + " 里选「" + e); return false; }
+        } catch (RuntimeException e) { Log.w(TAG, "the game could not go back to display " + id + ": " + e); return false; }
     }
 
     /** The companion's windows closed, to be shown again on another display */
@@ -560,7 +560,7 @@ public final class Companion {
             GameScreen.closeSoon();
             tell(game, "shown");
         } catch (RuntimeException e) {   // the display refuses app windows, or went away between the query and show()
-            Log.w(TAG, "companion not shown on display " + d.getDisplayId() + " 里选「" + e);
+            Log.w(TAG, "companion not shown on display " + d.getDisplayId() + ": " + e);
             shown = null;
             settle(game);
         }

@@ -1215,7 +1215,7 @@ public final class GamePage {
         android.widget.Switch sw = toggle(row);
         String icon = GameAreas.icon(GameAreas.place(title, null, tileText(row)), title, v == null ? null : v.getText(), sw == null ? null : sw.isChecked());
         String help = GameHelp.of(title);
-        BottomScreen.Explain e = start(row, icon != null ? icon : ar != null ? ar.icon : "game", title, (ar != null ? ar.label + "，本步骤已完成 " : "") + f.name, help != null ? help : "");
+        BottomScreen.Explain e = start(row, icon != null ? icon : ar != null ? ar.icon : "game", title, (ar != null ? ar.label + "，" : "") + f.name, help != null ? help : "");
         if (sw != null) {
             e.on = sw.isChecked();
             e.flip = () -> { if (sw.isEnabled()) { sw.toggle(); explainRow(row, title, areaKey); } };

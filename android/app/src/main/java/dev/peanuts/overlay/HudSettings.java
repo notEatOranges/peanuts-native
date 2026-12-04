@@ -96,7 +96,7 @@ public final class HudSettings {
         // Position: the corner code is its row (t / b) and its column (l / c / r), two short tracks like the picture's Top / Centre / Bottom
         choice(c, box, "位置", new String[] {"顶部", "底部"}, new String[] {"t", "b"}, () -> Hud.corner(p).substring(0, 1),
                 v -> p.edit().putString(Hud.CORNER, v + Hud.corner(p).charAt(1)).apply(), ID + 20);
-        choice(c, box, null, new String[] {"Left", "居中", "十字键右"}, new String[] {"l", "c", "r"}, () -> Hud.corner(p).substring(1),
+        choice(c, box, null, new String[] {"左侧", "居中", "右侧"}, new String[] {"l", "c", "r"}, () -> Hud.corner(p).substring(1),
                 v -> p.edit().putString(Hud.CORNER, Hud.corner(p).charAt(0) + v).apply(), ID + 30);
         size(c, box, p);
         choice(c, box, "带底部状态栏", new String[] {"收起", "显示"}, new String[] {"hide", "show"}, () -> p.getBoolean(Hud.HIDE_FOR_STATS, true) ? "hide" : "show",

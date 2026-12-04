@@ -24,7 +24,7 @@ import java.io.IOException;
  */
 public final class ModBuildService extends Service {
     public static final String ACTION_BUILD = "dev.peanuts.build.MOD_BUILD", ACTION_CANCEL = "dev.peanuts.build.MOD_CANCEL";
-    private static final String EXTRA_ID = "id", EXTRA_TITLE = "title_id", EXTRA_NAME = "name", EXTRA_DUMP = "转储", EXTRA_NORMAL_PACK = "normal_pack",
+    private static final String EXTRA_ID = "id", EXTRA_TITLE = "title_id", EXTRA_NAME = "name", EXTRA_DUMP = "dump", EXTRA_NORMAL_PACK = "normal_pack",
             EXTRA_VARIANT_ID = "variant_id", EXTRA_WORK_DIR = "work_dir", EXTRA_PACK_DIR = "pack_dir", EXTRA_MOD_ARGS = "mod_args";
     private static final String TAG = Prepare.TAG, CHANNEL = "peanuts_mod_build";
     private static final int NOTE = 7101;
@@ -103,7 +103,7 @@ public final class ModBuildService extends Service {
         String code = BuildListener.OTHER;
         long started = System.currentTimeMillis();
         // the game's build log (BuildLog, Share build log): a build with mods is a run of its own there, its job in its own work folder
-        BuildLogShare.line(this, r.titleId, BuildLog.START + "build of " + name + " (" + r.titleId + ") with mods, variant " + r.variantId + "，本步骤已完成 " + Upstream.buildTag(this)
+        BuildLogShare.line(this, r.titleId, BuildLog.START + "build of " + name + " (" + r.titleId + ") with mods, variant " + r.variantId + "，" + Upstream.buildTag(this)
                 + ", engine " + dev.nxnative.android.BuildConfig.NX_PACK_ENGINE + "\ngame file: " + r.dump + "\nwork folder: " + r.workDir + "\npack: " + r.packDir);
         BuildLogShare.remember(this, r.titleId, r.workDir);
         try {
@@ -128,13 +128,13 @@ public final class ModBuildService extends Service {
         } catch (IOException e) {
             message = e.getMessage() == null ? e.toString() : e.getMessage();
             if (e instanceof BuildListener.Failure) code = ((BuildListener.Failure) e).code;
-            Log.w(TAG, "modded build " + name + " 里选「" + message);
+            Log.w(TAG, "modded build " + name + ": " + message);
         } catch (RuntimeException e) {
             message = "The build with mods stopped because of a problem in the app. Try again from the game's Mods section. If it stops again, share the build log with a bug report.\n" + e;
             Log.e(TAG, "modded build " + name, e);
         }
         long took = (System.currentTimeMillis() - started) / 1000;
-        BuildLogShare.line(this, r.titleId, BuildLog.END + (ok ? "ready" : BuildListener.CANCELLED.equals(code) ? "stopped (" + code + ")" : "failed (" + code + ")") + " 里选「"
+        BuildLogShare.line(this, r.titleId, BuildLog.END + (ok ? "ready" : BuildListener.CANCELLED.equals(code) ? "stopped (" + code + ")" : "failed (" + code + ")") + ": "
                 + String.valueOf(message).replace('\n', ' ') + " (after " + took / 60 + " min " + took % 60 + " s)");
         final boolean fok = ok;
         final String fmsg = message;

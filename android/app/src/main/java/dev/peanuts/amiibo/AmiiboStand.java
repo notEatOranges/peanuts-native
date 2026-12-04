@@ -57,7 +57,7 @@ public final class AmiiboStand {
             state = num(m.get("state")); search = num(m.get("search")); reads = num(m.get("reads"));
             long ms; try { ms = Long.parseLong(m.getOrDefault("searching_ms", "0")); } catch (NumberFormatException e) { ms = 0; }
             searchingMs = ms;
-            on = m.getOrDefault("开", ""); ready = m.getOrDefault("ready", ""); access = m.getOrDefault("access", "");
+            on = m.getOrDefault("on", ""); ready = m.getOrDefault("ready", ""); access = m.getOrDefault("access", "");
         }
         public boolean searching() { return state == DEVICE_SEARCH; }
         public boolean onStand() { return !on.isEmpty(); }

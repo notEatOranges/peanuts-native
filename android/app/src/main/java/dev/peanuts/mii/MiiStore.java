@@ -38,7 +38,7 @@ public final class MiiStore {
         f("gender", 40, "Gender", 0, 1, "Profile");
         f("favorite_color", 39, "最喜欢的颜色", 0, 11, "Profile");
         f("height", 41, "身高", 0, 127, "Profile");
-        f("构建", 42, "构建", 0, 127, "Profile");
+        f("build", 42, "Build", 0, 127, "Profile");
         f("faceline_type", 45, "脸型", 0, 11, "脸型");
         f("faceline_color", 46, "肤色", 0, 9, "脸型");
         f("faceline_wrinkle", 47, "皱纹", 0, 11, "脸型");
@@ -126,7 +126,7 @@ public final class MiiStore {
         m.set("hair_color", r.nextInt(8));                                                      // the classic hair colours (common colours 0 to 7)
         m.set("eyebrow_color", m.get("hair_color"));
         m.set("eye_color", 8 + r.nextInt(6));                                                   // the classic eye colours (8 to 13)
-        m.set("height", 32 + r.nextInt(64)); m.set("构建", 32 + r.nextInt(64));
+        m.set("height", 32 + r.nextInt(64)); m.set("build", 32 + r.nextInt(64));
         return m;
     }
 

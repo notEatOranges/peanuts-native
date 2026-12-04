@@ -87,7 +87,7 @@ public final class ModKitUi {
                     Haptics.on(Haptics.Word.TICK, v -> { if (s.raw != null) act.convert(s.raw); else act.again(s.old); })), s.raw != null ? "转换" : "再次添加"), enabled);
         }
         View.OnClickListener tap = Haptics.on(Haptics.Word.TICK, v -> whatsNew(a, id, m.name, s, act::change));
-        String date = KitsUi.day(ModKits.date(a, id, s.port, s.version)), now = s.version + (date == null ? "" : "，本步骤已完成 " + date);
+        String date = KitsUi.day(ModKits.date(a, id, s.port, s.version)), now = s.version + (date == null ? "" : "，" + date);
         View r;
         if (s.update != null) {
             String line = "";

@@ -108,7 +108,7 @@ public final class PlayTime {
             if (ms < 60_000 || Math.abs(System.currentTimeMillis() - end) > 120_000) return null;
             PlayLedger.Entry all = PlayLedger.parse(read(file(c))).get(p[0].toUpperCase(java.util.Locale.ROOT));
             String name = p.length > 3 && !p[3].trim().isEmpty() ? p[3].trim() : "游玩时长";
-            return name + " 里选「" + PlayLedger.text(ms) + "（本次" + (all != null && all.ms > ms ? "，本步骤已完成 " + PlayLedger.text(all.ms) + "，总计）" : "");
+            return name + ": " + PlayLedger.text(ms) + "（本次" + (all != null && all.ms > ms ? "，" + PlayLedger.text(all.ms) + "，总计）" : "");
         } catch (RuntimeException e) { return null; }
     }
 
@@ -144,7 +144,7 @@ public final class PlayTime {
                 PlayLedger.lastRun(m, runId, runMs);
                 Files.write(tmp.toPath(), PlayLedger.format(m).getBytes(StandardCharsets.UTF_8));
                 Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (Exception e) { Log.w("peanuts", "PlayTime: write " + f + " 里选「" + e); }
+            } catch (Exception e) { Log.w("peanuts", "PlayTime: write " + f + ": " + e); }
         }
     }
 

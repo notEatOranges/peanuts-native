@@ -42,7 +42,7 @@ public enum RoomCompat {
             String want = version.startsWith("v") ? version : "v" + version;
             for (String l : gameTsvLines) {
                 String[] c = l.split("\t");
-                if (c.length > 2 && c[0].equals("构建") && c[1].equals(want)) return c[2].matches(RoomTxt.DISPLAY) ? c[2] : null;
+                if (c.length > 2 && c[0].equals("build") && c[1].equals(want)) return c[2].matches(RoomTxt.DISPLAY) ? c[2] : null;
             }
             return null;
         }

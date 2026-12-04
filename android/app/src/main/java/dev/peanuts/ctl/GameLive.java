@@ -26,7 +26,7 @@ public final class GameLive {
     /** How long the launcher waits for the game's answer */
     public static final long ANSWER_MS = 4000;
     public static final List<String> ACTIONS = Arrays.asList("fps_cap", "console_mode", "second_screen", "controls", "amiibo");
-    static final List<String> MODES = Arrays.asList("docked", "掌机"), SCREEN = Arrays.asList("toggle", "开", "off");
+    static final List<String> MODES = Arrays.asList("docked", "handheld"), SCREEN = Arrays.asList("toggle", "on", "off");
 
     /** The running game's controls, as the game's process has them */
     public interface Live {
@@ -117,7 +117,7 @@ public final class GameLive {
             case "second_screen": secondScreen(r.word("value", SCREEN), live, res); break;
             case "controls": controls(live, res); break;
             case "amiibo": amiibo(r.need("value").toLowerCase(Locale.ROOT), live, res); break;
-            default: throw new Request.Bad("bad_args", "此处 do 应为 " + String.join("，本步骤已完成 ", ACTIONS) + "，而不是 " + act);
+            default: throw new Request.Bad("bad_args", "此处 do 应为 " + String.join("，", ACTIONS) + "，而不是 " + act);
         }
     }
 
@@ -127,14 +127,16 @@ public final class GameLive {
     static String capWord(String label) {
         if (label == null) return null;
         if (label.equalsIgnoreCase("游戏自带")) return "own";
-        return label.endsWith(" 帧") ? label.substring(0, label.length() - 4) : label;
+        // PEANUTS 汉化：单位已译作 " 帧"（2 字符），截取长度必须跟着改，
+        // 不能沿用上游 " fps" 的 4——否则会多截掉 2 个数字字符。
+        return label.endsWith(" 帧") ? label.substring(0, label.length() - 2) : label;
     }
 
     /** The offered caps as words, in menu order ("own, 120, 90, 60") */
     static String offeredText(Live live) {
         List<String> out = new ArrayList<>();
         for (int v : live.caps()) if (live.capOffered(v)) out.add(capWord(live.capLabel(v)));
-        return String.join("，本步骤已完成 ", out);
+        return String.join("，", out);
     }
 
     static List<Map<String, Object>> capList(Live live, boolean onlyOffered) {
@@ -183,7 +185,7 @@ public final class GameLive {
         int picked = live.cap(), run = live.capRunning();
         boolean now = applied && picked == run;
         String pl = picked == -1 ? null : live.capLabel(picked), rl = live.capLabel(run);
-        res.ok(now ? what + (what.endsWith("default") ? "，本步骤已完成 " + pl + "，现在生效。" : " now.")
+        res.ok(now ? what + (what.endsWith("default") ? "，" + pl + "，现在生效。" : " now.")
                    : what + "。将在下次启动时生效。" + (rl == null ? "" : "在此之前，游戏运行帧率为 " + rl + "."));
         res.put("cap", capWord(pl)).put("cap_label", pl).put("running", capWord(rl)).put("running_label", rl).put("effective", now ? "now" : "next_start");
     }
@@ -197,18 +199,18 @@ public final class GameLive {
                 .put("console_mode", value).put("effective", now ? "now" : "next_start");
     }
 
-    static String modeWord(int m) { return m == 0 ? "docked" : m == 1 ? "掌机" : "fixed"; }
+    static String modeWord(int m) { return m == 0 ? "docked" : m == 1 ? "handheld" : "fixed"; }
 
     // ---- the second screen ----
 
     private static void secondScreen(String value, Live live, Result res) throws Request.Bad {
         Boolean was = live.screenShown();
         if (was == null) throw new Request.Bad("no_second_screen", "现在无法更改副屏：没有第二块显示屏，或游戏不在前台。");
-        boolean change = value.equals("toggle") || value.equals("开") != was;
+        boolean change = value.equals("toggle") || value.equals("on") != was;
         Boolean is = change ? live.toggleScreen() : was;
         if (is == null) throw new Request.Bad("no_second_screen", "现在无法更改副屏：没有第二块显示屏，或游戏不在前台。");
         res.ok(is ? "第二屏幕显示游戏页面或副屏伴侣。" : "第二屏幕已隐藏。重新显示之前，该处显示的是 Android 自带画面。")
-                .put("second_screen", is ? "开" : "off").put("changed", change);
+                .put("second_screen", is ? "on" : "off").put("changed", change);
     }
 
     // ---- everything at once ----
@@ -220,7 +222,7 @@ public final class GameLive {
         res.ok("主机模式 " + modeWord(mode) + "。帧率上限 " + (pl == null ? "不在菜单选项之列" : pl) + (rl != null && !rl.equals(pl) ? "，实际运行帧率为 " + rl : "")
                 + "。第二屏幕 " + (shown == null ? "未接入" : shown ? "shown" : "hidden") + ".");
         res.put("console_mode", modeWord(mode)).put("cap", capWord(pl)).put("cap_label", pl).put("running", capWord(rl)).put("running_label", rl)
-                .put("caps", capList(live, false)).put("second_screen", shown == null ? null : shown ? "开" : "off");
+                .put("caps", capList(live, false)).put("second_screen", shown == null ? null : shown ? "on" : "off");
     }
 
     // ---- amiibo ----

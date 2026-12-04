@@ -53,8 +53,8 @@ public final class SettingsSections {
 
     public static final List<Section> ALL = Collections.unmodifiableList(java.util.Arrays.asList(
             new Section("library", "游戏库", "library", "应用从哪里找到游戏、它们占用的空间以及你的游玩时长。",
-                    new Group("文件夹", r("游戏文件夹", "folder-games"), r("更新与 DLC 文件夹", "addons"), r("构建文件夹", "folder-build"), r("前端图片", "picture"), r("前端文件夹", "external"), r("添加文件夹", "添加"),
-                            r("文件夹", "文件夹"), r("重新扫描", "search")),
+                    new Group("文件夹", r("游戏文件夹", "folder-games"), r("更新与 DLC 文件夹", "addons"), r("构建文件夹", "folder-build"), r("前端图片", "picture"), r("前端文件夹", "external"), r("添加文件夹", "add"),
+                            r("文件夹", "folder"), r("重新扫描", "search")),
                     new Group("构建", r("仅充电时", "battery"), r("夜间构建", "sleep")),
                     new Group("空间", r("直接加载 NSP / XCI", "storage"), r("释放空间", "trash"), r("存储", "storage")),
                     new Group("游玩时长", r("游玩时长", "clock"))),
@@ -87,7 +87,7 @@ public final class SettingsSections {
                             r("同时弹窗数", "layers"), r("弹窗音效", "sound")),
                     new Group("游戏内面板", r("Mod 标签页", "mods")),
                     new Group("更新", r("应用更新", "download"), r("检查更新", "update"), r("更新日志", "log"), r("测试版更新", "update"), r("构建套件", "kit"), r("Mod 套件", "kit")),
-                    new Group("附加", r("Smooth Experience", "peanut"), r("启动画面", "play"), r("图形准备提示", "hourglass"),
+                    new Group("附加", r("顺畅体验", "peanut"), r("启动画面", "play"), r("图形准备提示", "hourglass"),
                             r("图形驱动提示", "driver"), r("与其他应用声音同播", "audio"))),
             new Section("help", "帮助", "info", "设备检查、日志与常见问题解答。",
                     new Group("检查", r("就绪检查", "check"), r("图形自检", "self-test")),

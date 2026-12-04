@@ -32,7 +32,7 @@ final class Upstream {
         } catch (InvocationTargetException e) {
             Throwable c = e.getCause();
             if (c instanceof RuntimeException) throw (RuntimeException) c;
-            throw new ReflectiveOperationException(name + " 里选「" + c, c);
+            throw new ReflectiveOperationException(name + ": " + c, c);
         }
     }
 
@@ -49,7 +49,7 @@ final class Upstream {
         try {
             for (Object p : (List<?>) get(call(k("Nup"), null, "open", new Class<?>[] {File.class}, nup), "packages"))
                 out.add(new Reimport.Part((Integer) get(p, "kind"), String.format(java.util.Locale.ROOT, "%016X", (Long) get(p, "titleId")), ((Number) get(p, "version")).longValue(), null));
-        } catch (ReflectiveOperationException | RuntimeException e) { android.util.Log.w("peanuts", "nup " + nup + " 里选「" + e); out.clear(); }
+        } catch (ReflectiveOperationException | RuntimeException e) { android.util.Log.w("peanuts", "nup " + nup + ": " + e); out.clear(); }
         return out;
     }
 
@@ -108,7 +108,7 @@ final class Upstream {
     }
 
     static File packFor(Context c, File game, String titleId) throws ReflectiveOperationException {
-        return (File) call(k("文件夹"), null, "packFor", new Class<?>[] {Context.class, File.class, String.class}, c, game, titleId);
+        return (File) call(k("Folders"), null, "packFor", new Class<?>[] {Context.class, File.class, String.class}, c, game, titleId);
     }
 
     /** PackCheck.blocking(c, pack, dump): why the pack's code cannot run with this dump, null when it fits */
@@ -148,7 +148,7 @@ final class Upstream {
         return call(k("Job"), null, "adopt", new Class<?>[] {k("DumpCheck$Result"), File.class, boolean.class, boolean.class}, dumpResult, packDir, code, shaders);
     }
 
-    static void jobSave(Object job) throws ReflectiveOperationException { call(job.getClass(), job, "存档", new Class<?>[0]); }
+    static void jobSave(Object job) throws ReflectiveOperationException { call(job.getClass(), job, "save", new Class<?>[0]); }
 
     /** Job.tryAnyway(on): the job goes on with its checks relaxed (an untested game version, shaders the profile does not list) */
     static void jobTryAnyway(Object job, boolean on) throws ReflectiveOperationException { call(job.getClass(), job, "tryAnyway", new Class<?>[] {boolean.class}, on); }
@@ -193,7 +193,7 @@ final class Upstream {
     static File jobFile(Object job) throws ReflectiveOperationException { return (File) get(job, "file"); }
     static String jobState(Object job) throws ReflectiveOperationException { return str(call(job.getClass(), job, "state", new Class<?>[0])); }
     static String jobName(Object job) throws ReflectiveOperationException { return str(call(job.getClass(), job, "name", new Class<?>[0])); }
-    static File jobDump(Object job) throws ReflectiveOperationException { return (File) call(job.getClass(), job, "转储", new Class<?>[0]); }
+    static File jobDump(Object job) throws ReflectiveOperationException { return (File) call(job.getClass(), job, "dump", new Class<?>[0]); }
     static File jobPack(Object job) throws ReflectiveOperationException { return (File) call(job.getClass(), job, "pack", new Class<?>[0]); }
     static long jobVersion(Object job) throws ReflectiveOperationException { return ((Number) call(job.getClass(), job, "version", new Class<?>[0])).longValue(); }
     static long jobCreated(Object job) throws ReflectiveOperationException { return ((Number) call(job.getClass(), job, "created", new Class<?>[0])).longValue(); }
@@ -214,7 +214,7 @@ final class Upstream {
 
     /** Whether the launcher's list has a game with this dump and pack */
     static boolean listed(Context c, File dump, File pack) throws ReflectiveOperationException {
-        Class<?> game = k("游戏");
+        Class<?> game = k("Game");
         for (Object g : (List<?>) call(game, null, "load", new Class<?>[] {Context.class}, c)) {
             if (samePath(str(get(g, "gameDir")), dump.getPath()) && samePath(str(get(g, "packDir")), pack.getPath())) return true;
         }
@@ -224,7 +224,7 @@ final class Upstream {
     /** The launcher's list rows of one title: {name, gameDir, packDir} each (Share build log finds the game's work folders from them) */
     static List<String[]> listedGames(Context c, String titleId) throws ReflectiveOperationException {
         List<String[]> out = new java.util.ArrayList<>();
-        Class<?> game = k("游戏");
+        Class<?> game = k("Game");
         for (Object g : (List<?>) call(game, null, "load", new Class<?>[] {Context.class}, c))
             if (titleId.equalsIgnoreCase(str(get(g, "titleId")))) out.add(new String[] {str(get(g, "name")), str(get(g, "gameDir")), str(get(g, "packDir"))});
         return out;
@@ -265,13 +265,13 @@ final class Upstream {
         if (name.isEmpty()) name = jobName(job);
         String titleId = str(get(p, "titleId"));
         if (titleId.isEmpty()) titleId = str(call(job.getClass(), job, "titleId", new Class<?>[0]));
-        Class<?> game = k("游戏");
+        Class<?> game = k("Game");
         Constructor<?> ctor = game.getDeclaredConstructor(String.class, String.class, String.class, String.class);
         ctor.setAccessible(true);
         Object g = ctor.newInstance(titleId, name, dump.getPath(), pack.getPath());
         call(game, null, "put", new Class<?>[] {Context.class, game}, c, g);
         try {
-            Class<?> folders = k("文件夹");
+            Class<?> folders = k("Folders");
             Object picked = call(folders, null, "pickedPack", new Class<?>[] {Context.class, String.class}, c, titleId);
             if (picked != null && !picked.toString().equals(pack.getPath())) call(folders, null, "pickedPack", new Class<?>[] {Context.class, String.class, String.class}, c, titleId, pack.getPath());
         } catch (ReflectiveOperationException | RuntimeException e) {

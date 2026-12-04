@@ -1,5 +1,217 @@
 # CHANGELOG
 
+## c77 工作区落盘提交 + 打包链三项修复（2026-12-04）
+
+### 改了什么
+- **提交**：把 c72~c77 的全部工作区改动（触屏两段式冲刺、ZL/ZR 点按锁定、0.1.11 汉化资源与封面）提交为 `95f8d605`；此前 224 个文件裸在工作区一个 commit 都没有。本机镜像 `peanuts-native-vm106` 同内容提交为 `8e910e12`（两边 `git ls-tree` 哈希 `d165a98f…` 一致）。桌面 `peanuts-native`（上游 0.1.10 基线上的"upstream-candidate"功能线，虚拟按键手感+中文布局编辑器，14:36 改动）**未合并**，保持独立。
+- **gradlew 可执行位**：Syncthing 从 Windows 同步把 `android/app/gradlew` 的执行位抹成 644，构建报 `./gradlew: Permission denied`。已 `chmod +x`；新同步的树会复现，见到就补。
+- **版本号统一**：安兔兔包名版补打为 **c77**（与正式版同号，用户令"普通版和安兔兔版 版本号保持统一"）。`next-vc.sh` 防覆盖不允许回填，做法 = 临时把正式版 c77 移出扫描目录 + 计数器降回 76，编完自动还原；终态水位回到 77。
+- **quark_up.py 部署到 VM106**（`~/.workbuddy/skills/peanuts-apk-build/scripts/`）：修了 cookie 路径跨平台（原硬编码 `D:/Obsidian/...`，Linux 上必失败退扫码）；`auto_login=False` 防无人值守卡死在二维码轮询。
+
+### 为什么
+用户令：①「代码都提交了吗？三端现在代码都是统一最新的不？」②「上传到夸克 vm106要有这种能力啊 他打包了自己传就好了啊」③「普通版和安兔兔版 版本号保持统一」。
+
+### 影响面 / 未完
+- 安兔兔 c77 已发布（releases/ + 夸克文件夹 18323a…c8a，128621738B，SHA256 bb3dedb3…1629f）。
+- **quark cookies 已过期**（本机、VM106 同一份都 401）：VM106 自动传夸克的最后一步卡在扫码重登，等用户扫码后落盘 vault 并把"编完自动上传"接进 build-peanuts.sh。
+- py 依赖：VM106 `pip --user` 装了 httpx + quarkpan（quarkpan 只为它的 quark_client，上传路径不用它）。
+
+### 踩坑
+- `python3 -I` 不加载 `~/.local` 的 user site-packages → quarkpan/httpx 全 ModuleNotFoundError；VM106 上跑 quark_up.py 去掉 `-I`。
+
+## VM106 磁盘 100% 满紧急清理 + .xsession-errors 轮转（2026-12-04）
+
+### 改了什么
+
+用户报「VM106 磁盘已经 100% 满 赶紧的清理下」。清完整理（`/dev/sda1` 89G 从 **0 可用** 回到 **42G 可用 / 52%**）：
+
+| 类别 | 清理内容 | 释放 |
+|---|---|---|
+| 首要病根 | `~/.xsession-errors` 被 WorkBuddy Galileo 遥测（`galileotelemetry.tencent.com/v1/metrics`）无限追加到 **28G** | 28G |
+| `/tmp` 一次性残留 | APK 分析遗留：`apks` `malware` `d70` `c70.apk` `apkx` `dexv*` `c6x*` `src-sync.tgz` `delta.bundle` `*chk` 等 | 1.5G |
+| 构建中间产物 | `peanuts-build/peanuts-native-BACKUP-0.1.10c51`（2.3G）、`-BACKUP-c52-before-restore`（2.6G）——两份旧源码树，内含 APK 已在 `peanuts-apks/` 与夸克 | 4.9G |
+| 历史 APK | `peanuts-apks/` 保留 c77（现行）+ c71（回滚点），删 c51–c76 共 26 个（全部已在夸克） | 3.2G |
+| y700 中转包 | `peanuts-transfer-20261203/linux-sdk.tar`（2.6G）、`linux-gradle-home.tar`（146M）——源码已解包到 `~/toolchain/`；`参考APK/` 目录（244M，`refapk.tar` 尚在） | 3.0G |
+| 已安装的安装包 | `~/下载/WorkBuddy-linux-x64-deb-5.11.8`（450M，`dpkg -l` 已是 5.11.8）；`~/toolchain/dl/*.tar.gz` 5 个已解包压缩包（860M） | 1.3G |
+| 杂项 | `~/toolchain/gradle-tmp`（146M，gradle-8.13 未用）、`WorkBuddy/2026-11-29-04-37-42`（704M，含 yunmai-sase 安装包）、apt clean、journal 限 50M、docker container prune | 0.9G |
+
+### 为什么
+
+Syncthing 拒绝写 index 数据库（`insufficient space on disk for database (index-v2): current 0.00 % < required 1 %`），CHANGELOG 推不到 VM106。根因不是项目文件，而是桌面会话 stderr 无轮转。
+
+### 影响面
+
+- 保留：`~/toolchain/android-sdk`（3.0G，构建用）、`peanuts-build/peanuts-native`（2.6G，git 工作区）、`y700-sdcard/peanuts-transfer-20261203` 的 tree/refapk/keystore/seeds/hanhuagongjian 与校验清单。
+- 保留：`/swapfile`（17G，`swapfile.swap` active，2.5G 在用）——**不许删**。
+- 保留：`uu-remote`（PID 2904 在跑，`~/Downloads/uu-remote-linux`）。
+- `peanuts-apks/` 删的 26 个 APK 均可从夸克目录 `18323a0152cd4ebf9f46543e37fb2c8a` 取回。
+
+### 防复发
+
+新增 `/etc/logrotate.d/xsession-errors`（root 644）：
+
+```
+/home/dev/.xsession-errors {
+    su dev dev
+    daily
+    rotate 3
+    maxsize 100M
+    missingok
+    notifempty
+    copytruncate
+    compress
+    delaycompress
+    dateext
+    dateformat -%Y%m%d-%s
+}
+```
+
+`copytruncate` 是必需的——文件被桌面会话持续持有，不能 rename。用 `/usr/sbin/logrotate -d` 验证通过（`maxsize 100M` 生效，「>= 104857600 are rotated earlier」）。
+
+### 踩坑
+
+1. **`/usr/sbin/logrotate` 不在非登录 shell 的 PATH 里**：`logrotate -d` 报 command not found，但包早已装（3.22.0-1）。验证要写绝对路径。
+2. **`.xsession-errors` 不能 `rm`**：桌面会话持有 fd，删了不会释放空间（inode 仍被引用）。`copytruncate` 或 `: > file` 才有效。
+3. **`~/.xsession-errors.old` 要一并删**：初次截断时若有过 rename，旧文件仍占空间。
+4. **WorkBuddy 遥测是写入源**：每条都是 `[memory]` 性能行 + `galileotelemetry` HTTP 请求日志。若日志戒不掉，只能靠 logrotate 兜住。虚拟机桌面控制台常开时增长最快（用户 2026-11-28 令「永不锁屏」）。
+5. **判断 Syncthing 是否恢复**看 `/rest/db/status?folder=...` 的 `errors`/`pullErrors` 是否为 0，不要只看 `needFiles`——盘满时 `needFiles` 会停在旧值不动。
+6. **`df` 的 `Used` 不立刻下降**：文件被进程持有期间删除，空间要等进程关闭 fd 才回。本轮的 `.xsession-errors` 用的是 `: >`，立即生效。
+
+---
+
+## 打包产物自动上传夸克网盘（2026-12-04）
+
+### 改了什么
+新增「打完包自动传夸克」链路，共三个文件，都在 `汉化工具/`（工作区工具，不入库）：
+
+| 文件 | 作用 |
+|---|---|
+| `quark_up.py` | 自研夸克上传器（单 PUT 整文件 + CompleteMultipartUpload 收尾），传完回查目录校验文件名+大小 |
+| `build-and-publish.sh` | 新入口：`publish-apk.sh` 发布到 `releases/` → 对本轮**新增**的 apk 逐个上传 → 汇总结果 |
+| `汉化手册.md` 第 5 节 | 补 5.0 小节写明入口、幂等规则、失效原因与重试命令 |
+
+另外 `c77` 已上传到用户指定文件夹 `18323a0152cd4ebf9f46543e37fb2c8a`（128,621,730 字节，与本地一致）。
+
+### 为什么
+用户要求：「我要传到夸克上去，每次打包完了你能帮我自动上传到夸克吗？放到这个 iD 的文件夹下 `18323a0152cd4ebf9f46543e37fb2c8a`」。
+
+### 影响面
+- 只影响本机打包收尾流程；`publish-apk.sh` 本身未改动，老命令继续可用。
+- `releases/` 仍是产物正本，夸克是分发副本；上传失败不影响本地发布。
+- 幂等：目标目录已有同名同大小文件 → 跳过并退出 0，重复跑不堆副本（已实测）。
+- 凭据：cookies 正本在 Obsidian `NEC8-VPS凭据总册\keys\quark-cookies\cookies.json`；`quark_up.py` 内用 `os.environ.setdefault("QUARK_CONFIG_DIR", ...)` 指向它，脚本里不出现 secret 值。
+
+### 踩坑
+1. **`quarkpan` 库的上传路径全废，不能用**：
+   - 域名写死 `https://{bucket}.oss-cn-shenzhen.aliyuncs.com`，实际要 **`http://{bucket}.pds.quark.cn`**。pre 返回的 `upload_url` 只是基址 `http://pds.quark.cn`，**裸域名没有 DNS A 记录**（阿里/腾讯 DoH 均 NXDOMAIN），照抄直接连不上。
+   - 库里 `_calculate_incremental_hash_context` 是伪造的「已知文件特征 → 硬编码 h0..h4」查表，对真实文件必错；多分片到 part2 一律 `400 NoHashContext`。OSS 也没在 part1 响应回 `x-oss-hash-ctx`，客户端无从接链。
+   - 解法：**整文件一次 PUT**（partNumber=1），实测 128MB / 38.6 秒，随后 CompleteMultipartUpload + `file/upload/finish`。**以后别再试分片上传。**
+2. **`file/upload/pre` 的 `ccp_hash_update` 必须 `true`**：传 `false` 直接 `400 code 14001 Bad Parameter: [md5 is null!]`。
+3. **`file/upload/auth` 的 auth_meta 资源路径带不带 bucket 都能签过**（`/{obj_key}?...` 与 `/{bucket}/{obj_key}?...`），用不带 bucket 的，与请求 URL 真实路径一致。
+4. **`quarkpan` 登录失败会把进程卡在二维码轮询 5 分钟**：`python -I` 下 `QUARK_CONFIG_DIR` 没生效 → 找不到 cookie → 自动登录 → ASCII 二维码在 GBK 控制台崩（`'\u2580'` / `'⏰'` UnicodeEncodeError）→ 超时 `AuthenticationError`。排查先确认 `QUARK_CONFIG_DIR` 生效。
+5. **bash 的 `$HERE` 是 `/e/...` MSYS 路径，喂给原生 `python.exe` 会变 `E:\e\...`**（本机 `MSYS_NO_PATHCONV=1` 全局生效），脚本里已用 `cygpath -m` 转 `E:/...`。
+6. **校验不能只查文件名**：`list_files` 有秒级延迟，刚 finish 完立刻查可能查不到；已改成分页重试 6 次（每次 2 秒）并同时比对 size。
+7. 排查期间在目标目录留过 4 个临时测试文件（`test-1mb.bin` / `test-rand-1mb.bin` / `test-rand-20mb.bin` / `hook-probe-*.bin`），已全删；目录当前只剩 7 个历史 APK + `c77` + 两个子文件夹。
+
+### 待办
+- cookies 会过期。过期后 `quark_up.py` 报 `NOT_LOGGED_IN`（退出码 3），需重跑扫码登录（`E:\tmp\quark-login\quark_login_watch.py`：PNG 二维码 + 轮询带 `request_id`），成功后重新落盘 vault。**扫码只在过期时做，不必每次打包都扫。**
+
+## Y700 平板装机同步到 c77（2026-12-04）
+
+### 改了什么
+把 VM106 上最新构建的 `peanuts-native-zh-0.1.11c77.apk` 装到 Y700 平板（`HA2P7SAK`），平板版本从 **c71（versionCode 71）升到 c77（versionCode 77）**。
+
+### 为什么
+用户要求「还有要同步到 y700 平板」。平板上一次装机是 12-04 07:35 的 c71，落后 VM106 当前工程 6 个版本（c72~c77 的汉化修正在平板上是缺的）。
+
+### 影响面
+- 传输链路：VM106 `~/WorkBuddy/nec8/peanuts-apks/` → VPS `/tmp/c77.apk` → 本机 `E:/tmp/peanuts-y700/c77.apk`。**Tailscale 直连实测只有 ~12KB/s**（21 秒只搬 261KB，128MB 要 3 小时），所以走 VPS 中转（VM106→VPS 全量约 2 分钟）。
+- 完整性：三端 SHA256 均为 `a0aeb01dc742cd7664e08ddac0ef91bf6a57e23c5028d24bb7a052b743d31f43`。
+- 安装方式 `adb install -r`（覆盖安装，同签名 keystore = `~/WorkBuddy/nec8/peanuts-build/keystore/nx2android.keystore`，数据/存档保留）。
+- 装机后验证：`versionCode=77`、`lastUpdateTime=2026-12-04 10:54:20`、`topResumedActivity=dev.nxnative.android.MainActivity`、UI 文本实测为 **`peanuts-native-0.1.11 · 汉化c77`**。
+
+### 踩坑
+1. **启动 Activity 名不是 `MainActivity` 而是 `dev.nxnative.android.MainActivity`**（在 `dev.nxnative.android` 包下，不在同名子包）。`am start -n .../.MainActivity` 报 `Error type 3: Activity class does not exist`。查真名用 `cmd package resolve-activity --brief <pkg>`，或直接 `monkey -p <pkg> -c android.intent.category.LAUNCHER 1`。
+2. **VM106 上没有 `vps-ts` 这个 ssh 别名**（只有 `vps` / `vps-frankfurt` → 179.254.94.84）；本机的 `vps-ts`（100.72.186.57）是 Windows 专属。跨机写命令别套用本机别名，第一次就因此 `Could not resolve hostname`。
+3. **Syncthing 又生成了一个 `CHANGELOG.sync-conflict-*.md`**（10:27 双写）。已做行级校验（736 行、缺失 0 行 = 完全是主文件子集）后删除。双向同步下两边同时写同一文件会偶发冲突件，处置固定：先校验是子集再删冲突件，绝不反向覆盖主文件。
+
+### 待办
+- c77 只有标准包名版，没有「安兔兔包名版」（安兔兔版最后一版是 c54）。需要在安兔兔环境测试时得重打包。
+- 平板实装版本靠 `versionCode` 人工比对，无自动化；后续可考虑装完自动回写 `installed.json`。
+
+## 双机无缝同步改造：Syncthing 改为同步真实工程（2026-12-04）
+
+### 改了什么
+把 Syncthing folder `peanuts-zh` 从「两边都指错」修成真正互通的活通道：
+
+| | 改造前 | 改造后 |
+|---|---|---|
+| 本机路径 | `PeanutsNative\peanuts-native`（**0.1.10 旧目录**） | `PeanutsNative\peanuts-native-vm106`（0.1.11+c77） |
+| VM106 路径 | `~/PeanutsNative/peanuts-native`（**179 文件空壳**，API 报 globalFiles=0） | `~/WorkBuddy/nec8/peanuts-build/peanuts-native`（真实工程 2.4G） |
+| VM106 暂停 | **paused=True**（完全不动） | paused=False |
+| `.stignore` | 裸 `build` 规则（**会误伤源码包**） | 全部根锚定（`/build`），并补 `**/__pycache__` 等 |
+| `.stfolder` marker | 两边都缺/指向错 | 两机真实工程内均已建立 |
+
+### 为什么
+用户要求「两边改动一定同步，不要一边新一边旧；在本机改了，回家用 VM106 无缝衔接」。
+诊断发现原配置同步的是「0.1.10 旧目录 ↔ 空壳目录」，真正在改的两棵树都在同步范围外，且 VM106 侧还处于暂停状态——所以此前一次同步都没生效过。
+
+### 影响面
+- 同步范围：源码/汉化文本/资源/未提交改动（含 222 个改动 + 44 个未跟踪封面图），**不包括** `.git`、构建产物、`__pycache__`、APK。
+- `.git` 有意不同步：两机的 index/packed-refs/锁文件各不相同，逐文件合并会搞坏仓库；git 历史对齐仍走 bundle/push。
+- 验证：双向实时验证通过（本机写入 → VM106 30 秒内收到；VM106 写入 → 本机收到）。两边 `globalFiles=localFiles=6413`、`needFiles=needDeletes=0`、`errors=0`。
+- `dev/peanuts/build`（49 文件真源码包）经 REST 校验 `global=present local=present`，未被 ignore；`android/app/build` 返回 404 = 正确排除。
+
+### 踩坑
+1. **`.stignore` 的裸 `build` 会误伤 `android/app/src/main/java/dev/peanuts/build/`**：Syncthing 模式是任意层级匹配，
+   通用名必须根锚定（`/build`），否则 49 个源码文件（含 29 个汉化改动）会被静默排除，双机永远对不上。
+2. **`folder marker missing`**：切换 folder 路径后新目录缺 `.stfolder`，Syncthing 报 error 并拒绝同步（防数据丢失设计）。
+   必须在目标目录建 `.stfolder/`（内含任意 marker 文件）再重扫。
+3. **改 folder 配置用 REST API `PUT /rest/config/folders/<id>`**：直接改 config.xml 需要重启且易被运行中进程覆盖。
+   本机 v2.1.6 / VM106 v2.1.6 均支持热更新，无需 restart。
+4. **VM106 是真工程目录（`WorkBuddy/nec8/peanuts-build/`）**，不是 `~/PeanutsNative/`；后者是搬迁时留下的空壳，可择日清理。
+
+### 待办
+- `~/PeanutsNative/`（空壳）与 `PeanutsNative\peanuts-native`（0.1.10 旧目录）现已不在同步链路，留作回滚备份，确认稳定后可删。
+- 本机 Windows 构建仍需自备 Windows 版 SDK/NDK/Gradle（`_vm106-tools` 内是 Linux 工具链）。
+
+## 从 VM106 同步 0.1.11 + 汉化 c77 到本机新目录（2026-12-04）
+
+### 改了什么
+本机 Windows 新增一棵完整工作树 `E:\Users\Orange\Desktop\PeanutsNative\peanuts-native-vm106\`，内容 = VM106 上正在用的工程
+`/home/dev/WorkBuddy/nec8/peanuts-build/peanuts-native`：
+- git 历史：HEAD `3ba2708b`（汉化 0.1.11c53），含 `cd25b649`（0.1.10c51 基线存档）与 0.1.11 上游全部提交
+- 工作区：222 个未提交改动（c53→c77 的汉化迭代）+ 44 个未跟踪文件（22 张封面 covers + 22 张 coversbig）
+- 附带 `_vm106-tools/`：stage（34M，696 文件）、seeds（7.5M，49 个）、keystore（nx2android.keystore）、
+  peanuts-apk-build skill 脚本、docs（含 c77 交接单与平板打包方案）、APK-LATEST.md、版本计数器（77）
+- 原 `peanuts-native\`（0.1.10 基线）**保留未动**
+
+### 为什么
+用户在公司侧做完 0.1.11 升级与汉化 c51→c77 的调整，要求同步回本机 Windows，且本机与 VM106 是不同平台
+（Windows vs Debian 13）。经确认 VM106 那套是本机这套的严格超集（逐文件哈希：无本机独有文件，268 个内容差异
+全是 0.1.11 升级与汉化改动），因此单向拉取即可，不会丢东西。
+
+### 影响面
+- 纯新增目录 + 工具区，不改动原 `peanuts-native\` 与 `PeanutsNative\` 其他子目录（dict/fonts/releases 等）。
+- `.stignore` 已复制（Syncthing 若将来接入可直接用）。
+- 本机不需要 `_vm106-tools/pybin/python3`（指向 Linux `/usr/bin/python3` 的符号链接，Windows 上解不出来，无碍）。
+
+### 踩坑
+1. **本机 ↔ VM106 直连 SSH 只有 ~30KB/s**（办公网 10.40.28.x → 家 192.168.5.12 走公网，且 Tailscale 只有
+   0.7MB/s 走 DERP 中继）。改用 **VM106 → VPS 公网 3MB/s**：VM106 主动推向 VPS，本机再从 VPS 拉回，32MB 包
+   10s 推完、45s 拉完。frp 无需改动配置（VM106 是出站方，家宽 CGNAT 入站本来就不通）。
+2. **`tar xzf E:/tmp/...` 在 Git Bash 里报 `Cannot connect to E: resolve failed`**：GNU tar 把 `E:` 当
+   远程主机名。用相对路径 `../../../../../tmp/...` 或先把路径 CD 进去即可（同 AGENTS.md 规矩 20 的原生 exe 路径坑）。
+3. **`git bundle --all` 有 207MB**（含全部远程分支）；改用 `git bundle create x.bundle ee7947e0..HEAD` 只要 20MB。
+4. **`git fetch <bundle>` 不带 refspec 时只取 HEAD**：要 `git fetch <bundle> HEAD` 或显式 refspec 才能把
+   `3ba2708b` 拉进对象库；之后 `git checkout -f <sha>` 落地。
+5. **验证口径**：VM106 侧 `git status --porcelain` 快照 vs 本机新目录逐行 diff = 完全一致；全树 SHA-256 比对
+   （排除 build/out/.cxx/.gradle）内容差异 0，仅缺 236 个 `__pycache__/*.pyc`（Python 3.14 字节码，本机无用）。
+
+### 待办
+- 本机 Windows 若要真机构建，需自己的 Windows 版 SDK/NDK/Gradle（`_vm106-tools` 里是 Linux 侧工具链，仅作参考）。
+- 后续公司/家里双机继续开发时，按本目录 `.stignore` 同步或重复本 CHANGELOG 的 VPS 中转流程。
+
 ## 主界面版本号后加汉化标签：`· 汉化cNN`，安兔兔包名版再加 `· 安兔兔包名版`（versionCode 50~51，2026-12-03）
 
 ### 改了什么

@@ -76,11 +76,13 @@ final class Lsfg {
                 note = "Lossless.dll 来自 " + p;
                 return copy;
             } catch (IOException | SecurityException e) {
-                note = "Lossless.dll at " + p + " could not be copied: " + e.getMessage();
+                note = "Lossless.dll（" + p + "）无法复制：" + e.getMessage();
             }
         }
         if (looksLikeDll(copy)) { note = "Lossless.dll：使用先前复制的那份"; return copy; }
-        if (note.isEmpty() || !note.contains("could not")) note = "未找到 Lossless.dll（已查找 Documents/Emulation/bios、Switch2、Download 和应用自己的文件目录）";
+        // PEANUTS 汉化：上面两处 note 赋值已全部译成中文，上游这里比的是 "could not"。
+        // 汉字后若不改，复制失败会被「未找到」覆盖掉，玩家看不到真实原因（哪个路径、什么异常）。
+        if (note.isEmpty() || !(note.contains("无法复制") || note.contains("could not"))) note = "未找到 Lossless.dll（已查找 Documents/Emulation/bios、Switch2、Download 和应用自己的文件目录）";
         return null;
     }
 

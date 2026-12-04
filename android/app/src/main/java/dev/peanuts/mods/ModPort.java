@@ -119,7 +119,7 @@ public final class ModPort {
                     || (c[0].equals("textpane") && !(c[6] + " " + c[7] + " " + c[8]).matches("-?\\d{1,4}(\\.\\d+)? -?\\d{1,4}(\\.\\d+)? \\d{1,3}(\\.\\d+)?")))
                 throw new IOException(file + ":" + n + ": not a recipe row: " + line.trim());
             String to = c[0].matches("move|gamefile") ? c[2] : c[0].matches("text|texture") ? c[1] : null;
-            if (to != null && !data(to)) throw new IOException(file + ":" + n + " 里选「" + to + ": a port writes files of the game's RomFS only, never code");
+            if (to != null && !data(to)) throw new IOException(file + ":" + n + ": " + to + ": a port writes files of the game's RomFS only, never code");
             if (c[0].equals("name")) name = c[1]; else rows.add(c);
         }
         if (name == null) throw new IOException(file + ": no name row");
@@ -322,7 +322,7 @@ public final class ModPort {
         while (m.find()) {
             byte[] lit = enc.encode(text.substring(at, m.start()));
             v.write(lit, 0, lit.length);
-            Msbt src = m.group(1).equals("个 Mod") ? msbt(theirs, m.group(2), mod) : msbt(game, m.group(2), before);
+            Msbt src = m.group(1).equals("mod") ? msbt(theirs, m.group(2), mod) : msbt(game, m.group(2), before);
             boolean tag = m.group(1).equals("tag");
             String opt = m.group(4) == null ? "" : m.group(4);
             byte[] t = src == null || tag == (opt.isEmpty() || opt.equals("plain")) ? null : tag ? src.tag(m.group(3), Integer.parseInt(opt))

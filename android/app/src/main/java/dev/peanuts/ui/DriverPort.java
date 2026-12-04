@@ -82,15 +82,15 @@ final class DriverPort {
 
     /** Unpacks a driver zip (GpuDriver.install: meta.json read, every entry checked, an earlier one of its name replaced only once this one is in) */
     static Driver install(Context c, InputStream zip, String fallbackName) throws IOException {
-        return installed(() -> method("GpuDriver", "导入", Context.class, InputStream.class, String.class).invoke(null, c, zip, fallbackName));
+        return installed(() -> method("GpuDriver", "install", Context.class, InputStream.class, String.class).invoke(null, c, zip, fallbackName));
     }
 
     static Driver install(Context c, Uri uri) throws IOException {
-        return installed(() -> method("GpuDriver", "导入", Context.class, Uri.class).invoke(null, c, uri));
+        return installed(() -> method("GpuDriver", "install", Context.class, Uri.class).invoke(null, c, uri));
     }
 
     static Driver install(Context c, File zip) throws IOException {
-        return installed(() -> method("GpuDriver", "导入", Context.class, File.class).invoke(null, c, zip));
+        return installed(() -> method("GpuDriver", "install", Context.class, File.class).invoke(null, c, zip));
     }
 
     /** Deletes the driver's copy in the app; the phone's own driver when it was the pick (as upstream's Remove does) */

@@ -66,7 +66,7 @@ public final class LocalText {
 
     /** P2: what the host does after Start game */
     public static String hostSteps(String[] play) {
-        return "游戏开始后，打开它的本地联机。" + (play == null ? "" : "在 " + play[0] + " 里选「" + play[1] + "」。") + " 游戏运行期间房间一直开放。这个界面关掉的话，所有人都会离开房间。";
+        return "游戏开始后，打开它的本地联机。" + (play == null ? "" : "在 " + play[0] + ": " + play[1] + "。") + " 游戏运行期间房间一直开放。这个界面关掉的话，所有人都会离开房间。";
     }
 
     /** T4: the same beside the code on a wide screen */

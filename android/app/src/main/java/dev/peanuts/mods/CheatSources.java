@@ -44,7 +44,7 @@ public final class CheatSources {
 
     /** One at a time: the page's thread and a start read and write the same check data */
     private static final Object CHECKING = new Object();
-    public static final String FROM_ZIP = " zip 文件", FROM_FILE = "file", FROM_FOLDER = "文件夹", FROM_EARLIER = "earlier", FROM_APP = "app", FROM_MOD = "个 Mod";
+    public static final String FROM_ZIP = "zip", FROM_FILE = "file", FROM_FOLDER = "folder", FROM_EARLIER = "earlier", FROM_APP = "app", FROM_MOD = "mod";
 
     /** One source */
     public static final class Source {
@@ -420,7 +420,7 @@ public final class CheatSources {
             StringBuilder j = new StringBuilder("{\"title_id\": ").append(json(titleId)).append(", \"build\": ").append(json(build == null ? "" : build))
                     .append(", \"cheats\": ").append(master).append(", \"on\": [");
             int k = 0;
-            for (String key : on) j.append(k++ == 0 ? "" : "，本步骤已完成 ").append(json(key));
+            for (String key : on) j.append(k++ == 0 ? "" : ", ").append(json(key));
             j.append("]}\n");
             z.putNextEntry(new java.util.zip.ZipEntry("toggles.json"));
             z.write(j.toString().getBytes(StandardCharsets.UTF_8));
@@ -614,7 +614,7 @@ public final class CheatSources {
 
     /** A group's section in the merged file: the group, with the source's name in front when more than one source is on; null for neither */
     static String section(String source, String group) {
-        String s = source == null || source.isEmpty() ? group : group.isEmpty() ? source : source + " 里选「" + group;
+        String s = source == null || source.isEmpty() ? group : group.isEmpty() ? source : source + ": " + group;
         if (s == null || s.isEmpty()) return null;
         return safe(s).replace("--", "-");
     }

@@ -28,7 +28,7 @@ public final class ApkCheck {
 
     /** PackageInstaller's status (its STATUS_ constants, whose numbers are fixed) as a Problem; null for success and for the question it asks first */
     public static Problem status(int status, String message) {
-        String d = "status " + status + (message == null ? "" : " 里选「" + message), m = message == null ? "" : message;
+        String d = "status " + status + (message == null ? "" : ": " + message), m = message == null ? "" : message;
         boolean older = m.contains("VERSION_DOWNGRADE");
         switch (status) {
             case 0:    // STATUS_SUCCESS

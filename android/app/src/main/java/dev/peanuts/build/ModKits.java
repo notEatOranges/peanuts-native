@@ -91,14 +91,14 @@ public final class ModKits {
         for (String l : text.substring(HEAD.length() + 1).split("\n")) {
             String[] c = l.split("\t", -1);
             if (c.length < 4 || !c[0].matches("[a-z]{1,16}") || !c[1].matches("[0-9A-F]{16}") || !c[2].matches("[a-z0-9-]{1,32}") || c[3].isEmpty()) return null;
-            if (c[0].equals("个 Mod") && c.length == 4) { b.mods.add(new Mod(c[1], c[2], c[3])); continue; }
+            if (c[0].equals("mod") && c.length == 4) { b.mods.add(new Mod(c[1], c[2], c[3])); continue; }
             if (c[0].equals("match") && c.length == 4) {
                 Mod m = b.mods.isEmpty() ? null : b.mods.get(b.mods.size() - 1);
                 if (m == null || !m.titleId.equals(c[1]) || !m.port.equals(c[2]) || c[3].startsWith("/") || c[3].contains("..")) return null;   // a match row belongs to the mod row above it
                 m.match.add(c[3]);
                 continue;
             }
-            if (!Arrays.asList("kit", "note", "个 Mod", "match").contains(c[0])) continue;
+            if (!Arrays.asList("kit", "note", "mod", "match").contains(c[0])) continue;
             if (!KitNotes.VERSION.matcher(c[3]).matches()) return null;
             if (c[0].equals("kit") && c.length == 9) {
                 if (!c[4].matches("\\d{4}-\\d{2}-\\d{2}") || !c[5].matches("[1-9]\\d?") || !c[8].matches("[0-9a-f]{64}") || !c[7].matches("[1-9]\\d{0,6}") || Integer.parseInt(c[7]) > MAX_KIT
@@ -209,7 +209,7 @@ public final class ModKits {
         for (Kit k : l) {
             if (bytes(c, k) == null) continue;
             try { ModPort p = port(c, k); keep(c, k, log); return p; }
-            catch (IOException e) { log.line("mod kit " + k + " 里选「" + e.getMessage()); }
+            catch (IOException e) { log.line("mod kit " + k + ": " + e.getMessage()); }
         }
         return null;
     }
@@ -281,7 +281,7 @@ public final class ModKits {
             Kit newest = newest(c, k.titleId, k.port, false);
             if (newest == null || !newest.sha256.equals(k.sha256) || bytes(c, k) != null) continue;
             try { download(c, k); log.line("mod kits: " + k + " downloaded"); }
-            catch (IOException e) { log.line("mod kits: " + k + " 里选「" + e.getMessage()); }
+            catch (IOException e) { log.line("mod kits: " + k + ": " + e.getMessage()); }
         }
         return true;
     }

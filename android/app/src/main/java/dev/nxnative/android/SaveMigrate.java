@@ -41,7 +41,7 @@ final class SaveMigrate {
 
         Result(State s, String m, SaveStore.Manifest c) { state = s; message = m; copied = c; }
 
-        @Override public String toString() { return state + (message != null ? " 里选「" + message : ""); }
+        @Override public String toString() { return state + (message != null ? ": " + message : ""); }
     }
 
     static final String STAGING = ".migrate";

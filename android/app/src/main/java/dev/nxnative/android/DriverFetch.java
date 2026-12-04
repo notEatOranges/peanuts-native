@@ -146,7 +146,7 @@ final class DriverFetch {
             UI.post(() -> {
                 if (gone(a)) return;
                 wait.dismiss();
-                if (fail != null) { Toast.makeText(a, repo + " 里选「" + fail, Toast.LENGTH_LONG).show(); return; }
+                if (fail != null) { Toast.makeText(a, repo + ": " + fail, Toast.LENGTH_LONG).show(); return; }
                 if (got.isEmpty()) { Toast.makeText(a, repo + "：其发布中没有 .zip 资源", Toast.LENGTH_LONG).show(); return; }
                 String[] labels = new String[got.size()];
                 for (int k = 0; k < got.size(); k++) labels[k] = got.get(k).label();

@@ -16,7 +16,7 @@ public final class SetupSteps {
 
     /** A screen of the setup: its key (kept while the setup is open) and the icon of its explanation on the second screen */
     public enum Step {
-        WELCOME("welcome", "peanut"), ACCESS("access", "lock"), KEYS("keys", "key"), FIRMWARE("firmware", "driver"), GAMES("games", "文件夹"), DONE("done", "peanut");
+        WELCOME("welcome", "peanut"), ACCESS("access", "lock"), KEYS("keys", "key"), FIRMWARE("firmware", "driver"), GAMES("games", "folder"), DONE("done", "peanut");
 
         public final String key, icon;
         Step(String key, String icon) { this.key = key; this.icon = icon; }

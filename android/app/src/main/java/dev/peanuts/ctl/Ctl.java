@@ -180,7 +180,7 @@ public final class Ctl {
         RESULTS.add(0, m);
         while (RESULTS.size() > 8) RESULTS.remove(RESULTS.size() - 1);
         if (res.ok != null) Log.i(TAG, "result cmd=" + res.cmd + (res.id == null ? "" : " id=" + res.id) + " ok=" + res.ok + (res.error == null ? "" : " error=" + res.error)
-                + (res.message == null ? "" : " 里选「" + res.message.replace('\n', ' ')));
+                + (res.message == null ? "" : ": " + res.message.replace('\n', ' ')));
         write(res.ok != null && (res.cmd.equals("status") || res.cmd.equals("list")), 0);
     }
 
@@ -345,7 +345,7 @@ public final class Ctl {
         if (builds && (stop || !(prepares && "prepare".equals(b.get("step"))))) {
             if (stop) BuildPipeline.cancel(app); else BuildPipeline.pause(app);
             res.ok(stop ? "已请求停止构建（构建卡片上的「停止」）：已写入的内容会保留，构建队列将继续处理下一个游戏。"
-                    : "已请求暂停构建：构建队列会保留其中的游戏，使用 do=resume 的 job 命令可继续处理这一个。").put("what", "构建");
+                    : "已请求暂停构建：构建队列会保留其中的游戏，使用 do=resume 的 job 命令可继续处理这一个。").put("what", "build");
         } else if (prepares) {
             Up.pausePack(app);
             res.ok("已请求暂停准备任务（其卡片上的「暂停」）。" + (builds ? "构建队列随之暂停；使用 do=resume 的 job 命令可继续处理该游戏。" : "")).put("what", "prepare");
@@ -444,7 +444,7 @@ public final class Ctl {
             switch (r.cmd) {
                 case "nav": nav(a, r, res); break;
                 case "scan": scan(a, res); break;
-                case "构建": build(a, res, r.titleId(true), false); break;
+                case "build": build(a, res, r.titleId(true), false); break;
                 case "reimport": reimport(a, r, res); break;
                 case "import_pack": importPack(a, r, res); break;
                 case "prepare": prepare(a, r, res); break;
@@ -484,14 +484,14 @@ public final class Ctl {
             Up.page(a, true);
             String section = r.str("section");
             if (section != null && !dev.peanuts.ui.SettingsPage.go(a, section))
-                throw new Request.Bad("no_section", "设置页已打开，但没有名为 \"" + section + "\"。可用小节： " + String.join("，本步骤已完成 ", dev.peanuts.ui.SettingsSections.names()) + ".");
+                throw new Request.Bad("no_section", "设置页已打开，但没有名为 \"" + section + "\"。可用小节： " + String.join("，", dev.peanuts.ui.SettingsSections.names()) + ".");
             res.ok(null).put("page", "settings").put("section", dev.peanuts.ui.SettingsPage.current());
         } else {
             String id = r.titleId(true), tab = r.word("tab", Request.TABS);
             Up.Game g = Up.game(a, id);
             if (g == null && dev.peanuts.ui.Library.scannedGame(id) != null) {   // a game without a build: its page at the Build area
                 dev.nxnative.android.GamePagePort.openBuild(a, id);
-                res.ok(null).put("page", "game").put("title_id", id).put("area", "构建");
+                res.ok(null).put("page", "game").put("title_id", id).put("area", "build");
                 return;
             }
             if (g == null) throw new Request.Bad("not_listed", id + " has no page: the library does not list it and the scan did not find it.");
@@ -564,7 +564,7 @@ public final class Ctl {
         dev.peanuts.build.BuildQueue q = BuildPipeline.queueNow();
         if (qi == null || q == null) return false;
         String p = q.placeText(qi);
-        res.ok("当前有其他游戏正在构建：本游戏已进入构建队列" + (p.isEmpty() ? "" : "，本步骤已完成 " + p) + "。其状态可在 \"queue\" 下查看，开始构建后则可在 \"build\" 下查看。")
+        res.ok("当前有其他游戏正在构建：本游戏已进入构建队列" + (p.isEmpty() ? "" : "，" + p) + "。其状态可在 \"queue\" 下查看，开始构建后则可在 \"build\" 下查看。")
                 .put("queue_place", q.place(qi)).put("queue_total", q.total());
         return true;
     }
@@ -598,7 +598,7 @@ public final class Ctl {
         } else if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) texts(((ViewGroup) v).getChildAt(i), out);
     }
 
-    private static Request.Bad refusal(String[] d) { return new Request.Bad("refused", (d[0].isEmpty() ? "" : d[0] + " 里选「") + d[1]); }
+    private static Request.Bad refusal(String[] d) { return new Request.Bad("refused", (d[0].isEmpty() ? "" : d[0] + ": ") + d[1]); }
 
     /** Home's Play: the font check of a cover's tap, then MainActivity.launch with its pack choice (mods) and its checks. A dialog it shows is the refusal */
     private static void play(Activity a, Request r, Result res) throws Request.Bad, ReflectiveOperationException {
@@ -654,7 +654,7 @@ public final class Ctl {
                 if (dialog != null && dialog.isShowing()) {
                     String[] d = watched();
                     if (d[0].equals("Ready to play") || d[0].equals("已可游玩")) done(res.ok(d[1]));   // the pack fits already: nothing to prepare (PEANUTS: the dialog's title is the player's words)
-                    else done(res.fail("refused", (d[0].isEmpty() ? "" : d[0] + " 里选「") + d[1]));
+                    else done(res.fail("refused", (d[0].isEmpty() ? "" : d[0] + ": ") + d[1]));
                     return;
                 }
                 Object job = Up.job(app);
@@ -695,7 +695,7 @@ public final class Ctl {
         if (job == null || id != null && !id.equalsIgnoreCase(Up.jobText(job, "titleId"))) throw new Request.Bad("no_job", "没有已停止的构建或准备任务" + (id == null ? "." : " / " + id + "."));
         watch();
         boolean need;
-        try { need = Up.needAccess(a, (File) Up.call(job, "转储")); } finally { watched(); }
+        try { need = Up.needAccess(a, (File) Up.call(job, "dump")); } finally { watched(); }
         if (need) throw new Request.Bad("need_access", "本应用需要「所有文件访问」权限才能读取游戏转储。");
         if (anyway) {
             if (!Up.panelOffersAnyway(panel)) throw new Request.Bad("not_offered", "「准备」卡片目前不提供「仍然尝试」（只有当失败原因与未测试版本有关时才会提供）。");

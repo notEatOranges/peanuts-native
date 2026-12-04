@@ -27,8 +27,23 @@ public final class UiFont {
         bold = load(c, "fonts/ui-bold.ttf");
     }
 
+    /**
+     * 装载一个 MiSans 字形，并**挂上系统字体作为回退**。
+     *
+     * 2026-12-04 修复图标空白事故：Typeface.createFromAsset 得到的字体**只有 MiSans 自己**，没有系统回退链。
+     * MiSans 是纯中文/拉丁字库，cmap 里 emoji 码点（U+1F000 以上）个数为 0，⚠ ⬆ ⚡ ☰ ℹ ♻ 等符号也没有，
+     * 于是设置页每一行行首的 emoji 图标（Ui.Setting 的 36dp tile）全部渲染成空白块。
+     * 改用 CustomFallbackBuilder 把 sans-serif 设为系统回退，缺字形时由系统 emoji 字体补上。
+     */
     private static Typeface load(Context c, String path) {
-        try { return Typeface.createFromAsset(c.getApplicationContext().getAssets(), path); }
+        android.content.res.AssetManager am = c.getApplicationContext().getAssets();
+        try {
+            android.graphics.fonts.Font font = new android.graphics.fonts.Font.Builder(am, path).build();
+            return new Typeface.CustomFallbackBuilder(new android.graphics.fonts.FontFamily.Builder(font).build())
+                    .setSystemFallback("sans-serif")   // 缺字形（emoji、箭头、符号）交给系统补
+                    .build();
+        } catch (Throwable ignored) { /* 走下面的老路 */ }
+        try { return Typeface.createFromAsset(am, path); }
         catch (Throwable e) { return null; }
     }
 

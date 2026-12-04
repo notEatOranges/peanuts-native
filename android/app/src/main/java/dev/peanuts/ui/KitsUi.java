@@ -21,7 +21,7 @@ import dev.peanuts.build.ModKits;
 final class KitsUi {
     private KitsUi() {}
 
-    private static final String[] MODES = {"mine", "all", "构建"};
+    private static final String[] MODES = {"mine", "all", "build"};
     private static final String[] LABELS = {"仅我的游戏", "所有游戏", "仅在我构建时"};
 
     static View row(Activity a) {
@@ -35,7 +35,7 @@ final class KitsUi {
     private static String line(Activity a) {
         if (!Kits.allowed(a)) return "关，不下载任何内容";
         String m = PeanutsPrefs.kitsAhead(a);
-        if (m.equals("构建")) return "构建每个游戏时下载它的套件";
+        if (m.equals("build")) return "构建每个游戏时下载它的套件";
         return LABELS[m.equals("all") ? 1 : 0] + (PeanutsPrefs.kitsMobile(a) ? "，Wi-Fi 或移动数据" : "，仅 Wi-Fi");
     }
 
@@ -51,7 +51,7 @@ final class KitsUi {
         java.util.List<KitNotes.Version> h = Kits.history(a, titleId);
         String date = h.isEmpty() || !h.get(0).version.equals(now) ? null : day(h.get(0).date);
         String value = !built.isEmpty() && KitNotes.compare(built, now) < 0 ? "构建版本:" + built + "。版本 " + now + " 已就绪，重新构建即可用上。"
-                : Kits.isUnchecked(a, titleId) ? "未检查，使用你自己的文件" : now + (date == null ? "" : "，本步骤已完成 " + date) + (h.isEmpty() ? "" : "。有更新说明");
+                : Kits.isUnchecked(a, titleId) ? "未检查，使用你自己的文件" : now + (date == null ? "" : "，" + date) + (h.isEmpty() ? "" : "。有更新说明");
         PUi.Setting r = new PUi.Setting(a, "", "构建套件", null).value(value);
         if (!h.isEmpty()) { r.chevron(a); r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> history(a, titleId, name, built))); }
         Icons.tile((TextView) r.view.getChildAt(0), "kit");
@@ -71,7 +71,7 @@ final class KitsUi {
         for (KitNotes.Version v : h) {
             String d = day(v.date);
             View e = version(a, v.version + (v.version.equals(inUse) ? "，使用中" : v.version.equals(now) && !inUse.isEmpty() && KitNotes.compare(inUse, now) < 0 ? ", ready" : ""),
-                    (d == null ? "" : d + "，本步骤已完成 ") + "since " + v.app, v.notes, false);
+                    (d == null ? "" : d + "，") + "since " + v.app, v.notes, false);
             PUi.add(n++ < SHOWN ? wrap : older, e, 10);
         }
         if (n > SHOWN) {
@@ -189,7 +189,7 @@ final class KitsUi {
         PUi.add(wrap, check.view, 8);
         PUi.Setting file = new PUi.Setting(a, "", "使用套件文件…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, null)))
                 .value("在另一台设备上下载的 Mod 套件").chevron(a);
-        Icons.tile((TextView) file.view.getChildAt(0), "文件夹");
+        Icons.tile((TextView) file.view.getChildAt(0), "folder");
         PUi.add(wrap, file.view, 4);
         PUi.sheet(a, "Mod 套件", wrap).setPositiveButton("完成", null).show();
     }
@@ -231,11 +231,11 @@ final class KitsUi {
             boolean on = Kits.allowed(a);
             Collection<String> want = KitsAhead.wanted(a);
             long[] s = Kits.status(a, want);
-            state.setText(!on ? "在打开「下载构建套件」之前不会下载任何东西。" : PeanutsPrefs.kitsAhead(a).equals("构建") || s[1] == 0 ? ""
+            state.setText(!on ? "在打开「下载构建套件」之前不会下载任何东西。" : PeanutsPrefs.kitsAhead(a).equals("build") || s[1] == 0 ? ""
                     : s[0] == 0 ? "这 " + s[1] + " 个构建套件手机上一个都还没有。" : "手机上已有 " + s[1] + " 个构建套件中的 " + s[0] + " 个，" + BuildLogBundle.size(s[2]) + "。");
             state.setVisibility(state.length() == 0 ? View.GONE : View.VISIBLE);
             for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(on);
-            boolean ahead = on && !PeanutsPrefs.kitsAhead(a).equals("构建");   // Only when I build: nothing to download now
+            boolean ahead = on && !PeanutsPrefs.kitsAhead(a).equals("build");   // Only when I build: nothing to download now
             mobile.setEnabled(ahead);
             check.view.setEnabled(ahead);
             check.view.setAlpha(ahead ? 1f : 0.4f);
@@ -244,7 +244,7 @@ final class KitsUi {
         show.run();
         allow.setOnCheckedChangeListener((x, on) -> {
             Haptics.play(x, Haptics.Word.CLICK);
-            if (Kits.allow(a, on)) { KitsAhead.schedule(a); KitsAhead.now(a); if (!PeanutsPrefs.kitsAhead(a).equals("构建")) download(a, after[0]); }
+            if (Kits.allow(a, on)) { KitsAhead.schedule(a); KitsAhead.now(a); if (!PeanutsPrefs.kitsAhead(a).equals("build")) download(a, after[0]); }
             else KitsAhead.schedule(a);   // off: schedule cancels the checks, and a run stops before its next kit (Kits.ahead)
             show.run(); changed.run();
         });
@@ -255,7 +255,7 @@ final class KitsUi {
             PeanutsPrefs.kitsAhead(a, (String) v.getTag());
             KitsAhead.schedule(a);
             KitsAhead.now(a);
-            if (v.getTag().equals("构建")) KitsAhead.stop(a); else download(a, after[0]);
+            if (v.getTag().equals("build")) KitsAhead.stop(a); else download(a, after[0]);
             show.run(); changed.run();
         });
         mobile.setOnCheckedChangeListener((x, on) -> {
@@ -270,7 +270,7 @@ final class KitsUi {
         PUi.add(wrap, check.view, 8);
         PUi.Setting file = new PUi.Setting(a, "", "使用套件文件…", Haptics.on(Haptics.Word.TICK, v -> KitImportUi.pick(a, show)))
                 .value("在另一台设备上下载的套件，用于不联网时构建").chevron(a);
-        Icons.tile((TextView) file.view.getChildAt(0), "文件夹");
+        Icons.tile((TextView) file.view.getChildAt(0), "folder");
         PUi.add(wrap, file.view, 4);
         if (Kits.uncheckedCount(a) > 0) {
             PUi.Setting stop = new PUi.Setting(a, "", "停止使用未校验的套件文件", null).chevron(a)
@@ -309,7 +309,7 @@ final class KitsUi {
         TextView amount = PUi.small(a, ""), game = PUi.small(a, "");
         PUi.add(box, amount, 8);
         PUi.add(box, game, 2);
-        android.app.AlertDialog d = PUi.sheet(a, "Downloading build kits", box).setPositiveButton("收起", null).setNegativeButton("取消", null).show();
+        android.app.AlertDialog d = PUi.sheet(a, "正在下载构建套件", box).setPositiveButton("收起", null).setNegativeButton("取消", null).show();
         shown = d;
         android.widget.Button yes = d.getButton(android.app.AlertDialog.BUTTON_POSITIVE), no = d.getButton(android.app.AlertDialog.BUTTON_NEGATIVE);
         Runnable[] fill = new Runnable[1];
@@ -348,15 +348,15 @@ final class KitsUi {
                         button(yes, "重试", again); button(no, "关闭", d::dismiss);
                         break;
                     case STOPPED:
-                        head.setText("Stopped. " + here + " The one that was downloading was not kept.");
+                        head.setText("已停止。" + here + " 正在下载的那个没有被保留。");
                         button(yes, "继续", again); button(no, "关闭", d::dismiss);
                         break;
                     case OFF:
-                        head.setText("Download build kits is off, so nothing is downloaded.");
+                        head.setText("「下载构建套件」已关闭，因此不会下载任何内容。");
                         button(yes, "关闭", d::dismiss); button(no, null, null);
                         break;
                     default:
-                        head.setText((t.failed == 1 ? "1 build kit" : t.failed + " build kits") + " could not be downloaded. " + here);
+                        head.setText((t.failed == 1 ? "1 个构建套件" : t.failed + " 个构建套件") + "无法下载。" + here);
                         button(yes, "重试", again); button(no, "关闭", d::dismiss);
                         break;
                 }

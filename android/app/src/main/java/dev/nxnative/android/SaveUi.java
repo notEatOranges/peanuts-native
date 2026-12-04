@@ -268,7 +268,7 @@ final class SaveUi {
         File base = new File(AppStorage.root(a), "save-import"), st = new File(base, stamp());
         run(a, g, "正在读取存档…", () -> {
             SaveStore.deleteTree(base);   // an import left there when its question was cancelled
-            if (tree) copyTree(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "存档")));
+            if (tree) copyTree(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "save")));
             else try (InputStream in = cr.openInputStream(doc)) {
                 if (in == null) throw new IOException("无法打开该 zip");
                 SaveZip.unpack(in, st);

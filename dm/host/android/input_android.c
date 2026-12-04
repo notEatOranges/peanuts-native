@@ -265,6 +265,36 @@ int nxhost_touch_controls_set(const nxhost_touch_control *c, int n) {
     LOG("input: on-screen controls: %d, %s layout", kept, c && n > 0 ? "the launcher's" : "the default");
     return kept;
 }
+void nxhost_touch_set_look(float x, float y, float w, float h) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    nxin_touch_set_look(&g_touch, x, y, w, h);
+    pthread_mutex_unlock(&g_mu);
+    LOG("input: look area %.3f %.3f %.3f %.3f%s", x, y, w, h, w > 0 ? "" : " (none)");
+}
+int nxhost_touch_tick(float dt) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    int changed = nxin_touch_tick(&g_touch, dt);
+    if (changed) publish_touch_pad();
+    pthread_mutex_unlock(&g_mu);
+    return changed;
+}
+int nxhost_touch_tune(float dyn_full, float dyn_run, float keep, float look_full) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    int changed = nxin_touch_tune(&g_touch, dyn_full, dyn_run, keep, look_full);
+    pthread_mutex_unlock(&g_mu);
+    LOG("input: touch feel: full %.3f run %.3f keep %.3f look %.3f", g_touch.dyn_full > 0 ? g_touch.dyn_full : NXT_DYNAMIC_FULL,
+            g_touch.dyn_run > 0 ? g_touch.dyn_run : NXT_DYNAMIC_RUN, g_touch.keep > 0 ? g_touch.keep : NXT_RUN_KEEP,
+            g_touch.look_full > 0 ? g_touch.look_full : NXT_LOOK_FULL);
+    return changed;
+}
+int nxhost_touch_latch(int ctl, int on) {
+    pthread_mutex_lock(&g_mu); touch_once();
+    int changed = nxin_touch_latch(&g_touch, ctl, on);
+    if (changed) publish_touch_pad();
+    pthread_mutex_unlock(&g_mu);
+    LOG("input: on-screen control %d %s", ctl, on ? "latched" : "let go");
+    return changed;
+}
 int nxhost_touch_controls(nxhost_touch_control *out, int max) {
     pthread_mutex_lock(&g_mu); touch_once();
     int n = g_touch.n < max ? g_touch.n : max; if (out && n > 0) memcpy(out, g_touch.c, (size_t)n * sizeof *out);

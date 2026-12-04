@@ -96,7 +96,7 @@ public final class PackUpgrade {
         Class<?> packK = Class.forName(UPSTREAM + "Pack");
         Object pk = call(packK, null, "read", new Class<?>[] {File.class}, pack);
         String version = String.valueOf(call(packK, pk, "gameVersion", new Class<?>[] {File.class}, game));
-        Object mod = call(Class.forName(UPSTREAM + "BuildCheck"), null, "个 Mod", new Class<?>[] {File.class, String.class, String.class}, game, version, "main");
+        Object mod = call(Class.forName(UPSTREAM + "BuildCheck"), null, "mod", new Class<?>[] {File.class, String.class, String.class}, game, version, "main");
         label[0] = String.valueOf(get(mod, "label"));
         Object error = get(mod, "error"), file = get(mod, "file"), nup = get(mod, "nup"), node = get(mod, "node");
         if (error != null) throw new IOException(error.toString());
@@ -120,7 +120,7 @@ public final class PackUpgrade {
             if (c instanceof IOException) throw (IOException) c;
             if (c instanceof RuntimeException) throw (RuntimeException) c;
             if (c instanceof Error) throw (Error) c;
-            throw new ReflectiveOperationException(name + " 里选「" + c, c);
+            throw new ReflectiveOperationException(name + ": " + c, c);
         }
     }
 

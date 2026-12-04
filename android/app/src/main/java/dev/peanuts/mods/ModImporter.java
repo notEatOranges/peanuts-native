@@ -463,7 +463,7 @@ public final class ModImporter {
                 Files.deleteIfExists(f.toPath());
                 any = true;
             } catch (IOException | RuntimeException e) {
-                android.util.Log.w("peanuts", "mods: converting " + f + " 里选「" + e);
+                android.util.Log.w("peanuts", "mods: converting " + f + ": " + e);
             }
         }
         return any;

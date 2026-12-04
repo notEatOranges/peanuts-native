@@ -139,14 +139,15 @@ public final class LogChoice {
         if (s != null) return s;
         if (step == null) return null;
         switch (step) {
-            case "导入": return "导入游戏文件";
+            case "import": return "导入游戏文件";
             case "companion": return "正在安装双屏伴侣";
             case "prepare": break;
             default: return null;
         }
         String d = detail == null ? "" : detail;
-        if (d.startsWith("仍然尝试：")) d = d.substring(15);
-        if (d.startsWith("已暂停：")) { int dot = d.indexOf(". "); d = dot < 0 ? "" : d.substring(dot + 2); }
+        if (d.startsWith("仍然尝试：")) d = d.substring("仍然尝试：".length());
+        if (d.startsWith("Trying anyway: ")) d = d.substring("Trying anyway: ".length());   // logs of older builds
+        if (d.startsWith("已暂停：") || d.startsWith("Paused: ")) { int dot = d.indexOf(". "); d = dot < 0 ? "" : d.substring(dot + 2); }
         for (int i = 0; i < STEP_TEXT.length; i++) if (d.startsWith(STEP_TEXT[i]) || d.startsWith(OLD_STEP_TEXT[i])) return STEP_WORDS[i];
         if (d.startsWith("正在检查 ")) return STEP_WORDS[0];
         if (d.startsWith("正在完成图形设置") || d.startsWith("Completing graphics setup")) return "完成图形设置";   // "Completing": logs before 0.1.8
@@ -170,7 +171,7 @@ public final class LogChoice {
 
     /**
      * The newest build in a build log's text (BuildLog: "yyyy-MM-dd HH:mm:ss.SSS " before every line, each run from its [start] to its [end] line): "Finished
-     * today at 14:32 after 18 min"，本步骤已完成 "Failed while translating shaders today at 14:32 after 3 min"，本步骤已完成 "Stopped when the app closed ..." (no end line: the app's
+     * today at 14:32 after 18 min"，"Failed while translating shaders today at 14:32 after 3 min"，"Stopped when the app closed ..." (no end line: the app's
      * process ended during it), "Building now, started today at 14:10" (runningNow: the build runs in this process now). Null when the text has no timed line
      */
     public static String buildLine(String text, boolean runningNow, long now, TimeZone z) {

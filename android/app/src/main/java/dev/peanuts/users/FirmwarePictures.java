@@ -47,7 +47,7 @@ public final class FirmwarePictures {
         IO.execute(() -> {
             Bitmap b = null;
             try { b = decode(Files.readAllBytes(f.toPath())); }
-            catch (IOException | RuntimeException e) { Log.w("peanuts", "firmware picture " + name + " 里选「" + e.getMessage()); }
+            catch (IOException | RuntimeException e) { Log.w("peanuts", "firmware picture " + name + ": " + e.getMessage()); }
             Bitmap out = b;
             UI.post(() -> done.accept(out));
         });

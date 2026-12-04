@@ -390,7 +390,7 @@ public final class BuildPipeline {
     static void started(int id, String titleId, String gameName) {
         synchronized (CLOCK) { if (clockId != id) clockStart(id); }
         running = id;
-        lastStep = "导入"; lastPercent = 0; lastDetail = "正在启动";
+        lastStep = "import"; lastPercent = 0; lastDetail = "正在启动";
         title = titleId == null ? "" : titleId; name = gameName == null ? "" : gameName; startedAt = System.currentTimeMillis(); endOk = null;
         changed();
     }
@@ -550,7 +550,7 @@ public final class BuildPipeline {
             if (q.running() == null && running == 0 && waitReason == null && next != null && next.id == it.id) {   // nothing before it: it starts now, as before the queue
                 running = it.id;
                 clockStart(it.id);
-                lastStep = "导入"; lastPercent = 0; lastDetail = "正在启动";
+                lastStep = "import"; lastPercent = 0; lastDetail = "正在启动";
                 title = req.titleId; name = req.name == null ? "" : req.name; startedAt = System.currentTimeMillis(); endOk = null;
             }
         }
@@ -621,7 +621,7 @@ public final class BuildPipeline {
     static void progress(int id, String step, int percent, String detail) {
         if (id == running) {
             lastStep = step; lastPercent = percent; lastDetail = detail; dev.peanuts.ctl.Ctl.progress();
-            if ("导入".equals(step)) clockStage(BuildHistory.IMPORT, 0, 0);
+            if ("import".equals(step)) clockStage(BuildHistory.IMPORT, 0, 0);
             else if ("prepare".equals(step)) { synchronized (CLOCK) { if (stage < BuildHistory.CODE) clockStage(BuildHistory.CODE, 0, 0); } }
             else if ("companion".equals(step)) clockStage(BuildHistory.COMPANION, 0, 0);
             told();

@@ -64,7 +64,7 @@ public final class ModdedBuild {
             for (String line : Files.readAllLines(new File(normalPack, "pack.tsv").toPath(), StandardCharsets.UTF_8)) {
                 String[] c = line.split("\t");
                 int eq = c.length < 2 ? -1 : c[1].indexOf('=');
-                if (c[0].equals("构建") && eq > 0) out.put(c[1].substring(0, eq).trim(), c[1].substring(eq + 1).trim());
+                if (c[0].equals("build") && eq > 0) out.put(c[1].substring(0, eq).trim(), c[1].substring(eq + 1).trim());
             }
         } catch (IOException e) { /* no pack.tsv: nothing to compare a mod with */ }
         return out;

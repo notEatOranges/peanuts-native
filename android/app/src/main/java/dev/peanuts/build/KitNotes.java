@@ -62,6 +62,6 @@ public final class KitNotes {
     /** "By intermission88", "By davdxpx and igawa6", "By a, b and c"; "" without names */
     public static String by(List<String> authors) {
         int n = authors.size();
-        return n == 0 ? "" : "By " + (n == 1 ? authors.get(0) : String.join("，本步骤已完成 ", authors.subList(0, n - 1)) + " 和 " + authors.get(n - 1));
+        return n == 0 ? "" : "By " + (n == 1 ? authors.get(0) : String.join("，", authors.subList(0, n - 1)) + " 和 " + authors.get(n - 1));
     }
 }

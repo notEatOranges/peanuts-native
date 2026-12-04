@@ -123,7 +123,7 @@ public final class GamePagePort {
             java.lang.reflect.Method page = MainActivity.class.getDeclaredMethod("page", boolean.class);
             page.setAccessible(true);
             page.invoke(act, false);   // from Settings or a game's page: Home's place (nothing on Home)
-            java.lang.reflect.Method build = MainActivity.class.getDeclaredMethod("构建");
+            java.lang.reflect.Method build = MainActivity.class.getDeclaredMethod("build");
             build.setAccessible(true);
             build.invoke(act);
             java.lang.reflect.Field resumed = MainActivity.class.getDeclaredField("resumed");

@@ -128,8 +128,10 @@ public final class CheatFile {
     }
 
     private static final Pattern LINK = Pattern.compile("(?i)(www\\.|https?://|\\b[a-z0-9-]+\\.(com|net|org|io|gg|de|fr|jp|co|me|xyz)\\b)");
-    private static final Pattern CREDIT = Pattern.compile("(?i)(credit|created by|made by|cheats? by|coded? by|ported by|thanks|author|enjoy)");
-    private static final Pattern TITLE = Pattern.compile("(?i)(\\b(tid|bid|title ?id|build ?id)\\s*[=:])");
+    private static final Pattern CREDIT = Pattern.compile("(?i)(credit|\\bcreated\\b|\\bupdated\\b|\\bimported\\b|\\bmade by\\b|\\bcheats? by\\b|\\bcoded? by\\b|\\bported by\\b|thanks|author|enjoy)");
+    private static final Pattern TITLE = Pattern.compile("(?i)(\\b(tid|bid|title ?id|build ?id)\\s*[=:]|\\bv\\d+\\.\\d+.*\\b(tid|bid)\\b)");
+    /** 纯署名标签：「- khuong ツ -」「=== CheatMaker ===」——只有符号包着一个名字，没有别的词 */
+    private static final Pattern SIGN = Pattern.compile("^[\\s\\-–—=~*_#./\\\\|:+·]+.*[\\s\\-–—=~*_#./\\\\|:+·]+$");
     private static final Pattern RESTORE = Pattern.compile("(?i)(restore\\s+(the\\s+)?(original\\s+)?codes?|original\\s+codes?|codes?\\s+restore)");
     private static final Pattern BUILD_LINE = Pattern.compile("(?i)^build\\s+([0-9a-f]{16})[0-9a-f]*$");
 
@@ -143,11 +145,11 @@ public final class CheatFile {
     public static String credit(Parsed p) {
         List<String> out = new ArrayList<>();
         for (String c : p.credits) { String w = creditWords(c); if (!out.contains(w)) out.add(w); }
-        return String.join("，本步骤已完成 ", out);
+        return String.join("，", out);
     }
 
     /** Whether a label is a link or a credit (the source's credit line) */
-    static boolean credit(String name) { return LINK.matcher(name).find() || CREDIT.matcher(name).find(); }
+    static boolean credit(String name) { return LINK.matcher(name).find() || CREDIT.matcher(name).find() || SIGN.matcher(name).matches(); }
 
     /** Whether an entry's name says it restores the game's code */
     public static boolean restore(String name) { return RESTORE.matcher(name).find(); }
@@ -443,7 +445,7 @@ public final class CheatFile {
                 return "会改动 " + places(c.codePlaces) + "游戏代码。关闭后即恢复原代码。";
             case VALUE:
                 return (hold != null ? "按住 " + hold + "，会写入" : "会写入") + "一个数值到游戏数据" + (c.pointers ? "（通过指针链定位）" : "")
-                        + " 里选「" + value + "。不会改动任何代码。";
+                        + ": " + value + "。不会改动任何代码。";
             default:
                 return (hold != null ? "按住 " + hold + "，会改动" : "会改动") + "游戏数据" + (c.pointers ? "（通过指针链）" : "") + "。不会改动任何代码。";
         }

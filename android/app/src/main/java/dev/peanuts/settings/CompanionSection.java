@@ -223,11 +223,11 @@ public final class CompanionSection {
         }
 
         void remove(String pkg) {
-            new AlertDialog.Builder(c).setTitle("Remove the companion?").setMessage("双屏伴侣会从本机删除。目录里可以重新安装它.")
+            new AlertDialog.Builder(c).setTitle("移除双屏伴侣？").setMessage("双屏伴侣会从本机删除。目录里可以重新安装它.")
                     .setPositiveButton("移除", dev.peanuts.ui.Feel.confirm((d, w) -> {
                         // off the UI thread: the delete walks shared storage and waits for the package's lock (an install of it may be downloading).
                         // Meanwhile the row says so and its buttons rest, as for an install (it showed nothing, and Remove could be tapped again)
-                        busy = true; busyText = "Removing the companion…";
+                        busy = true; busyText = "正在移除双屏伴侣…";
                         render();
                         Handler mainUi = new Handler(Looper.getMainLooper());
                         new Thread(() -> {

@@ -141,7 +141,7 @@ public final class CheckDue {
      */
     public static String ended(File reuseDir, String what) {
         new File(reuseDir, RUNNING).delete();
-        if (what == null || what.equals("done") || what.equals("interrupted") || what.startsWith("等待中")) return null;
+        if (what == null || what.equals("done") || what.equals("interrupted") || what.startsWith("waits")) return null;
         String lib = library(reuseDir);
         if (lib == null) return null;   // not due (the check ended it, or a build since)
         if (what.equals("no split to check with") || what.equals("the split holds another selection")) {

@@ -30,7 +30,7 @@ public final class ModRuntime {
 
     /** A game's mods folder: <game home>/mods, beside its .nup (owner, 2026-11-13: mods next to the game's build): <build folder>/<title ID>/mods for a
      *  game in a build folder, <game folder>/<Name>/mods beside the .nup and <title ID>-work otherwise */
-    public static File modsRoot(File gameHome) { return new File(gameHome, "Mod"); }
+    public static File modsRoot(File gameHome) { return new File(gameHome, "mods"); }
 
     /** The game home its mods go in: the built game's folder (the .nup's, or a dump folder itself); before the first build, where the build will put
      *  it: the build folder's <title ID> when one is set, else the planned folder beside the dump (LibraryScanner.Title.home) */

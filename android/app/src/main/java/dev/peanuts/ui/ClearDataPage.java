@@ -24,7 +24,7 @@ public final class ClearDataPage extends Activity {
         File ext = getExternalFilesDir(null), root = ext != null ? ext : getFilesDir();   // AppStorage.root
         AlertDialog counting = counting();
         new Thread(() -> {
-            long saves = size(new File(root, "saves")) + size(new File(getFilesDir(), "存档"));   // the first versions' private saves (GameActivity.saveDir)
+            long saves = size(new File(root, "saves")) + size(new File(getFilesDir(), "save"));   // the first versions' private saves (GameActivity.saveDir)
             long backups = size(new File(root, "save-backups"));
             long builds = size(new File(root, "packs"));
             runOnUiThread(() -> {
@@ -43,7 +43,7 @@ public final class ClearDataPage extends Activity {
         ProgressBar bar = Strip.card(this);
         bar.setIndeterminate(true);
         PUi.add(box, bar, 14);
-        AlertDialog d = PUi.sheet(this, "Delete the app's data?", box).setNegativeButton("取消", (x, w) -> finish()).create();
+        AlertDialog d = PUi.sheet(this, "删除应用数据？", box).setNegativeButton("取消", (x, w) -> finish()).create();
         d.setOnCancelListener(x -> finish());
         d.show();
         return d;
@@ -53,14 +53,14 @@ public final class ClearDataPage extends Activity {
     private void ask(long saves, long backups, long builds) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        PUi.add(box, PUi.body(this, "This deletes what only this app holds, and it cannot be undone."), 0);
-        PUi.add(box, PUi.body(this, "Your saves, " + size(saves) + "."), 10);
-        PUi.add(box, PUi.body(this, "Their backups, " + size(backups) + "."), 4);
-        PUi.add(box, PUi.body(this, "The builds in the app's storage, " + size(builds) + ". Every game builds again."), 4);
-        PUi.add(box, PUi.body(this, "Your keys, firmware, GPU drivers and settings."), 4);
-        PUi.add(box, PUi.small(this, "Your game files and the folders you picked stay. A setup that does not go on after an update needs the next update of the app, not this."), 12);
+        PUi.add(box, PUi.body(this, "这会删除只有本应用持有的数据，且无法撤销。"), 0);
+        PUi.add(box, PUi.body(this, "你的存档，" + size(saves) + "。"), 10);
+        PUi.add(box, PUi.body(this, "它们的备份，" + size(backups) + "。"), 4);
+        PUi.add(box, PUi.body(this, "应用存储中的构建，" + size(builds) + "。每个游戏都需要重新构建。"), 4);
+        PUi.add(box, PUi.body(this, "你的密钥、固件、GPU 驱动与设置。"), 4);
+        PUi.add(box, PUi.small(this, "你的游戏文件与已选文件夹会保留。若更新后无法继续，需要的是应用的后续更新，而不是这个。"), 12);
         AlertDialog d = PUi.sheet(this, "Delete the app's data?", box)
-                .setPositiveButton("Delete all", (x, w) -> clear())
+                .setPositiveButton("全部删除", (x, w) -> clear())
                 .setNegativeButton("取消", null).create();
         d.setOnDismissListener(x -> { if (!isChangingConfigurations()) finish(); });
         d.setOnShowListener(x -> {

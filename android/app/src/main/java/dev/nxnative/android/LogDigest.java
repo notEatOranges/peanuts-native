@@ -385,7 +385,7 @@ final class LogDigest {
         else if (crashed) {
             if (oom >= 0) { set(v, "out_of_memory", "内存不足", ExitNotice.MEMORY); rule = oom; }
             else if (fatal >= 0) { set(v, "host_fatal", "宿主致命错误", ExitNotice.FATAL); rule = fatal; }
-            else { set(v, "crashed", "已崩溃", ExitNotice.NATIVE); rule = firstRule("crash"); }
+            else { set(v, "crashed", "crashed", ExitNotice.NATIVE); rule = firstRule("crash"); }
         }
         else if (hang >= 0 && rules.get(hang).id.equals("watchdog")) { set(v, "hang", "卡死（看门狗）", rules.get(hang).cause); rule = hang; }
         else if ("host_exit".equals(st)) {
@@ -486,17 +486,17 @@ final class LogDigest {
         boolean crashed = v.kind.equals("crashed");
         Errors.Error e = Errors.match(errors, crashed ? crashFact() : endFact(v.kind, v.rule, reason, status, background));
         if (e == null) return null;
-        StringBuilder t = new StringBuilder(e.id).append(" 里选「");
+        StringBuilder t = new StringBuilder(e.id).append(": ");
         if (crashed) {
             Crash c = crash;
             if (c == null) t.append("no CRASH line in the log");
             else {
                 t.append(sigName(c.sig));
                 String[] a = c.fields.get("addr");
-                if (a != null) t.append("，本步骤已完成 ").append(c.access.equals("-") ? "address " + a[0] : c.access + " / 共 " + a[0]).append(c.fault.equals("-") ? "" : " (" + c.fault + ")");
+                if (a != null) t.append("，").append(c.access.equals("-") ? "address " + a[0] : c.access + " / 共 " + a[0]).append(c.fault.equals("-") ? "" : " (" + c.fault + ")");
                 for (String k : new String[] {"pc", "lr"}) {
                     String[] f = c.fields.get(k);
-                    if (f != null) t.append("，本步骤已完成 ").append(k).append(' ').append(f[1] != null ? f[1] : f[0]);
+                    if (f != null) t.append("，").append(k).append(' ').append(f[1] != null ? f[1] : f[0]);
                 }
                 String game = null;
                 List<String> frames = new ArrayList<>();
@@ -514,7 +514,7 @@ final class LogDigest {
             for (int i = 0; i < rules.size(); i++) {
                 if (!rules.get(i).id.equals(v.rule) || !hits.containsKey(i)) continue;
                 Hit h = hits.get(i);
-                t.append(", [").append(v.rule).append("]").append(h.first > 0 ? " L" + h.first : "").append(" 里选「").append(redact(h.example, 160));
+                t.append(", [").append(v.rule).append("]").append(h.first > 0 ? " L" + h.first : "").append(": ").append(redact(h.example, 160));
                 break;
             }
         }
@@ -538,7 +538,7 @@ final class LogDigest {
         o.append("== log digest: ").append(name).append(" (").append(n).append(" lines, ").append(String.format(Locale.ROOT, "%.1f", bytes / 1e6)).append(" MB)\n");
         Errors.Error e = v.error;
         if (e != null)
-            o.append("-- error\n  ").append(e.id).append(" 里选「").append(e.player).append("\n  do: ").append(e.todo).append("\n  tech: ").append(e.tech)
+            o.append("-- error\n  ").append(e.id).append(": ").append(e.player).append("\n  do: ").append(e.todo).append("\n  tech: ").append(e.tech)
                     .append("\n  fact: ").append(e.fact).append('\n');
         if (advSeen) {
             if (adv.isEmpty()) o.append("-- ").append(ADV_TITLE).append(": none\n");
@@ -548,7 +548,7 @@ final class LogDigest {
             }
         }
         o.append("-- verdict\n");
-        o.append("  ").append(v.label).append(v.sentence != null ? " 里选「" + v.sentence : "").append('\n');
+        o.append("  ").append(v.label).append(v.sentence != null ? ": " + v.sentence : "").append('\n');
         if (v.rule != null)
             o.append("  likely cause [").append(v.rule).append(v.line > 0 ? ", L" + v.line : "").append("]: ").append(v.cause)
                     .append(v.doc != null && !v.doc.isEmpty() ? " (" + v.doc + ")" : "").append('\n');
@@ -557,8 +557,8 @@ final class LogDigest {
             Crash c = crash;
             if (c != null) {
                 for (int i = Math.max(0, c.before.size() - 3); i < c.before.size(); i++)
-                    o.append("  L").append(c.before.get(i)[0]).append(" 里选「").append(redact((String) c.before.get(i)[1])).append('\n');
-                o.append("  L").append(c.line).append(" 里选「").append(redact(c.text)).append(crashN > 1 ? "  (+" + (crashN - 1) + " more CRASH lines)" : "").append('\n');
+                    o.append("  L").append(c.before.get(i)[0]).append(": ").append(redact((String) c.before.get(i)[1])).append('\n');
+                o.append("  L").append(c.line).append(": ").append(redact(c.text)).append(crashN > 1 ? "  (+" + (crashN - 1) + " more CRASH lines)" : "").append('\n');
                 String game = null;
                 List<String> frames = new ArrayList<>();
                 frames.add(c.pc); frames.add(c.lr); frames.addAll(c.bt);
@@ -580,7 +580,7 @@ final class LogDigest {
             o.append("-- [RED] / error lines (").append(total).append(" in ").append(Math.min(groups.size(), MAX_GROUPS) + more).append(" groups)\n");
             for (Group g : groups.values()) {
                 if (shown++ == MAX_GROUPS) break;
-                o.append("  ×").append(g.count).append(' ').append(fmtLines(g.first, g.last)).append(" 里选「").append(redact(g.example)).append('\n');
+                o.append("  ×").append(g.count).append(' ').append(fmtLines(g.first, g.last)).append(": ").append(redact(g.example)).append('\n');
             }
             if (more > 0) o.append("  +").append(more).append(" more groups\n");
             if (expectedN > 0) o.append("  expected stubs (\"not yet on Android/Vulkan\"): ").append(expectedN).append(" lines in ").append(expected.size()).append(" groups\n");
@@ -595,7 +595,7 @@ final class LogDigest {
             o.append("-- rules\n");
             for (int k = 0; k < Math.min(12, hit.size()); k++) {
                 Row r = rules.get(hit.get(k)); Hit h = hits.get(hit.get(k));
-                o.append("  [").append(r.id).append("] ").append(r.kind).append(" ×").append(h.count).append(" L").append(h.first).append(" 里选「").append(r.cause)
+                o.append("  [").append(r.id).append("] ").append(r.kind).append(" ×").append(h.count).append(" L").append(h.first).append(": ").append(r.cause)
                         .append(r.doc.isEmpty() ? "" : " (" + r.doc + ")").append('\n');
             }
             if (hit.size() > 12) o.append("  +").append(hit.size() - 12).append(" more rules\n");

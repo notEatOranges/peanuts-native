@@ -231,7 +231,7 @@ public final class PeanutsPrefs {
         e.apply();
     }
     /** What those games show there: their live stats (dev.peanuts.ui.StatsView, the default) or their cover */
-    public static final String GAMES_STATS = "stats", GAMES_COVER = "封面";
+    public static final String GAMES_STATS = "stats", GAMES_COVER = "cover";
     /** A player who had "无副屏伴侣的游戏" on before the stats page existed keeps the cover they had; turning it on later starts on the stats page */
     public static String bottomScreenGamesPage(Context c) {
         SharedPreferences p = of(c);
@@ -410,7 +410,7 @@ public final class PeanutsPrefs {
 
     /** Settings › App › Build kits (dev.peanuts.build.KitsAhead): "mine" keeps the kits of the library's games on the phone (the default), "all" every game's,
      *  "构建" downloads a game's kit only when it is built */
-    public static String kitsAhead(Context c) { String m = of(c).getString("kits_ahead", "mine"); return m.equals("all") || m.equals("构建") ? m : "mine"; }
+    public static String kitsAhead(Context c) { String m = of(c).getString("kits_ahead", "mine"); return m.equals("all") || m.equals("build") ? m : "mine"; }
     public static void kitsAhead(Context c, String mode) { of(c).edit().putString("kits_ahead", mode).apply(); }
     /** The day (days since 1970) the player last tapped Play now on a game's cover question about a newer build kit: it asks again the next day */
     public static long kitFixSeen(Context c, String titleId) { return of(c).getLong(key(titleId, "kit_fix_seen"), -1); }

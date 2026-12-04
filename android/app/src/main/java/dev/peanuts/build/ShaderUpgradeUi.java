@@ -96,7 +96,7 @@ public final class ShaderUpgradeUi {
             try { wait.dismiss(); } catch (RuntimeException e) { /* its activity is gone */ }
             try { if (conn[0] != null) app.unbindService(conn[0]); } catch (RuntimeException e) { /* not bound */ }
             String from = r[0], line = r[1];
-            if (code == ShaderUpgrade.UPGRADED) Log.i(TAG, "shader upgrade: " + titleId + " 里选「" + line + " (from " + from + ")");
+            if (code == ShaderUpgrade.UPGRADED) Log.i(TAG, "shader upgrade: " + titleId + ": " + line + " (from " + from + ")");
             else Log.w(TAG, "shader upgrade: " + titleId + ": not upgraded (" + (code == ShaderUpgrade.NO_PATH ? "无路径" : code == ShaderUpgrade.BUSY ? "the packer is busy"
                     : "error, code " + code) + "): " + line + "; the game goes on as before (log " + log + ")");
             if (code == ShaderUpgrade.NO_PATH) {   // asked again only for another library or another app version

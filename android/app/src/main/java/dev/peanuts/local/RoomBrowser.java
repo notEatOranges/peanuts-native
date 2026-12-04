@@ -342,7 +342,7 @@ public final class RoomBrowser {
             Object n = name.get(p);
             return n == null || n.toString().isEmpty() ? null : dev.peanuts.GameNames.of(titleId, n.toString());   // PEANUTS: the official Chinese name when known
         } catch (ReflectiveOperationException | RuntimeException e) {
-            Log.w(TAG, "profile name " + titleId + " 里选「" + e);
+            Log.w(TAG, "profile name " + titleId + ": " + e);
             return null;
         }
     }

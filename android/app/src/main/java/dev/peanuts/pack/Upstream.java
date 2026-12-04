@@ -34,7 +34,7 @@ final class Upstream {
             if (c instanceof IOException) throw (IOException) c;
             if (c instanceof RuntimeException) throw (RuntimeException) c;
             if (c instanceof Error) throw (Error) c;
-            throw new ReflectiveOperationException(name + " 里选「" + c, c);
+            throw new ReflectiveOperationException(name + ": " + c, c);
         }
     }
 
@@ -78,7 +78,7 @@ final class Upstream {
 
     /** BuildCheck.build(pack, game): {kind (OK, OTHER_BUILD, MISSING, UNREADABLE, UNSUPPORTED, ROMFS), message, detail} */
     static String[] buildCheck(Object pack, File game) throws IOException, ReflectiveOperationException {
-        Object r = call(k("BuildCheck"), null, "构建", new Class<?>[] {k("Pack"), File.class}, pack, game);
+        Object r = call(k("BuildCheck"), null, "build", new Class<?>[] {k("Pack"), File.class}, pack, game);
         return new String[] {((Enum<?>) get(r, "kind")).name(), str(get(r, "message")), str(get(r, "detail"))};
     }
 
@@ -102,7 +102,7 @@ final class Upstream {
     }
 
     private static Object game(String titleId, String name, String gameDir, String packDir) throws ReflectiveOperationException {
-        Constructor<?> ctor = k("游戏").getDeclaredConstructor(String.class, String.class, String.class, String.class);
+        Constructor<?> ctor = k("Game").getDeclaredConstructor(String.class, String.class, String.class, String.class);
         ctor.setAccessible(true);
         return ctor.newInstance(titleId, name, gameDir, packDir);
     }
@@ -110,20 +110,20 @@ final class Upstream {
     /** SaveUi.gameRunning(c, game): the game's save is in use, so a game of this title runs (the save folder is the title's: Folders.save) */
     static boolean gameRunning(Context c, String titleId, String name, String gameDir, String packDir) throws IOException, ReflectiveOperationException {
         Object g = game(titleId, name, gameDir, packDir);
-        return Boolean.TRUE.equals(call(k("SaveUi"), null, "gameRunning", new Class<?>[] {Context.class, k("游戏")}, c, g));
+        return Boolean.TRUE.equals(call(k("SaveUi"), null, "gameRunning", new Class<?>[] {Context.class, k("Game")}, c, g));
     }
 
     /** The launcher's list rows of one title (Game.load): {name, gameDir, packDir} each */
     static List<String[]> listed(Context c, String titleId) throws IOException, ReflectiveOperationException {
         List<String[]> out = new ArrayList<>();
-        for (Object g : (List<?>) call(k("游戏"), null, "load", new Class<?>[] {Context.class}, c))
+        for (Object g : (List<?>) call(k("Game"), null, "load", new Class<?>[] {Context.class}, c))
             if (titleId.equalsIgnoreCase(str(get(g, "titleId")))) out.add(new String[] {str(get(g, "name")), str(get(g, "gameDir")), str(get(g, "packDir"))});
         return out;
     }
 
     /** Game.put(c, game): the game into the launcher's list with this pack (replacing the entry of the same file or the same title and build) */
     static void addGame(Context c, String titleId, String name, String gameDir, String packDir) throws IOException, ReflectiveOperationException {
-        Class<?> game = k("游戏");
+        Class<?> game = k("Game");
         call(game, null, "put", new Class<?>[] {Context.class, game}, c, game(titleId, name, gameDir, packDir));
     }
 
@@ -136,22 +136,22 @@ final class Upstream {
 
     /** Folders.pickedPack(c, id): the pack folder picked for this title, null when none */
     static String pickedPack(Context c, String titleId) throws IOException, ReflectiveOperationException {
-        return str(call(k("文件夹"), null, "pickedPack", new Class<?>[] {Context.class, String.class}, c, titleId));
+        return str(call(k("Folders"), null, "pickedPack", new Class<?>[] {Context.class, String.class}, c, titleId));
     }
 
     /** Folders.pickedPack(c, id, null): the title's picked pack folder let go (the folder stays on the storage as it is) */
     static void forgetPickedPack(Context c, String titleId) throws IOException, ReflectiveOperationException {
-        call(k("文件夹"), null, "pickedPack", new Class<?>[] {Context.class, String.class, String.class}, c, titleId, null);
+        call(k("Folders"), null, "pickedPack", new Class<?>[] {Context.class, String.class, String.class}, c, titleId, null);
     }
 
     /** Prefs.folder(c, "pack"): the pack folder picked last (the next pick opens there) */
     static String lastPackFolder(Context c) throws IOException, ReflectiveOperationException {
-        return str(call(k("Prefs"), null, "文件夹", new Class<?>[] {Context.class, String.class}, c, "pack"));
+        return str(call(k("Prefs"), null, "folder", new Class<?>[] {Context.class, String.class}, c, "pack"));
     }
 
     /** Prefs.folder(c, "pack", null) */
     static void forgetLastPackFolder(Context c) throws IOException, ReflectiveOperationException {
-        call(k("Prefs"), null, "文件夹", new Class<?>[] {Context.class, String.class, String.class}, c, "pack", null);
+        call(k("Prefs"), null, "folder", new Class<?>[] {Context.class, String.class, String.class}, c, "pack", null);
     }
 
     // ---- Prepare jobs (the on-device packer's job.json) ----

@@ -41,7 +41,7 @@ final class PackCheck {
         String m = p.unfinishedModule();
         if (m != null) return "该游戏包的游戏代码未完成（" + m + ".android.key 缺失：游戏包的更新在中途停止）。重新准备即可将其完成（需几分钟；着色器会保留）。";
         Job j = rewriting(c, p.dir, game, p.titleId);
-        if (j != null) return "正在重写该游戏包的游戏代码（" + j.name() + " 里选「" + j.statusText(false) + "）。请先等准备完成。";
+        if (j != null) return "正在重写该游戏包的游戏代码（" + j.name() + ": " + j.statusText(false) + "）。请先等准备完成。";
         return build(p, game);
     }
 

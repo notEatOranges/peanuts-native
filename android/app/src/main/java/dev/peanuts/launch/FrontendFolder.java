@@ -219,7 +219,7 @@ public final class FrontendFolder {
      * no entry is taken away for a game that is still on Home
      */
     private static Map<String, Listed> listed(Context c) throws ReflectiveOperationException, JSONException {
-        Class<?> k = Class.forName(P + "游戏");
+        Class<?> k = Class.forName(P + "Game");
         Method fromJson = k.getDeclaredMethod("fromJson", JSONObject.class);
         fromJson.setAccessible(true);
         JSONArray list = new JSONArray(c.getSharedPreferences(LIST_PREFS, Context.MODE_MULTI_PROCESS).getString(LIST_KEY, "[]"));
@@ -250,7 +250,7 @@ public final class FrontendFolder {
     /** Game.ready(g): its pack fits this game build and this app's shader library (reads the pack) */
     private static boolean ready(Object g) {
         try {
-            Method m = Class.forName(P + "游戏").getDeclaredMethod("ready", g.getClass());
+            Method m = Class.forName(P + "Game").getDeclaredMethod("ready", g.getClass());
             m.setAccessible(true);
             return Boolean.TRUE.equals(m.invoke(null, g));
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -338,7 +338,7 @@ public final class FrontendFolder {
             o.write(text.getBytes(StandardCharsets.UTF_8));
             o.getFD().sync();
         } catch (IOException e) {
-            Log.w(TAG, "[frontend] could not write " + f + " 里选「" + e);
+            Log.w(TAG, "[frontend] could not write " + f + ": " + e);
             part.delete();
             return false;
         }

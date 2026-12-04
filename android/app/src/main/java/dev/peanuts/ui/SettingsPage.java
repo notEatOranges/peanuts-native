@@ -423,7 +423,7 @@ public final class SettingsPage {
     }
 
     /** The groups of Settings › Users that the users' part draws itself (its Users cards, Who's playing? and the Miis) */
-    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("用户", "Mii");
+    private static final java.util.List<String> USERS_OWN = java.util.Arrays.asList("用户", "Miis");
 
     /** The section's groups in the table's order, each a heading over a card of its rows, into into, but those in skip; first: nothing above yet. Still first */
     private static boolean cards(Activity a, SettingsSections.Section s, Map<String, List<Item>> groups, LinearLayout into, boolean first, java.util.Collection<String> skip) {
@@ -999,7 +999,7 @@ public final class SettingsPage {
             for (int i : hits) {
                 View row = rows.get(i);
                 Explained x = places.get(row);
-                String where = SettingsSections.MORE.equals(x.place.group) ? x.place.section.label : x.place.section.label + "，本步骤已完成 " + x.place.group;
+                String where = SettingsSections.MORE.equals(x.place.group) ? x.place.section.label : x.place.section.label + "，" + x.place.group;
                 PUi.Setting r = new PUi.Setting(a, "", x.title, v -> { d.dismiss(); jump(row); }).value(where).chevron(a);
                 likeUpstream(r.view);
                 tileIcon(r.view, iconNow(row));

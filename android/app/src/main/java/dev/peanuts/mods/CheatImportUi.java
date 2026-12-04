@@ -57,7 +57,7 @@ public final class CheatImportUi {
         Icons.tile((TextView) file.view.getChildAt(0), "list");
         PUi.add(box, file.view, 12);
         PUi.Setting folder = new PUi.Setting(a, "", "文件夹", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("含 Atmosphère、Eden 或 Ryujinx 目录，或 Mod 自身的目录").chevron(a);
-        Icons.tile((TextView) folder.view.getChildAt(0), "文件夹");
+        Icons.tile((TextView) folder.view.getChildAt(0), "folder");
         PUi.add(box, folder.view, 4);
         d[0] = PUi.sheet(a, "添加金手指或 Mod", box).setNegativeButton("取消", null).create();
         Feel.dialog(d[0]);
@@ -195,7 +195,7 @@ public final class CheatImportUi {
         } catch (IOException | RuntimeException e) {
             Feel.refused(a);
             android.util.Log.w("peanuts", "cheats: adding a source: " + e);
-            message(a, "未添加", "金手指未能存入应用的存储空间" + (added.isEmpty() ? "" : " (" + String.join("，本步骤已完成 ", added) + "）") + "。请释放一些空间后重新添加。");
+            message(a, "未添加", "金手指未能存入应用的存储空间" + (added.isEmpty() ? "" : " (" + String.join("，", added) + "）") + "。请释放一些空间后重新添加。");
             CheatsPage.rebuild();
             return;
         }

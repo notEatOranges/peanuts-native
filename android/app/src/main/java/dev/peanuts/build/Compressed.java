@@ -103,7 +103,7 @@ public final class Compressed {
 
     /** The same, with another name for a file it cannot name */
     static String fileIn(String message, String otherwise) {
-        int c = message.indexOf(" 里选「"), s = message.indexOf(" is ");
+        int c = message.indexOf(": "), s = message.indexOf(" is ");
         int end = c < 0 ? s : s < 0 ? c : Math.min(c, s);
         String f = end > 0 ? message.substring(0, end).trim() : "";
         String l = f.toLowerCase(Locale.ROOT);

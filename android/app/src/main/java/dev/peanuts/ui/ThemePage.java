@@ -366,7 +366,7 @@ public final class ThemePage extends Activity {
                             : ok ? null : request == REQ_PICTURE ? "该文件不是这台手机能读取的图片。" : "这个文件不是 Peanuts Native 的主题。";
                 }
             } catch (java.io.IOException | SecurityException e) {
-                Log.w(TAG, "Custom " + request + " 里选「" + e);
+                Log.w(TAG, "Custom " + request + ": " + e);
                 ok = false;
                 done = request == REQ_EXPORT ? "无法把自定义主题写到那里。" : "无法读取这个文件。";
             }

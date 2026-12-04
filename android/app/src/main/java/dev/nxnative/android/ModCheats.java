@@ -85,7 +85,7 @@ final class ModCheats {
                         List<Cheats.Entry> own = Cheats.parse(t.replace("\r\n", "\n")), now = Cheats.parse(text);
                         for (int i = 0; i < own.size() && i < now.size(); i++) if (own.get(i).toggles() && want.contains(own.get(i).key)) on.add(now.get(i).key);
                     }
-                    out.add(new ModFile(new Cheats.Named("mod " + mod + " 里选「" + stem, text), mod, on));
+                    out.add(new ModFile(new Cheats.Named("mod " + mod + ": " + stem, text), mod, on));
                 } catch (IOException | RuntimeException e) {
                     if (notes != null) notes.add("the cheat file " + f.getName() + " of the mod " + mod + " is left out (" + e + ")");
                 }

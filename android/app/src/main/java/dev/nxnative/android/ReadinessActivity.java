@@ -332,7 +332,7 @@ public final class ReadinessActivity extends Activity {
             try {
                 Nup n = Nup.open(f);
                 StringBuilder s = new StringBuilder();
-                for (Nup.Pkg p : n.packages) s.append(s.length() == 0 ? "" : "，本步骤已完成 ").append(p.selector() != null ? p.selector() : "kind " + p.kind);
+                for (Nup.Pkg p : n.packages) s.append(s.length() == 0 ? "" : "，").append(p.selector() != null ? p.selector() : "kind " + p.kind);
                 return new Readiness.Check("游戏文件", Readiness.Status.PASS, f + ": a .nup that reads and checks (" + s + ").", null);
             } catch (IOException e) {
                 return new Readiness.Check("游戏文件", Readiness.Status.FAIL, f + " 无法使用：" + e.getMessage(), f.canRead() ? null : "access");

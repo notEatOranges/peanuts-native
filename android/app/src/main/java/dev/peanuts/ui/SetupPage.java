@@ -556,7 +556,7 @@ final class SetupPage {
                 String held = holds(k, d);
                 View c = chip(a, k.icon, shortPath(d), held, Chip.NORMAL, v -> LibraryFolders.folderSheet(a, k, d));
                 c.setTag("folder:" + d);
-                c.setContentDescription(k.title + "，本步骤已完成 " + d + (held != null ? "，本步骤已完成 " + held : ""));
+                c.setContentDescription(k.title + "，" + d + (held != null ? "，" + held : ""));
                 chips.addView(c);
             }
         }
@@ -565,14 +565,14 @@ final class SetupPage {
         chips.addView(add);
         if (firstChoice == null) firstChoice = add;
         if (Environment.isExternalStorageManager()) {   // #1384: Android's picker refuses the storage's top and Download, so these go in by path
-            File root = Environment.getExternalStorageDirectory(), download = new File(root, Environment.DIRECTORY_DOWNLOADS), games = new File(root, "游戏");
+            File root = Environment.getExternalStorageDirectory(), download = new File(root, Environment.DIRECTORY_DOWNLOADS), games = new File(root, "Games");
             List<String> dirs = FolderKinds.GAMES.list(a);
             if (download.isDirectory() && FolderList.holding(dirs, download.getPath()) == null)
-                chips.addView(chip(a, "文件夹", "Use Download", null, Chip.ADD, v -> LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), false)));
+                chips.addView(chip(a, "文件夹", "使用 Download 文件夹", null, Chip.ADD, v -> LibraryFolders.picked(a, FolderKinds.GAMES, download.getPath(), false)));
             if (FolderList.holding(dirs, games.getPath()) == null)
-                chips.addView(chip(a, "添加", games.isDirectory() ? "Use the Games folder" : "Make a Games folder", null, Chip.ADD, v -> {
+                chips.addView(chip(a, "添加", games.isDirectory() ? "使用 Games 文件夹" : "新建 Games 文件夹", null, Chip.ADD, v -> {
                     if (games.isDirectory() || games.mkdirs()) LibraryFolders.picked(a, FolderKinds.GAMES, games.getPath(), false);
-                    else LibrarySettings.error(a, "The Games folder could not be made. Add a folder instead.");
+                    else LibrarySettings.error(a, "无法创建 Games 文件夹。请改为添加一个文件夹。");
                 }));
         }
         body.addView(chips, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -780,7 +780,7 @@ final class SetupPage {
         PUi.add(c, PUi.text(a, line, 13, R.color.bn_text_2, 400), 2);
         c.setFocusable(true);
         c.setClickable(true);
-        c.setContentDescription(title + "，本步骤已完成 " + line);
+        c.setContentDescription(title + "，" + line);
         c.setOnClickListener(Haptics.on(Haptics.Word.TICK, l));
         c.setTag("choice:" + title);
         return c;

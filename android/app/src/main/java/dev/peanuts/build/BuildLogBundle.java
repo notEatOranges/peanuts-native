@@ -224,7 +224,7 @@ public final class BuildLogBundle {
     public static boolean allowed(String name) {
         String n = name.toLowerCase(Locale.ROOT);
         if (n.contains("key") || n.contains(".nup") || n.contains(".nsp") || n.contains(".xci") || n.contains(".nsz") || n.contains(".xcz") || n.contains(".ncz")
-                || n.contains(".unpack") || n.contains("存档")) return false;
+                || n.contains(".unpack") || n.contains("save")) return false;
         return n.endsWith(".log") || n.endsWith(".txt") || n.endsWith(".json");
     }
 
@@ -315,7 +315,7 @@ public final class BuildLogBundle {
                     System.arraycopy(h, 0, body, 0, (int) keptHead);
                     System.arraycopy(m, 0, body, (int) keptHead, m.length);
                     System.arraycopy(t, ts, body, (int) keptHead + m.length, (int) keptTail);
-                    cut.add(path + " 里选「" + size(len) + ", its first " + size(keptHead) + " and last " + size(keptTail) + " kept");
+                    cut.add(path + ": " + size(len) + ", its first " + size(keptHead) + " and last " + size(keptTail) + " kept");
                 }
                 z.putNextEntry(entry(path, f.lastModified()));
                 z.write(body);
@@ -326,7 +326,7 @@ public final class BuildLogBundle {
             } catch (EOFException e) {
                 unreadable.add(path + ": it got shorter while it was read");
             } catch (IOException | RuntimeException e) {
-                unreadable.add(path + " 里选「" + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
+                unreadable.add(path + ": " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
             }
             return false;
         }
@@ -439,7 +439,7 @@ public final class BuildLogBundle {
     public static final class Text {
         private final StringBuilder b = new StringBuilder();
         public Text head(String s) { if (b.length() > 0) b.append('\n'); b.append("== ").append(s).append('\n'); return this; }
-        public Text kv(String k, Object v) { b.append(k).append(" 里选「").append(v == null ? "-" : String.valueOf(v).replace("\n", "\n    ")).append('\n'); return this; }
+        public Text kv(String k, Object v) { b.append(k).append(": ").append(v == null ? "-" : String.valueOf(v).replace("\n", "\n    ")).append('\n'); return this; }
         public Text line(String s) { b.append(s).append('\n'); return this; }
         @Override public String toString() { return b.toString(); }
     }

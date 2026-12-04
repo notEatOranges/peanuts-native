@@ -166,7 +166,7 @@ final class CoverMarks {
             hammer = new Hammer(onBanana);
             hammer.setCallback(this);
             hammer.still(!Motion.on());
-            tool = icon(c, "构建", onBanana);
+            tool = icon(c, "build", onBanana);
             check = icon(c, "check", PUi.col(c, R.color.bn_on_leaf));
             text.setColor(onBanana);
             text.setTypeface(Typeface.create(Typeface.SANS_SERIF, 800, false));

@@ -53,7 +53,7 @@ final class DumpLayout {
 
         Item(String kind, String title, String detail) { this.kind = kind; this.title = title; this.detail = detail; }
 
-        @Override public String toString() { return kind + " 里选「" + title + (detail == null ? "" : " — " + detail); }
+        @Override public String toString() { return kind + ": " + title + (detail == null ? "" : " — " + detail); }
     }
 
     /** A version in the player's words: the profile's name for it ("1.2.1"), else its number */
@@ -92,7 +92,7 @@ final class DumpLayout {
                 out.add(new Item("base", "本体游戏", m.base.getName() + "（直读）" + (m.version == 0 && supported.contains(0L) ? "，此应用支持该构建" : "")));
                 if (m.version > 0)
                     out.add(new Item("update", "更新 " + versionLabel(prof, m.version),
-                            "version " + m.version + (m.update != null ? "，本步骤已完成 " + m.update.getName() : "") + (supported.contains(m.version) ? "，此应用支持该构建" : "")));
+                            "version " + m.version + (m.update != null ? "，" + m.update.getName() : "") + (supported.contains(m.version) ? "，此应用支持该构建" : "")));
                 for (Direct.Aoc a : m.aoc.values())
                     out.add(new Item("dlc", "DLC " + a.titleId, a.file.getName() + " (附加内容 " + a.index + ")"));
             // PEANUTS end
@@ -290,7 +290,7 @@ final class DumpLayout {
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < vs.size(); i++) {
             long v = vs.get(i);
-            s.append(i == 0 ? "" : i == vs.size() - 1 ? " 和 " : "，本步骤已完成 ").append(name(v));
+            s.append(i == 0 ? "" : i == vs.size() - 1 ? " 和 " : "，").append(name(v));
             String id = mainBuild(dump, v);
             if (id != null) s.append(" (main ").append(id, 0, 16).append("…)");
         }
@@ -340,7 +340,7 @@ final class DumpLayout {
                 return "应用无法读取 " + fn + "。请检查应用是否已开启所有文件访问。";
             }
             try { Nup.open(dump); } catch (IOException e) {
-                f.detail = fn + " 里选「" + e.getMessage();
+                f.detail = fn + ": " + e.getMessage();
                 if (e instanceof Nsp.Refused) return ((Nsp.Refused) e).plain;   // already in the player's words
                 return "应用无法打开 " + fn + "。请重新选择，或把它复制到手机存储后再选择。";
             }
@@ -423,7 +423,7 @@ final class DumpLayout {
             // PEANUTS begin: direct NSP/XCI source file moved or removed
             if (Direct.is(dump)) {
                 List<File> missing = Direct.missing(dump);
-                f.detail = "缺失所引用的源文件：" + dump + "/" + Direct.MANIFEST + " 里选「" + missing;
+                f.detail = "缺失所引用的源文件：" + dump + "/" + Direct.MANIFEST + ": " + missing;
                 return "游戏的一份原始 NSP/XCI 文件丢失了。请把它放回原处，或重新构建游戏。";
             }
             // PEANUTS end
@@ -439,7 +439,7 @@ final class DumpLayout {
             if (nup) f.dlc = Nup.open(dump).of(Nup.ADDON).size();
             else if (Direct.is(dump)) f.dlc = Direct.read(dump).aoc.size();   // PEANUTS: direct NSP/XCI add-ons
         } catch (IOException e) {
-            f.detail = where + " 里选「" + e.getMessage();
+            f.detail = where + ": " + e.getMessage();
             return "应用无法读取这些游戏文件中的某一部分。请重新转储游戏。";
         }
         if (!nup && !Direct.is(dump)) {   // PEANUTS: direct NSP/XCI sets f.dlc above

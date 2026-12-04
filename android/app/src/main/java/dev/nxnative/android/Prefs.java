@@ -357,7 +357,7 @@ final class Prefs {
             if (v.equals("system")) return "系统";
             for (GpuDriver.Info i : GpuDriver.installed(c)) if (i.dir.getName().equals(v)) return i.name;
         }
-        if (v.equals("开") || v.equals("off")) return v.equals("开") ? "开" : "关";
+        if (v.equals("on") || v.equals("off")) return v.equals("on") ? "开" : "关";
         if (setting.equals(Recommend.UPSCALER)) {
             boolean dl = dlssGame(titleId);
             int i = Recommend.index(dl ? Recommend.DLSS_MODES : Recommend.UPSCALERS, v);
@@ -372,9 +372,9 @@ final class Prefs {
     /** A recommended value's name in the "针对本机的推荐" card, where it stands without its row: on / off and numbers say what they are ("锁 60 关闭", "30 fps cap") */
     static String recCardName(Context c, String titleId, String setting, String v) {
         String n = recName(c, titleId, setting, v);
-        if (v.equals("开") || v.equals("off")) {
+        if (v.equals("on") || v.equals("off")) {
             String what = setting.equals(Recommend.HOLD60) ? "帧率锁定 60" : setting.startsWith(Recommend.OPTION) ? optionLabel(titleId, setting) : Recommend.label(setting);
-            return what + " " + v;
+            return what + " " + (v.equals("on") ? "开" : "关");
         }
         if (setting.equals(Recommend.FPS_CAP)) return n + " cap";
         if (setting.equals(Recommend.DRS)) return "动态分辨率 " + n;

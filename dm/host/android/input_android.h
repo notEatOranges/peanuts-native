@@ -40,6 +40,16 @@ NXHOST_API void nxhost_touch_controls_state(uint64_t *pressed, int max, float st
 // The launcher's own layout (it draws the controls; the host still decides what each touch drives): n controls in the units above, at most NXT_MAX; n <= 0 or NULL brings
 // the default layout back. Touches held on the old layout are let go. Returns the number of controls now
 NXHOST_API int nxhost_touch_controls_set(const nxhost_touch_control *c, int n);
+// PEANUTS(touch-game): the look area (normalized on the screen; w <= 0 for none), and one tick a frame while a look finger is down (dt in seconds), which turns
+// the finger's movement into the right stick. The launcher calls the tick from its frame loop.
+NXHOST_API void nxhost_touch_set_look(float x, float y, float w, float h);
+NXHOST_API int nxhost_touch_tick(float dt);
+// The feel knobs of the phone-first layout, live from the in-game panel (<= 0 leaves a knob as it is): a floating stick's full-tilt distance and its sprint
+// threshold, the share of that threshold the run survives at (the thumb comes in off the rim to steer), all in units of the screen height, and the look area's
+// speed (screen heights a second for a full stick; lower turns faster). Returns 1 when any changed
+NXHOST_API int nxhost_touch_tune(float dyn_full, float dyn_run, float keep, float look_full);
+// The panel's tap-to-latch on a held button (ZL / ZR): 1 keeps the control's buttons pressed with no finger on it, 0 lets it go. Returns 1 when the pad changed
+NXHOST_API int nxhost_touch_latch(int ctl, int on);
 
 // ---- Motion ----
 // The phone's gyro and accelerometer through ASensorManager, at 100 Hz, as player 1's six-axis sensor, and phone shakes as DM_BTN_SHAKE. Start in onResume, stop in onPause.

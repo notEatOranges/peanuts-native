@@ -692,7 +692,7 @@ public final class BuildsPage {
         row.addView(PUi.small(a, android.text.format.DateFormat.getTimeFormat(a).format(new java.util.Date(r.ended))), PUi.wrap());
         row.setFocusable(true);
         row.setClickable(true);
-        row.setContentDescription(r.name() + "，本步骤已完成 " + line);
+        row.setContentDescription(r.name() + "，" + line);
         LibraryScanner.Title t = GameSheet.titleOf(r.titleId);
         row.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
             if (r.ready()) { GameSheet.open(a, r.titleId); return; }
@@ -843,7 +843,7 @@ public final class BuildsPage {
         int waiting = BuildPipeline.queue(a).waiting().size();
         String text = n != null ? "正在构建：" + n.name + (waiting == 0 ? "。" : waiting == 1 ? "，还有 1 个游戏在等待。" : "，并且 " + waiting + " 个游戏在等待。")
                 : waiting > 0 ? (waiting == 1 ? "有 1 个游戏在等待。" : "有 " + waiting + " 个游戏在等待。") : "现在没有构建任务。历史里能看到已结束的构建。";
-        show(a, start("page", "构建", "构建", text, null), keys(new String[] {"B", "主界面"}, new String[] {"L", ""}, new String[] {"R", "标签页"}));
+        show(a, start("page", "build", "构建", text, null), keys(new String[] {"B", "主界面"}, new String[] {"L", ""}, new String[] {"R", "标签页"}));
     }
 
     private static void explainRunning(Activity a) {
@@ -851,8 +851,8 @@ public final class BuildsPage {
         if (n == null) { explainPage(); return; }
         String step = n.stage >= 0 ? BuildSteps.NAMES[n.stage] : "正在启动";
         String left = BuildTime.leftWords(n.left);
-        BottomScreen.Explain e = start("running", "构建", n.mods ? n.name + " (含 Mod)" : n.name, n.mods ? n.detail
-                : step + (n.stagePercent >= 0 ? "，本步骤已完成 " + n.stagePercent + " %" : "") + "。" + (left.isEmpty() ? "" : left + "。")
+        BottomScreen.Explain e = start("running", "build", n.mods ? n.name + " (含 Mod)" : n.name, n.mods ? n.detail
+                : step + (n.stagePercent >= 0 ? "，" + n.stagePercent + " %" : "") + "。" + (left.isEmpty() ? "" : left + "。")
                 + "每个游戏开始前，如果手机过热、电量偏低或有游戏正在运行，队列会先等待。构建时屏幕可以关掉。", n.percent + " %");
         show(a, e, keys(new String[] {"A", "游戏页面"}, new String[] {"Y", "停止"}, new String[] {"B", "主界面"}, new String[] {"L", ""}, new String[] {"R", "标签页"}));
     }

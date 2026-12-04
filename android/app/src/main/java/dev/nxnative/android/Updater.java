@@ -250,7 +250,7 @@ final class Updater {
                 return;
             }
             if (u == null) { Log.i(TAG, "up to date (" + version(app) + ")"); return; }
-            Log.i(TAG, u.tag() + " is newer than " + version(app) + " 里选「" + u.apk.name);
+            Log.i(TAG, u.tag() + " is newer than " + version(app) + ": " + u.apk.name);
             final UpdateCheck.Update got = u;
             UI.post(() -> { if (!gone(a)) popup(a, got); });
         }, "nx-update-check").start();
@@ -457,7 +457,7 @@ final class Updater {
         MessageDigest md;
         try { md = MessageDigest.getInstance("SHA-256"); } catch (NoSuchAlgorithmException e) { throw new Failure("no SHA-256"); }
         long n = 0;
-        if (!UpdateCheck.allowedAsset(u.apk.url, u.release.source)) throw new Failure("下载链接不在 " + u.release.source.name + " 里选「" + u.apk.url);   // UpdateCheck.apk checked it already
+        if (!UpdateCheck.allowedAsset(u.apk.url, u.release.source)) throw new Failure("下载链接不在 " + u.release.source.name + ": " + u.apk.url);   // UpdateCheck.apk checked it already
         HttpsURLConnection conn = open(u.apk.url, "application/octet-stream", u.release.source.name, DL_CONNECT_MS, DL_READ_MS, false);   // the asset's own browser_download_url, as it is: the source counts the download; no cache-busting (the link is new per release, the file is checked below)
         try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(part)) {
             byte[] b = new byte[1 << 16]; int k; long shown = 0;
@@ -476,8 +476,8 @@ final class Updater {
             StringBuilder h = new StringBuilder();
             for (byte x : md.digest()) h.append(String.format(Locale.ROOT, "%02x", x));
             if (!h.toString().equals(u.sha256)) { part.delete(); throw new Failure("the download's SHA-256 does not match the release (" + h + ")"); }
-            Log.i(TAG, u.apk.name + " 里选「" + n + " bytes, SHA-256 matches");
-        } else Log.i(TAG, u.apk.name + " 里选「" + n + " bytes (the release gives no SHA-256)");
+            Log.i(TAG, u.apk.name + ": " + n + " bytes, SHA-256 matches");
+        } else Log.i(TAG, u.apk.name + ": " + n + " bytes (the release gives no SHA-256)");
         if (!part.renameTo(apk)) { part.delete(); throw new Failure("无法重命名下载文件"); }
         return apk;
     }
@@ -560,7 +560,7 @@ final class Updater {
                 } else if (st == PackageInstaller.STATUS_SUCCESS) {
                     Log.i(TAG, "update installed");
                 } else {
-                    Log.w(TAG, "install failed: status " + st + (msg != null ? " 里选「" + msg : ""));
+                    Log.w(TAG, "install failed: status " + st + (msg != null ? ": " + msg : ""));
                     if (st != PackageInstaller.STATUS_FAILURE_ABORTED && a != null && !gone(a))
                         msg(a, "更新未安装", msg != null ? msg : "安装器返回状态 " + st + ".");
                 }

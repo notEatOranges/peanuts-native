@@ -128,7 +128,7 @@ public final class ReuseCheck {
                     File job = new File(new String(Files.readAllBytes(new File(g, JOB).toPath()), StandardCharsets.UTF_8).trim());
                     String why = start(app, job, g.getName());
                     if (why == null) return;   // one at a time
-                    if (!why.equals(NOT_PLUGGED) && !why.equals("a game runs")) Log.i(TAG, "reuse check: " + g.getName() + " 里选「" + why);
+                    if (!why.equals(NOT_PLUGGED) && !why.equals("a game runs")) Log.i(TAG, "reuse check: " + g.getName() + ": " + why);
                     if (why.equals(NOT_PLUGGED) || why.equals("a game runs")) return;   // the same for every game
                 } catch (IOException e) {
                     Log.i(TAG, "reuse check: " + g.getName() + ": no job to check with (" + e.getMessage() + ")");

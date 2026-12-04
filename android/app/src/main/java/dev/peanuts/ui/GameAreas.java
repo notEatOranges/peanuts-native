@@ -18,7 +18,7 @@ public final class GameAreas {
     private GameAreas() {}
 
     public static final String GRAPHICS = "graphics", MODS = "mods", SAVES = "saves", OPTIONS = "options", CONTROLS = "controls", COMPANION = "companion",
-            BUILD = "构建", FILES = "files", HELP = "help", ADVANCED = "advanced", AMIIBO = "amiibo";
+            BUILD = "build", FILES = "files", HELP = "help", ADVANCED = "advanced", AMIIBO = "amiibo";
     public static final String MORE = "更多";
 
     /** One area: its key, its label on its tile and over its page, its Peanuts icon, and the line the bottom screen and a phone's page show under its name */
@@ -36,7 +36,7 @@ public final class GameAreas {
             new Area(CONTROLS, "控制", "controller", "这个游戏的震动、按键和体感。这里没设的项会跟随「设置」。"),
             new Area(AMIIBO, "amiibo", "amiibo", "你的 amiibo 以及这个游戏用到的全部 amiibo：每个在这里的作用、游戏写在上面的数据，还有导入。"),
             new Area(COMPANION, "双屏伴侣", "companion", "为这个游戏准备的第二屏幕页面，以及游戏运行时第二屏幕显示什么。"),
-            new Area(BUILD, "构建", "构建", "用你的文件生成游戏：本体、更新和 DLC，输出到哪里，以及要花多久。"),
+            new Area(BUILD, "构建", "build", "用你的文件生成游戏：本体、更新和 DLC，输出到哪里，以及要花多久。"),
             new Area(FILES, "文件", "storage", "游戏的文件、构建包、所在文件夹和快捷方式。"),
             new Area(HELP, "帮助", "info", "你的游玩时长、用于反馈问题的最新日志，以及游戏的详细信息。"),
             new Area(ADVANCED, "高级", "settings", "用于测试和排查问题。每个开关默认都是「自动」。")));
@@ -77,14 +77,14 @@ public final class GameAreas {
                 "时域锐度", "contrast", "FSR 锐度", "contrast", "显示", "display", "画面比例", "aspect");
         group(GRAPHICS, "速度", "帧率上限", "gauge", "保持 60 帧", "lock", "全速运行", "fast-forward", "动态分辨率", "dynamic");
         group(OPTIONS, "游戏选项", "Switch 2 版", "cartridge", "完整植被", "leaf", "关闭隐藏图层", "layers", "金手指", "mods",
-                "金手指文件", "文件夹", "联机游玩", "link", "游戏语言", "language", "游戏内时间", "sun", "amiibo", "amiibo");
+                "金手指文件", "folder", "联机游玩", "link", "游戏语言", "language", "游戏内时间", "sun", "amiibo", "amiibo");
         group(CONTROLS, "控制", "震动", "rumble", "按键映射", "buttons", "体感灵敏度", "aim");
         group(COMPANION, "双屏伴侣", "双屏伴侣", "companion", "从文件安装", "pack-in", "副屏", "screens-cover");
         group(SAVES, "存档", "备份存档", "save-up", "恢复存档", "history", "导入存档", "save-down", "复制给其他用户", "users",
                 "删除存档数据", "trash");
         group(BUILD, "准备", "重新准备", "prism", "正在准备", "hourglass");
         group(FILES, "包", "导出游戏包…", "pack-out", "导入游戏包…", "pack-in");
-        group(FILES, "本机", "文件夹", "文件夹", "添加到主屏幕", "shortcut");
+        group(FILES, "本机", "文件夹", "folder", "添加到主屏幕", "shortcut");
         group(HELP, "帮助", "游玩时长", "clock", "分享日志…", "share", "分享日志", "share", "分享构建日志", "log-build");
         group(ADVANCED, "高级", "GPU 计时", "timing", "实例化绘制", "copies", "经典渲染通道", "passes", "后台管线", "pipeline",
                 "省内存模式", "memory", "使用大核", "cores", "返回时暂停", "pause", "高级开关", "search", "额外环境", "terminal");
@@ -156,7 +156,7 @@ public final class GameAreas {
         if (v == null) return null;
         String s = v.toString().trim();
         int cut = s.length();
-        for (String c : new String[] {" (", " 里选「", "; ", ". ", " " + (char) 0xB7 + " "}) { int i = s.indexOf(c); if (i > 0 && i < cut) cut = i; }   // and upstream's middle dot (spelled as a char: no dot in a string here)
+        for (String c : new String[] {" (", ": ", "; ", ". ", " " + (char) 0xB7 + " "}) { int i = s.indexOf(c); if (i > 0 && i < cut) cut = i; }   // and upstream's middle dot (spelled as a char: no dot in a string here)
         s = s.substring(0, cut).trim();
         if (s.length() > 28) s = s.substring(0, 27).trim() + "…";
         return s.isEmpty() ? null : s;
@@ -166,7 +166,7 @@ public final class GameAreas {
     public static String line(String... values) {
         List<String> out = new ArrayList<>();
         for (String v : values) if (v != null && !v.trim().isEmpty() && !out.contains(v.trim())) out.add(v.trim());
-        return String.join("，本步骤已完成 ", out);
+        return String.join("，", out);
     }
 
     /** Every title the table knows, for the test */

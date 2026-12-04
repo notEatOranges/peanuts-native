@@ -336,7 +336,7 @@ public final class AmiiboPage {
             LinearLayout wrap = new LinearLayout(a);
             wrap.setOrientation(LinearLayout.VERTICAL);
             PUi.add(body, wrap, 8);
-            TextView list = PUi.body(a, String.join("，本步骤已完成 ", others) + ".");
+            TextView list = PUi.body(a, String.join("，", others) + ".");
             list.setTextColor(PUi.col(a, R.color.bn_text_2));
             wrap.addView(list);
         }
@@ -382,7 +382,7 @@ public final class AmiiboPage {
         Icons.tile((TextView) files.view.getChildAt(0), "list");
         PUi.add(box, files.view, 12);
         PUi.Setting folder = new PUi.Setting(a, "", "文件夹", Feel.row(v -> { d[0].dismiss(); pick(a, true); })).value("它及其各个文件夹里的所有 .bin").chevron(a);
-        Icons.tile((TextView) folder.view.getChildAt(0), "文件夹");
+        Icons.tile((TextView) folder.view.getChildAt(0), "folder");
         PUi.add(box, folder.view, 4);
         d[0] = PUi.sheet(a, "导入 amiibo", box).setNegativeButton("取消", null).create();
         Feel.dialog(d[0]);

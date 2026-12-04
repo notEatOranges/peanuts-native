@@ -117,7 +117,7 @@ final class ExitNotice {
     /** The same with the log's likely cause (LogDigest.likely: what a line of the log means, from dm/tools/log_rules.tsv), when one was found */
     static String message(String name, String cause, String likely) {
         String n = name == null || name.isEmpty() || name.equals("null") ? "该游戏" : name;
-        return n + " 里选「" + cause + (likely == null || likely.isEmpty() ? "" : "\n\n可能原因：" + likely) + "\n\n“分享日志”会发送该次运行的日志，里面有更多信息。";
+        return n + ": " + cause + (likely == null || likely.isEmpty() ? "" : "\n\n可能原因：" + likely) + "\n\n“分享日志”会发送该次运行的日志，里面有更多信息。";
     }
 
     /**
@@ -126,7 +126,7 @@ final class ExitNotice {
      */
     static String errorMessage(String name, String player, String todo, String id) {
         String n = name == null || name.isEmpty() || name.equals("null") ? "该游戏" : name;
-        return n + " 里选「" + player + (todo == null || todo.isEmpty() ? "" : "\n\n" + todo) + "\n\nCode: " + id + ". Share log sends the log of that run, which says more.";
+        return n + ": " + player + (todo == null || todo.isEmpty() ? "" : "\n\n" + todo) + "\n\nCode: " + id + ". Share log sends the log of that run, which says more.";
     }
 
     /** The "含义说明" dialog text: the plain-words meaning, with the technical cause below it */
@@ -154,7 +154,7 @@ final class ExitNotice {
 
     /** The record's line for an uncaught exception: its class and message on one line, no line breaks */
     static String exceptionLine(String cls, String msg) {
-        String s = msg == null ? cls : cls + " 里选「" + msg;
+        String s = msg == null ? cls : cls + ": " + msg;
         return s.replace('\n', ' ').replace('\r', ' ');
     }
 }

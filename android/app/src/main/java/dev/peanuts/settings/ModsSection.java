@@ -319,7 +319,7 @@ public final class ModsSection {
     private void render() {
         body.removeAllViews();
         if (home == null) {
-            View row = icon(ui.setting("🧩", "Mod", "请先构建游戏", null), "Mod");
+            View row = icon(ui.setting("🧩", "Mod", "请先构建游戏", null), "mods");
             row.setEnabled(false);
             row.setAlpha(0.5f);
             body.addView(row, SectionUi.lp(0, 0));
@@ -366,10 +366,13 @@ public final class ModsSection {
     private View modRow(ModStore.Mod m, boolean enabled, String when) {
         View row = ui.toggle(m.hasCode() ? "⚙️" : "🧩", m.name, when == null ? "不是为这个游戏版本制作的" : what(m), m.enabled, (b, on) -> setEnabled(m, on, b));
         if (!enabled) setEnabledDeep(row, false);
-        if (row instanceof LinearLayout && ((LinearLayout) row).getChildAt(0) instanceof TextView) dev.peanuts.ui.Icons.tile((TextView) ((LinearLayout) row).getChildAt(0), m.hasCode() ? "构建" : "mods");
+        if (row instanceof LinearLayout && ((LinearLayout) row).getChildAt(0) instanceof TextView) dev.peanuts.ui.Icons.tile((TextView) ((LinearLayout) row).getChildAt(0), m.hasCode() ? "build" : "mods");
         if (row instanceof LinearLayout && when != null) {   // the chip before the switch
             TextView chip = dev.peanuts.ui.PUi.chip(a, when);
             chip.setSingleLine(true);
+            // PEANUTS 汉化：when 的取值来自本类第 342 行产出的中文（"下次启动"/"已构建"/"需要构建"），
+            // 上游这里是 when.equals("Needs a build")。汉字后若不改，条件恒为假 →
+            // 「需要构建」这个 mod 就永远不会被染成黄色提醒，玩家看不出它需要构建。
             if (when.equals("需要构建")) { chip.setBackground(dev.peanuts.ui.PUi.round(dev.peanuts.ui.PUi.col(a, dev.nxnative.android.R.color.bn_banana), SectionUi.dp(999), 0, 0)); chip.setTextColor(dev.peanuts.ui.PUi.col(a, dev.nxnative.android.R.color.bn_on_banana)); }
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             cp.rightMargin = SectionUi.dp(6);
@@ -460,7 +463,7 @@ public final class ModsSection {
         for (int i = 0; i < mods.size(); i++) {
             ModStore.Mod m = mods.get(i);
             PUi.Setting s = new PUi.Setting(a, m.hasCode() ? "⚙️" : "🧩", m.name, null).value(m.enabled ? what(m) : "关");
-            dev.peanuts.ui.Icons.tile((TextView) s.view.getChildAt(0), m.hasCode() ? "构建" : "mods");
+            dev.peanuts.ui.Icons.tile((TextView) s.view.getChildAt(0), m.hasCode() ? "build" : "mods");
             s.view.setClickable(false);
             s.view.setFocusable(false);
             for (int by = -1; by <= 1; by += 2) {
@@ -532,7 +535,7 @@ public final class ModsSection {
             MAIN.post(() -> {
                 deleteTitle = null; deleteName = null; deleteText = null; deletePct = -1;
                 if (ferr != null) SWEPT.remove(gameHome.getPath());   // so that the page's next opening looks for what is left, as the message below says
-                if (ferr != null) android.util.Log.w("peanuts", "mods: delete of " + name + " 里选「" + ferr);
+                if (ferr != null) android.util.Log.w("peanuts", "mods: delete of " + name + ": " + ferr);
                 if (current != null && ferr != null) dev.peanuts.ui.Feel.refused(current.a);
                 if (current != null && ferr != null) current.message("删除失败", name + "：" + ferr + "\n\n其残留内容会在下次打开此页面时被清除。");
                 if (code) forget(id);
@@ -555,7 +558,7 @@ public final class ModsSection {
             java.util.Set<String> keep = ModStore.reachableVariantIds(titleId, ModRuntime.mods(home, titleId));
             File files = c.getExternalFilesDir(null);   // the app's packs/<id>, as dev.nxnative.android.AppStorage.pack (its root and packs are not public)
             int n = ModdedBuild.sweepVariants(titleId, keep, new File(files != null ? files : c.getFilesDir(), "packs"), dev.peanuts.PeanutsPrefs.buildGameDir(c, titleId), home);
-            if (n > 0) android.util.Log.i("peanuts", "mods: " + titleId + " 里选「" + n + " build(s) with mods of a deleted mod removed");
+            if (n > 0) android.util.Log.i("peanuts", "mods: " + titleId + ": " + n + " build(s) with mods of a deleted mod removed");
         } catch (RuntimeException e) {
             android.util.Log.w("peanuts", "mods: removing the builds of a deleted mod: " + e);
         }
@@ -773,7 +776,7 @@ public final class ModsSection {
         for (dev.peanuts.build.ModKits.Mod k : dev.peanuts.build.ModKits.mods(c, titleId)) {
             try {
                 dev.peanuts.mods.PortInstall.Merged m = dev.peanuts.mods.PortInstall.merge(root, titleId, k.port, k.name, k::is, null, new dev.peanuts.mods.PortInstall.Merged());
-                if (!m.gone.isEmpty()) { any = true; android.util.Log.i("peanuts", "mods: " + k.name + " 里选「" + m.gone + " merged into " + m.keep); }
+                if (!m.gone.isEmpty()) { any = true; android.util.Log.i("peanuts", "mods: " + k.name + ": " + m.gone + " merged into " + m.keep); }
             } catch (IOException | RuntimeException e) { any = true; android.util.Log.w("peanuts", "mods: " + k.name + ": copies not merged: " + e); }
         }
         return any;
