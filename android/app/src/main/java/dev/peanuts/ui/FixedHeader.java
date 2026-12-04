@@ -73,6 +73,9 @@ public final class FixedHeader {
         box.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place(frame, box));
         place(frame, box);
         box.requestApplyInsets();
+        int strips = 0;
+        for (int i = 0; i < frame.getChildCount(); i++) if (TAG.equals(frame.getChildAt(i).getTag())) strips++;
+        android.util.Log.i("peanuts", "attach strip=" + System.identityHashCode(box) + " stripsInFrame=" + strips + " src=" + new Exception().getStackTrace()[1]);
     }
 
     /**
