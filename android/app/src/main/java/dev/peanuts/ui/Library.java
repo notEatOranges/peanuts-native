@@ -197,6 +197,8 @@ public final class Library {
     private LinearLayout facts;          // the chosen game's facts at the large cover
     private LinearLayout stage;          // Row and Carousel: the strip and its facts, between the tabs and the key bar (stageBox)
     private boolean stageLocked;         // the stage holds the page at its top (stageBox; let go when even the least cover does not fit, fit)
+    /** Holds the page at its top while the stage owns the window (stageBox): one listener, so the shared scroll dispatcher can take it off again */
+    private final android.view.View.OnScrollChangeListener holdTop = (v, x, y, ox, oy) -> { if (y != 0) v.scrollTo(0, 0); };
     private LinearLayout keyBar;         // Row and Carousel on a wide screen with a controller: what A and Y do, at the bottom as on a console's home
     // ---- What a rebuild keeps (the grid is torn down and built again by every render that changes something) ----
     private String shown;   // the signature of what the box shows now (see render); null: build it again whatever it would be
@@ -2063,7 +2065,7 @@ public final class Library {
         fillPane(k, false);
         android.widget.ScrollView pg = page();
         LinearLayout pane = paneBox;
-        if (pg != null) pg.setOnScrollChangeListener((v, x, y, ox, oy) -> {   // the pane keeps to the top of the window while the left column scrolls on
+        if (pg != null) HomeDock.onScroll(pg, (v, x, y, ox, oy) -> {   // the pane keeps to the top of the window while the left column scrolls on
             if (pane.getParent() == null) return;
             // Pushing the pane down by exactly the scroll keeps it where it stands (the window's top, beside the covers) while they go by. Capping that at the
             // window's height minus the pane's (as this did) made it drift up a few hundred pixels before it stopped; the page's own scroll range already
@@ -2713,7 +2715,7 @@ public final class Library {
                 int room = stH - under - PUi.dp(a, 12);   // a little air above and below the strip (its focus frame grows into it)
                 int big = HomeViews.stageCover(room, PUi.dp(a, widest), PUi.dp(a, LEAST));
                 if (room < PUi.dp(a, LEAST) && pg != null && stageLocked) {   // large type in a low window: even the least cover leaves no room, so the page
-                    pg.setOnScrollChangeListener(null);                    // scrolls again and nothing is out of reach
+                    HomeDock.offScroll(pg, holdTop);                       // scrolls again and nothing is out of reach
                     stageLocked = false;
                 }
                 if (Math.abs(big - sh.getHeight()) <= PUi.dp(a, 4)) return;
@@ -2738,8 +2740,8 @@ public final class Library {
         if (box == null || !(box.getLayoutParams() instanceof LinearLayout.LayoutParams)) return;
         android.widget.ScrollView pg = page();
         if (pg != null && !docked()) {   // a wide screen: the page stays at its top (a rounding's pixel, a swipe on the strip); upright the dock follows the scroll (HomeDock.follow)
-            if (on) { pg.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (y != 0) v.scrollTo(0, 0); }); pg.scrollTo(0, 0); }
-            else pg.setOnScrollChangeListener(null);
+            if (on) { HomeDock.onScroll(pg, holdTop); pg.scrollTo(0, 0); }
+            else HomeDock.offScroll(pg, holdTop);
         }
         stageLocked = on && pg != null && !docked();
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) box.getLayoutParams();

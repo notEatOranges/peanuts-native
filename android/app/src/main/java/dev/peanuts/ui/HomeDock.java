@@ -59,6 +59,35 @@ final class HomeDock extends FrameLayout {
         return v instanceof HomeDock ? (HomeDock) v : null;
     }
 
+    // ---- The page's scroll callbacks, shared ----
+    // ScrollView.setOnScrollChangeListener holds one listener and three things want it: the pane that stays beside the covers (Library.splitEnd), the pinned
+    // tabs and this dock's going away (follow), and the page being held at its top (Library.stageBox). Whichever set it last simply took it away from the
+    // others, so a rebuild that pinned the tabs stopped the pane following, and the dock's own follow stopped the pane. One listener is set on a view now and
+    // hands the scroll to all of them.
+    private static final java.util.Map<ScrollView, java.util.List<android.view.View.OnScrollChangeListener>> scrolling = new java.util.WeakHashMap<>();
+
+    /** Runs {@code what} at each scroll of {@code page}, beside whatever else watches it */
+    static void onScroll(ScrollView page, android.view.View.OnScrollChangeListener what) {
+        if (page == null || what == null) return;
+        java.util.List<android.view.View.OnScrollChangeListener> all = scrolling.get(page);
+        if (all == null) {
+            all = new java.util.ArrayList<>(2);
+            scrolling.put(page, all);
+            page.setOnScrollChangeListener((v, x, y, ox, oy) -> {
+                java.util.List<android.view.View.OnScrollChangeListener> now = scrolling.get((ScrollView) v);
+                if (now == null) return;
+                for (android.view.View.OnScrollChangeListener l : new java.util.ArrayList<>(now)) l.onScrollChange(v, x, y, ox, oy);
+            });
+        }
+        if (!all.contains(what)) all.add(what);
+    }
+
+    /** Takes {@code what} off {@code page} (the page may be gone already: then there is nothing to take off) */
+    static void offScroll(ScrollView page, android.view.View.OnScrollChangeListener what) {
+        java.util.List<android.view.View.OnScrollChangeListener> all = page == null ? null : scrolling.get(page);
+        if (all != null) all.remove(what);
+    }
+
     private HomeDock(Context c) {
         super(c);
         setClipChildren(false);
@@ -158,7 +187,7 @@ final class HomeDock extends FrameLayout {
     void follow(ScrollView page) {
         if (page == null || page == watched) return;
         watched = page;
-        page.setOnScrollChangeListener((v, x, y, ox, oy) -> {
+        onScroll(page, (v, x, y, ox, oy) -> {
             pin();
             if (finding) return;
             if (y <= 0 || y < oy - PUi.dp(getContext(), 2)) away(false);

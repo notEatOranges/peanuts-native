@@ -208,6 +208,7 @@ public final class MainActivity extends Activity {
         FrameLayout frame = (FrameLayout) bananas.getParent();
         while (frame.getChildCount() > 1) frame.removeViewAt(1);
         boolean wide = getResources().getConfiguration().screenWidthDp >= 600;
+        dev.peanuts.ui.FixedHeader.detach(frame);   // PEANUTS: Home's still header goes with the page it belongs to (buildHome puts a fresh one)
         LinearLayout content = Ui.page(this, frame, settingsGame != null && !advancedOpen && wide ? 1040 : 900);   // PEANUTS: four covers per row on a handheld (upstream: 640)
         poppedText = null;
         if (settingsGame != null) for (Game x : Game.load(this)) if (x.gameDir.equals(settingsGame.gameDir)) { settingsGame = x; break; }   // its folders as they are now (Folders, Import pack)
@@ -302,7 +303,11 @@ public final class MainActivity extends Activity {
         trailing.addView(dev.peanuts.ui.Library.screensOffButton(this), sop);
         trailing.addView(headerButtons());
         // PEANUTS end
-        content.addView(dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "Peanuts Native", Prefs.buildLine(), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), plus the fork's own marks: "· 汉化c49", and "· 安兔兔包名版" for the share package (Prefs.buildLine)
+        // PEANUTS: the header stands still at the top of the window, over the page, instead of being the column's first row (it went up with the covers
+        // the moment the player scrolled, and the library was left with no Find, Sort, View or Settings to reach). FixedHeader leaves its height free at
+        // the top of the page's column, so the games start exactly below it and pass under it.
+        dev.peanuts.ui.FixedHeader.attach((android.widget.FrameLayout) bananas.getParent(),
+                dev.peanuts.ui.Library.homeHeader(Ui.header(this, Ui.badge(this, 44), "Peanuts Native", Prefs.buildLine(), trailing)));   // the build identifier under the title (Prefs.buildId, the part of the overlay's build tag after the app's name), plus the fork's own marks: "· 汉化c49", and "· 安兔兔包名版" for the share package (Prefs.buildLine)
         dev.peanuts.ui.BottomScreen.home(this, () -> page(true));   // PEANUTS: bottom screen (dev.peanuts.ui.BottomScreen)
         Ondevice.attach(this, content, content.getChildCount());   // a game being prepared and its progress (hidden when there is none)
         fixGap(content, Ui.GAP);

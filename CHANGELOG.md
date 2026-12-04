@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## 首页顶部标题栏固定不滚（2026-12-05 用户令）
+
+用户原话：「你这滚动顶部的标题按钮啥的得固定啊！！！！」
+
+### 根因
+`MainActivity.buildHome()` 把标题栏当成页面列的第一行 `content.addView(header)`，而整个页面列在 `ScrollView` 里。所以一滚动，标题、Find / 排序 / 视图 / 全部构建 / FAQ / 设置 全部跟着滚走，库就没法操作了。
+
+### 改法（新增 `ui/FixedHeader.java`）
+- 标题栏从页面列里拿出来，挂到窗口的 `FrameLayout`（bananas 的父容器）顶部，成为 `ScrollView` 的兄弟节点，`Gravity.TOP`，不随滚动移动。
+- 页面列顶部插一个与标题栏等高的占位 `View`（tag `peanuts.fixedheader.gap`），游戏从它下面开始、从标题栏背后滚过。
+- 标题栏的左右 gutter 与「状态栏下 8dp」直接抄 `ScrollView` 的 padding（`Ui.page` 按 insets 算好的那套），所以它站的位置与原来在列里时**完全一致**，而且旋转/折叠后自动跟着变，不必在这里重算一遍。
+- 标题栏底色用不透明的 `bn_bg`：游戏从它下面滚过，半透明会透出封面。
+- `MainActivity.build()` 每次重建先 `FixedHeader.detach(frame)`，非首页（设置、构建、游戏设置等）不会残留。
+
+### 顺手修的一个真 bug：滚动监听被互相踩掉
+`ScrollView.setOnScrollChangeListener` 只有一个槽位，却有三处要抢：右栏跟随（`Library.splitEnd`）、dock 隐藏与 tabs 吸顶（`HomeDock.follow`）、首页禁止滚动（`Library.stageBox` 的 `holdTop`）。谁最后设置谁把别人踢掉 —— 实测右栏跟随失效就是这个原因之一。
+
+新增 `HomeDock.onScroll(page, listener)` / `HomeDock.offScroll(page, listener)`：一个 `WeakHashMap<ScrollView, List<listener>>`，真正挂到 `ScrollView` 上的只有一个转发器，内部广播给所有订阅者；重复订阅自动去重，`offScroll` 按引用移除。三处调用全部改走它。
+
+### 未做
+- 构建页 / 设置页等其他页面的标题栏未动（用户这次说的是首页滚动）。
+- 筛选条（全部 / 已就绪 / 待构建）目前仍随内容滚动，需要的话可以并入固定区。
+
 ## 虚拟手柄：磨砂玻璃 / 十字键重做 / 双摇杆跟手 —— 已整段回滚（2026-12-05）
 
 用户令「算了算了 手柄还是还原吧 你越搞越烂了！！」。

@@ -1,5 +1,6 @@
 {
   "_note": "每个游戏一份夸克分享地址，键是 title ID（16 位十六进制，大写）。没填的游戏不显示分享行。地址形如 https://pan.quark.cn/s/xxxxxxxx",
   "games": {
+    "01007EF00011E000": "https://pan.quark.cn/s/PLACEHOLDER-VERIFY-ONLY"
   }
 }
