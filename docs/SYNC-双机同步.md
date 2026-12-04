@@ -151,3 +151,8 @@ git push origin main
 
 - 2026-12-04 之前：本机两份副本 + VM106 两份副本靠 Syncthing / ssh 直拉同步，状态不一致，GitHub push 因 igawa6 写权限受阻。
 - 2026-12-04：改用 `notEatOranges/PeanutsNative-zh.git` 作权威仓库。本机正本 `47b89bd3` fast-forward 推上 main；VM106 构建仓切 origin 到 zh 并对齐；过时重复副本 `peanuts-native-vm106` 删除。详见 CHANGELOG.md 顶部条目。
+
+## 工具支持
+
+- **skill `peanuts-sync`**（本机 `C:/Users/Orange/.workbuddy/skills/peanuts-sync/`、VM106 `~/.workbuddy/skills/peanuts-sync/`）：三条方向的命令、非 Git 资产警告、上游合并原则、禁止旧 tar 覆盖的红线。说「同步花生」即可触发。
+- 打包仍走 `peanuts-apk-build` skill；其「第 0 节 更新源」已于 2026-12-04 从「SD 卡 tar 覆盖」改为 `git pull`（旧 tar 是 0.1.10 快照，覆盖会静默回退汉化）。
