@@ -1,5 +1,58 @@
 # CHANGELOG
 
+## 视图气泡与高级页残留英文 + 开发者分区空列表（2026-12-05 第五轮，c116）
+
+用户原话：「点击切换视图，那个切换视图的气泡提示还没汉化」「开发者高级里面也有部分内容没有汉化」。
+
+### 1. 切换视图的气泡
+
+`HomeViews.NAMES` 里只有「网格」是中文，其余四个还是英文：`{"网格", "Row", "Compact", "Carousel", "Covers"}`。这一份数组同时供三处使用 —— 点击后的气泡（`HomeDock.toast`）、图标的长按选择弹窗（`chooseView`）、无障碍描述（`contentDescription`）—— 所以一处漏译，三处一起是英文。
+
+改为 `{"网格", "单行", "紧凑", "轮播", "封面"}`。真机逐次点击验证：`视图：网格 → 单行 → 紧凑 → 轮播 → 封面 → 网格`，五轮全中文。
+
+> 注意 `NAMES` 只用于显示，存储键是 `KEYS`（`grid`/`row`/…，全小写英文），控制接口 `nav view=` 也用 `KEYS`，不受影响。
+
+### 2. 开发者分区的列表整片空白（真 bug）
+
+`AdvancedPage.areas()` 写成 `AdvancedTable.areaName(r.area).equals(area)`：
+
+- `r.area` 来自 TSV，是英文（`Graphics`、`Packing`…）
+- `areaName()` 把它译成中文（`画面`、`封装`…）
+- `AREAS` 是英文数组
+
+拿中文去比英文，**永远不相等**，于是每一行都落不进任何分区，`mine.isEmpty()` 全部 continue —— 打开「开发者」后除标题和两个开关外什么都没有。
+
+改为 `r.area.equals(area)`，中文只用于标题：`(isOpen ? "▾ " : "▸ ") + AdvancedTable.areaName(area) + " (" + mine.size() + ")"`。
+
+真机验证：从空白变成 **8 个分区**（画面 192 / 性能 55 / 内存 33 / 输入 18 / 音频 1 / 封装 17 / 游戏 55 / 诊断 376，共 747 项），展开正常。
+
+### 3. 高级页默认视图的英文
+
+`docs/advanced_settings.tsv` 里 friendly / advanced 两档共 22 行，其中 5 行仍有英文：
+
+| 行 | 改了什么 |
+|---|---|
+| `DM_LSFG_MIN_FPS` | label `Frame generation floor` → 帧生成下限；try_if 整句译 |
+| `DM_VK_IMG_LIMIT_MB` | label → 纹理缓存上限；try_if、default `Measured from free memory`、warn 全译 |
+| `DM_VK_IMG_PSI` | label → 内存压力保护；try_if、default 全译 |
+| 4 行 toggle | 芯片 `Off=0;On=1` → `关=0;开=1`（值仍是 `0`/`1`，`accepts()` 比的是等号右边，写入不受影响） |
+
+`dm/tools/advanced_switches.py` 的 `merged()` 保留已有行，重跑不会把这些译回英文。真机确认：默认页 `关 / 开`、中文 label 与中文说明，全部就位。
+
+### 4. 顺带修掉的三处半译
+
+- `PlayLedger.text`：`"3 h 43 分钟"` → `"3 小时 43 分钟"`（只在时与分都有时露出 `h`）
+- `BuildService.minutes`：`" seconds"` → `" 秒后"`
+- `BuildTime.about`：`"About a minute"` / `"About an hour"` / `"About %d hours %d minutes"` → 统一为「还剩约 … 后」
+
+JVM 测试里对应的英文断言同步更新（`HomeViewsJvmTest` 81 项全过、`BuildHistoryJvmTest` 的描述文字）。
+
+**验证**：`BUILD SUCCESSFUL`，`peanuts-native-zh-0.1.11c116.apk`，vc=116，字面量误译 DANGER 0、死比较 DANGER 0。
+
+### 仍未汉化：开发者行本身
+
+开了「开发者」后，747 行的标题是 `DM_*` 变量名（本就该保留，用来对照 env.txt），下面那行说明来自 `docs/env_switches.tsv` 的 meaning 列，**872 条全是英文技术描述**（合计约 20.7 万字符）。这是独立的一大块，需要的话下一轮专门处理。
+
 ## 冷启动右侧面板尺寸一次到位 + 胶囊行上方 12dp 间距（2026-12-05 第四轮，c115）
 
 用户原话：「右侧胶囊离顶部的按钮太近了」「刚进去的时候右侧游戏展示区域比较大，过一会儿就变小了，这肯定是要统一一下的」。
