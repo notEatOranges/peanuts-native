@@ -16,6 +16,7 @@
 - BotW 虚拟手柄恢复可用、可编译；本机布局编辑器四件套功能移除（本就是半残骸，不是可用功能）。
 - 走 GitHub 双机同步链：`commit` → `push origin main` → VM106 `pull`。
 - 还原点 `925a0bf0` 是 VM106 上 c77 触屏冲刺+ZL/ZR 锁定的实际打包基线，用户实机验证过，可靠。
+- **出包成功**：VM106 打包 `0.1.11c82`（c80 因 C 层残骸编译失败、c81 因误译审计拦下，均不回退版本号），`BUILD SUCCESSFUL` + 误译审计 0 + 死比较审计 0 + 字体已打包。产物 `~/WorkBuddy/nec8/peanuts-apks/peanuts-native-zh-0.1.11c82.apk`（123MB，SHA256 `fb0ee979…dd656`）。本次跳过夸克上传（cookie 疑过期），APK 只留 VM106 本地。版本号水位现为 83。
 
 ## 建立 GitHub 双机同步（本机 ↔ VM106）（2026-12-04）
 
