@@ -64,7 +64,7 @@ public final class FixedHeader {
         // The gap is the bar's OWN height, not the box's: the box adds the ScrollView's top padding (the status bar plus 8 dp) as padding above the bar,
         // and the ScrollView already leaves exactly that much above its first child. Taking the box meant that padding was counted twice — a dead band
         // of a status bar's height between the header and the first row of games (the owner's "上面标题和下面内容区域你搞那么大间隙干什么").
-        View bar = box.getChildCount() > 0 ? box.getChildAt(0) : null;
+        View bar = box instanceof ViewGroup && ((ViewGroup) box).getChildCount() > 0 ? ((ViewGroup) box).getChildAt(0) : null;
         int h = bar == null ? 0 : bar.getHeight();
         View col = column(scroll);
         if (!(col instanceof ViewGroup) || h <= 0) return;
