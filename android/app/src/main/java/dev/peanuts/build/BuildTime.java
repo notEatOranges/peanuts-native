@@ -3,7 +3,6 @@ package dev.peanuts.build;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * How long a build will take on this device, step by step, from the builds that ran here before (BuildHistory): the median of each step, the shader step
@@ -85,15 +84,15 @@ public final class BuildTime {
         return about(ms) + "还剩 ";
     }
 
-    /** "About a minute", "About 32 minutes", "About an hour", "About 1 hour 20 minutes" */
+    /** "约 1 分钟", "还剩约 32 分钟后", "约 1 小时", "还剩约 1 小时 20 分钟后" */
     public static String about(long ms) {
         long min = Math.max(1, Math.round(ms / 60_000.0));
-        if (min < 2) return "About a minute";
+        if (min < 2) return "还剩约 1 分钟后";
         if (min < 60) return "还剩约 " + min + " 分钟后";
         long h = min / 60, m = Math.round((min % 60) / 5.0) * 5;
         if (m == 60) { h++; m = 0; }
-        if (m == 0) return h == 1 ? "About an hour" : "还剩约 " + h + " 小时后";
-        return String.format(Locale.ROOT, "About %d %s %d minutes", h, h == 1 ? "hour" : "hours", m);
+        if (m == 0) return "还剩约 " + h + " 小时后";
+        return "还剩约 " + h + " 小时 " + m + " 分钟后";
     }
 
     /**

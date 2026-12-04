@@ -15,7 +15,7 @@ final class AdvancedTable {
     static final String ASSET = "advanced/advanced_settings.tsv", MEANINGS_ASSET = "advanced/env_switches.tsv";
     static final int SEARCH_MAX = 50;
     static final String[] AREAS = {"Graphics", "Performance", "Memory", "Input", "Audio", "Packing", "Game", "Diagnostics"};
-    /** The TSV's area column is English; map it to the Chinese shown (an unknown area keeps its own name) */
+    /** The TSV's area column is English, and so are AREAS: the two are compared as they are, only the heading shown is Chinese (an unknown area keeps its own name) */
     static String areaName(String area) {
         switch (area) {
             case "Graphics": return "画面"; case "Performance": return "性能"; case "Memory": return "内存"; case "Input": return "输入";

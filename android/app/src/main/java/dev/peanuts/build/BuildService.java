@@ -533,8 +533,8 @@ public final class BuildService extends Service {
         return BuildWatch.hangMs(fake, t);
     }
 
-    /** "30 minutes", "3 hours", or a test time's seconds */
-    static String minutes(long ms) { return ms >= 2 * 3_600_000 ? ms / 3_600_000 + " 小时后" : ms >= 120_000 ? ms / 60_000 + " 分钟后" : ms / 1000 + " seconds"; }
+    /** "30 分钟后", "3 小时后", or a test time's seconds */
+    static String minutes(long ms) { return ms >= 2 * 3_600_000 ? ms / 3_600_000 + " 小时后" : ms >= 120_000 ? ms / 60_000 + " 分钟后" : ms / 1000 + " 秒后"; }
 
     /** One line in logcat and in the game's build log */
     private void log(String s) {

@@ -150,7 +150,7 @@ DM_LSFG_DLL	developer	Diagnostics			text			both
 DM_LSFG_DUMP	developer	Performance			text			both						
 DM_LSFG_FLOW	developer	Performance			text			both						
 DM_LSFG_GEN_PREWAIT	developer	Performance			text			both						
-DM_LSFG_MIN_FPS	advanced	Performance	Frame generation floor	generated frames look bad when the game runs slowly (raise it); 0 always generates	number	0..120 fps|0,30,45,60	30 fps	game						
+DM_LSFG_MIN_FPS	advanced	Performance	帧生成下限	游戏运行慢时生成的帧看起来差（调高它）；0 表示始终生成	number	0..120 fps|0,30,45,60	30 fps	game						
 DM_LSFG_MULT	developer	Performance			text			both						
 DM_LSFG_TARGET	developer	Performance			text			both						
 DM_MAIN_HANDOFF_NOTIFY	internal	Game			text			both						Launcher-managed handoff timing on matched profiles.
@@ -619,8 +619,8 @@ DM_VK_IMG_DECL	developer	Graphics			text		0 with Qualcomm's driver, 1 with other
 DM_VK_IMG_DIAG	developer	Diagnostics			text			both						
 DM_VK_IMG_DUMP	developer	Diagnostics			text			both						
 DM_VK_IMG_FLOAT	developer	Memory			text			both						
-DM_VK_IMG_LIMIT_MB	advanced	Memory	Texture cache limit	the game is killed for memory (lower it) or textures keep reloading (raise it)	number	512..8192 MiB|1024,2048,3072,4096	Measured from free memory	both	Too high a limit lets Android kill the game.					
-DM_VK_IMG_PSI	advanced	Memory	Memory pressure guard	textures reload and stutter although the phone has free memory (Off gives the older behaviour)	toggle	Off=0;On=1	On: the texture cache shrinks when Android stalls on memory	both						
+DM_VK_IMG_LIMIT_MB	advanced	Memory	纹理缓存上限	游戏因内存被杀（调低它）或纹理反复重新加载（调高它）	number	512..8192 MiB|1024,2048,3072,4096	按可用内存自动测量	both	上限过高会让 Android 杀掉游戏。					
+DM_VK_IMG_PSI	advanced	Memory	内存压力保护	手机还有空闲内存却纹理反复重载、卡顿（关掉为旧行为）	toggle	关=0;开=1	开：Android 因内存卡住时收缩纹理缓存	both						
 DM_VK_IMG_PSI_EASE	developer	Diagnostics			text			both						
 DM_VK_IMG_PSI_HOLD	developer	Diagnostics			text			both						
 DM_VK_IMG_PSI_SHRINK	developer	Diagnostics			text			both						
@@ -655,7 +655,7 @@ DM_VK_MESH_IND	developer	Graphics			text			both
 DM_VK_MESH_LOG	developer	Diagnostics			text			both						
 DM_VK_MESH_PREPASS_DEPTH	developer	Graphics			text			both						
 DM_VK_MESH_PREPASS_SIDE	developer	Graphics			text			both						
-DM_VK_MESH_PREPASS_SKIP	friendly	Graphics	网格预通道绕过	模型画面出现尖刺或闪烁（这是针对高通驱动的绕过方案）	toggle	Off=0;On=1	高通驱动且其网格着色器开启时为开，否则为关	both						
+DM_VK_MESH_PREPASS_SKIP	friendly	Graphics	网格预通道绕过	模型画面出现尖刺或闪烁（这是针对高通驱动的绕过方案）	toggle	关=0;开=1	高通驱动且其网格着色器开启时为开，否则为关	both						
 DM_VK_MESH_SKIP	developer	Diagnostics			text			both						
 DM_VK_NANSCAN	developer	Diagnostics			text			both						
 DM_VK_NANSCAN_BIG	developer	Diagnostics			text			both						
@@ -810,7 +810,7 @@ DM_VK_TEX_PEEK	developer	Diagnostics			text			both
 DM_VK_TEX_PEEK_FROM	developer	Diagnostics			text			both						
 DM_VK_TEX_PEEK_LINES	developer	Diagnostics			text			both						
 DM_VK_TEX_RETYPE	developer	Graphics			text			both						
-DM_VK_TEX_SOFT	advanced	Memory	柔化纹理	游戏内存不足；大纹理会丢失最精细一级，画面略微变柔	toggle	Off=0;On=1	由游戏配置决定	game	纹理会略微变柔，并非每款游戏都经过实测。				lmk-kill;killed;out of memory	
+DM_VK_TEX_SOFT	advanced	Memory	柔化纹理	游戏内存不足；大纹理会丢失最精细一级，画面略微变柔	toggle	关=0;开=1	由游戏配置决定	game	纹理会略微变柔，并非每款游戏都经过实测。				lmk-kill;killed;out of memory	
 DM_VK_TEX_SOFT_LEVELS	advanced	Memory	柔化纹理层数	开启柔化纹理后仍内存不足（层数越多越省内存，但纹理越柔）	choice	1 层=1;2 层=2;3 层=3	1 层	game	层数越多纹理越柔。					
 DM_VK_TEX_SPV	internal	Diagnostics			text			both						test harness
 DM_VK_TEX_STATS	developer	Diagnostics			text			both						

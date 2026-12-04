@@ -248,11 +248,11 @@ public final class BuildHistoryJvmTest {
         same(125_000L + e2.ms[BuildHistory.FINISH], BuildTime.left(e2, BuildHistory.SHADERS, 0.5), "half of the shaders, then the last step");
         same(-1L, BuildTime.left(e2, -1, 0), "not known");
 
-        same("About a minute", BuildTime.about(70_000), "a minute");
-        same("About 32 minutes", BuildTime.about(32 * 60_000), "minutes");
-        same("About an hour", BuildTime.about(61 * 60_000), "an hour");
-        same("About 1 hour 20 minutes", BuildTime.about(81 * 60_000), "an hour and a bit");
-        same("About 2 hours", BuildTime.about(119 * 60_000), "rounded to five minutes");
+        same("还剩约 1 分钟后", BuildTime.about(70_000), "a minute");
+        same("还剩约 32 分钟后", BuildTime.about(32 * 60_000), "minutes");
+        same("还剩约 1 小时后", BuildTime.about(61 * 60_000), "an hour");
+        same("还剩约 1 小时 20 分钟后", BuildTime.about(81 * 60_000), "an hour and a bit");
+        same("还剩约 2 小时后", BuildTime.about(119 * 60_000), "rounded to five minutes");
         same("Less than a minute left", BuildTime.leftWords(20_000), "the end");
         same("About 12 minutes left", BuildTime.leftWords(12 * 60_000), "time left");
         same("", BuildTime.leftWords(-1), "not known");

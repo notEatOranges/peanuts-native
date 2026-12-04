@@ -103,14 +103,16 @@ final class AdvancedPage {
         list.addView(note(a, "搜索还能找到更多开关。"));
     }
 
-    /** Developer on: every shown row by area, an area built when opened */
+    /** Developer on: every shown row by area, an area built when opened. AREAS holds the TSV's English area words and the rows keep them too, so the two are compared
+     *  as they are; only the heading shown is Chinese (areaName). They were compared through areaName, so no row ever matched its English area and the whole list
+     *  came out empty: an area with no row is skipped. */
     private static void areas(MainActivity a, LinearLayout list, List<AdvancedTable.Row> rows, String titleId, Runnable refresh) {
         for (String area : AdvancedTable.AREAS) {
             List<AdvancedTable.Row> mine = new ArrayList<>();
-            for (AdvancedTable.Row r : AdvancedTable.visible(rows, titleId, true, "")) if (AdvancedTable.areaName(r.area).equals(area)) mine.add(r);
+            for (AdvancedTable.Row r : AdvancedTable.visible(rows, titleId, true, "")) if (r.area.equals(area)) mine.add(r);
             if (mine.isEmpty()) continue;
             boolean isOpen = open.contains(area);
-            TextView h = Ui.section(a, (isOpen ? "▾ " : "▸ ") + area + " (" + mine.size() + ")");
+            TextView h = Ui.section(a, (isOpen ? "▾ " : "▸ ") + AdvancedTable.areaName(area) + " (" + mine.size() + ")");
             h.setOnClickListener(v -> { if (!open.remove(area)) open.add(area); refresh.run(); });
             list.addView(h);
             if (!isOpen) continue;

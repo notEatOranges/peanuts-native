@@ -88,6 +88,6 @@ public final class PlayLedger {
         if (min < 1) return "不足 1 分钟";
         if (min < 60) return min + " 分钟";
         long h = min / 60, m = min % 60;
-        return h >= 100 || m == 0 ? h + " 小时" : h + " h " + m + " 分钟";
+        return h >= 100 || m == 0 ? h + " 小时" : h + " 小时 " + m + " 分钟";
     }
 }
