@@ -90,6 +90,9 @@ public final class FixedHeader {
         // the page's own row was added with a -4 dp start margin so the first chip's words line up with the covers; a strip has no margins to carry it,
         // so the same 4 dp comes off this row's start padding
         lp.leftMargin = -PUi.dp(frame.getContext(), 4);
+        // and a gap above it: in a strip the chips stand right under the header's own buttons, with no line of the page's spacing between them (the
+        // owner's "右侧胶囊离顶部的按钮太近了"); the row keeps that gap here instead of the page's margins
+        lp.topMargin = PUi.dp(frame.getContext(), 12);
         col.addView(line, lp);
         place(frame, strip(frame));
     }

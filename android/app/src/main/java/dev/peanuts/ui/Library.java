@@ -2127,15 +2127,49 @@ public final class Library {
     private int seedPane() {
         FrameLayout f = frame();
         android.widget.ScrollView pg = page();
-        if (f == null || pg == null || f.getHeight() <= 0) return PANE;
-        int bottomInset = pg.getPaddingBottom();
-        int band = f.getHeight() - bottomInset - FixedHeader.height(f);
+        if (f == null || pg == null) return PANE;
+        // A cold start builds Home before the window has been laid out (f.getHeight() is still 0) and before its insets have come (the page's and the
+        // strip's padding are both still 0): the band then read as the whole screen, the art came out at the full PANE and shrank a moment later —
+        // "刚进去的时候右侧游戏展示区比较大，过一会儿就变小了". The window's own height and the bars' sizes stand in for the ones not there yet.
+        int win = f.getHeight() > 0 ? f.getHeight() : a.getResources().getDisplayMetrics().heightPixels;
+        int band = win - pageBottomPx(pg) - pinnedPx(f, pg);
         HomeDock d = HomeDock.of(f);
         if (d != null && d.getVisibility() == View.VISIBLE) band -= d.room();
         band -= PUi.dp(a, 10);   // the pane's own top margin in the row
         int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
         int art = band / pxPerDp - PANE_CHROME;   // what is left for the art, in dp
         return Math.max(PANE_MIN, Math.min(PANE, art));
+    }
+
+    /** What Ui.page leaves under its last row: the system bars' inset plus its own 24 dp (read from the page, else from the window, else from the platform) */
+    private int pageBottomPx(android.widget.ScrollView pg) {
+        int pb = pg.getPaddingBottom();
+        if (pb > 0) return pb;
+        return barPx(true) + PUi.dp(a, 24);
+    }
+
+    /** The pinned strip's height, plus the status bar and the 8 dp it copies from the page while those have not come yet */
+    private int pinnedPx(FrameLayout f, android.widget.ScrollView pg) {
+        int h = FixedHeader.height(f);
+        if (pg.getPaddingTop() <= 0) h += barPx(false) + PUi.dp(a, 8);   // the strip is placed with the page's top padding: without it, it stands higher
+        return h;
+    }
+
+    /** A system bar's height in pixels: from the window's insets when they have arrived, else the platform's own size, else a sane default */
+    private int barPx(boolean nav) {
+        FrameLayout f = frame();
+        android.view.WindowInsets in = f == null ? null : f.getRootWindowInsets();
+        if (in != null) {
+            android.graphics.Insets i = in.getInsets(nav ? android.view.WindowInsets.Type.navigationBars() : android.view.WindowInsets.Type.statusBars());
+            int px = nav ? i.bottom : i.top;
+            if (px > 0) return px;
+        }
+        int id = a.getResources().getIdentifier(nav ? "navigation_bar_height" : "status_bar_height", "dimen", "android");
+        if (id > 0) {
+            int px = a.getResources().getDimensionPixelSize(id);
+            if (px > 0) return px;
+        }
+        return PUi.dp(a, nav ? 48 : 24);
     }
 
     /** Split: a row in the box with the grid's column at the left and the pane at the right; grid() fills the column */
