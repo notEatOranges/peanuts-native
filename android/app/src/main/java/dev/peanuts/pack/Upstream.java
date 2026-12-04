@@ -146,12 +146,12 @@ final class Upstream {
 
     /** Prefs.folder(c, "pack"): the pack folder picked last (the next pick opens there) */
     static String lastPackFolder(Context c) throws IOException, ReflectiveOperationException {
-        return str(call(k("Prefs"), null, "文件夹", new Class<?>[] {Context.class, String.class}, c, "pack"));
+        return str(call(k("Prefs"), null, "folder", new Class<?>[] {Context.class, String.class}, c, "pack"));
     }
 
     /** Prefs.folder(c, "pack", null) */
     static void forgetLastPackFolder(Context c) throws IOException, ReflectiveOperationException {
-        call(k("Prefs"), null, "文件夹", new Class<?>[] {Context.class, String.class, String.class}, c, "pack", null);
+        call(k("Prefs"), null, "folder", new Class<?>[] {Context.class, String.class, String.class}, c, "pack", null);
     }
 
     // ---- Prepare jobs (the on-device packer's job.json) ----
