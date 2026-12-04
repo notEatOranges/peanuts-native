@@ -95,6 +95,8 @@ public final class FixedHeader {
         lp.topMargin = PUi.dp(frame.getContext(), 12);
         col.addView(line, lp);
         place(frame, strip(frame));
+        android.util.Log.i("peanuts", "setTabs: col=" + col.getChildCount() + " lineH=" + line.getHeight() + "/" + line.getMeasuredHeight()
+                + " lp=" + lp.width + "x" + lp.height + " colH=" + col.getHeight() + " stripH=" + height(frame));
     }
 
     /** The drifting field goes on and off with the window's (MainActivity's resume and pause): a hidden page draws nothing */
@@ -226,6 +228,7 @@ public final class FixedHeader {
                 height = Math.max(height, c.getMeasuredHeight());
             }
             height += getPaddingTop() + getPaddingBottom();
+            android.util.Log.i("peanuts", "Strip.onMeasure col=" + ((ViewGroup) getChildAt(1)).getChildCount() + " height=" + height + " widthSpec=" + width);
             for (int i = 0; i < getChildCount(); i++) {
                 View c = getChildAt(i);
                 if (c.getVisibility() == View.GONE || c.getLayoutParams().height != LayoutParams.MATCH_PARENT) continue;
