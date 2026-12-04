@@ -36,6 +36,7 @@ public final class FixedHeader {
     private static final String GAP = "peanuts.fixedheader.gap";
     private static final String TABS = "peanuts.fixedheader.tabs";
     private static final String COLUMN = "peanuts.fixedheader.column";
+    private static final String TABSBOX = "peanuts.fixedheader.tabsbox";
     private static final String LAYER = "peanuts.fixedheader.layer";
 
     /**
@@ -66,6 +67,17 @@ public final class FixedHeader {
         col.setClipChildren(false);
         col.setClipToPadding(false);
         col.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        // The tabs get a box of their own, always the second row of the column: the line inside can be replaced or taken away without the column's rows
+        // changing shape under a measure that is already in flight (taking rows out of a column mid-layout made a stale count of them and dropped the
+        // chips). It keeps the 12 dp the owner wants between the header's buttons and the chips; gone when it holds no line, so the gap goes with it.
+        LinearLayout tabs = new LinearLayout(c);
+        tabs.setTag(TABSBOX);
+        tabs.setOrientation(LinearLayout.VERTICAL);
+        tabs.setClipChildren(false);
+        tabs.setClipToPadding(false);
+        tabs.setPadding(0, PUi.dp(c, 12), 0, 0);
+        tabs.setVisibility(View.GONE);
+        col.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         box.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         frame.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         // The page's padding is set when its insets arrive, which may be after this: both a first sync and every insets pass go through place()
@@ -73,9 +85,6 @@ public final class FixedHeader {
         box.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> place(frame, box));
         place(frame, box);
         box.requestApplyInsets();
-        int strips = 0;
-        for (int i = 0; i < frame.getChildCount(); i++) if (TAG.equals(frame.getChildAt(i).getTag())) strips++;
-        android.util.Log.i("peanuts", "attach strip=" + System.identityHashCode(box) + " stripsInFrame=" + strips + " src=" + new Exception().getStackTrace()[1]);
     }
 
     /**
@@ -85,21 +94,17 @@ public final class FixedHeader {
     public static void setTabs(FrameLayout frame, View line) {
         LinearLayout col = column(frame);
         if (col == null) return;
-        for (int i = col.getChildCount() - 1; i >= 1; i--) col.removeViewAt(i);   // child 0 is the header itself
-        if (line == null) { place(frame, strip(frame)); return; }
+        LinearLayout tabs = tabsBox(col);   // a place of its own under the header: the line comes and goes inside it, the column's height never changes shape
+        if (line == null) { tabs.removeAllViews(); tabs.setVisibility(View.GONE); place(frame, strip(frame)); return; }
         line.setTag(TABS);
         if (line.getParent() instanceof ViewGroup) ((ViewGroup) line.getParent()).removeView(line);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tabs.removeAllViews();
+        tabs.setVisibility(View.VISIBLE);
         // the page's own row was added with a -4 dp start margin so the first chip's words line up with the covers; a strip has no margins to carry it,
         // so the same 4 dp comes off this row's start padding
-        lp.leftMargin = -PUi.dp(frame.getContext(), 4);
-        // and a gap above it: in a strip the chips stand right under the header's own buttons, with no line of the page's spacing between them (the
-        // owner's "右侧胶囊离顶部的按钮太近了"); the row keeps that gap here instead of the page's margins
-        lp.topMargin = PUi.dp(frame.getContext(), 12);
-        col.addView(line, lp);
+        tabs.setPadding(-PUi.dp(frame.getContext(), 4), 0, 0, 0);
+        tabs.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         place(frame, strip(frame));
-        android.util.Log.i("peanuts", "setTabs: col=" + col.getChildCount() + " lineH=" + line.getHeight() + "/" + line.getMeasuredHeight()
-                + " lp=" + lp.width + "x" + lp.height + " colH=" + col.getHeight() + " stripH=" + height(frame));
     }
 
     /** The drifting field goes on and off with the window's (MainActivity's resume and pause): a hidden page draws nothing */
@@ -133,7 +138,11 @@ public final class FixedHeader {
         // and the ScrollView already leaves exactly that much above its first child. Taking the box meant that padding was counted twice — a dead band
         // of a status bar's height between the header and the first row of games (the owner's "上面标题和下面内容区域你搞那么大间隙干什么").
         int h = 0;
-        for (int i = 0; i < col.getChildCount(); i++) h += col.getChildAt(i).getHeight();   // the column's own height already carries its rows' margins
+        for (int i = 0; i < col.getChildCount(); i++) {
+            View r = col.getChildAt(i);
+            if (r.getVisibility() == View.GONE) continue;
+            h += r.getHeight();
+        }
         View pageCol = column(scroll);
         if (!(pageCol instanceof ViewGroup) || h <= 0) return;
         ViewGroup c = (ViewGroup) pageCol;
@@ -187,6 +196,17 @@ public final class FixedHeader {
         return null;
     }
 
+    /** The column's second row: the box the tabs' line lives in (see attach) */
+    private static LinearLayout tabsBox(LinearLayout col) {
+        for (int i = 0; i < col.getChildCount(); i++) if (TABSBOX.equals(col.getChildAt(i).getTag()) && col.getChildAt(i) instanceof LinearLayout) return (LinearLayout) col.getChildAt(i);
+        LinearLayout l = new LinearLayout(col.getContext());
+        l.setTag(TABSBOX);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setVisibility(View.GONE);
+        col.addView(l, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return l;
+    }
+
     private static View layer(FrameLayout frame) {
         View box = strip(frame);
         if (!(box instanceof ViewGroup)) return null;
@@ -231,14 +251,6 @@ public final class FixedHeader {
                 height = Math.max(height, c.getMeasuredHeight());
             }
             height += getPaddingTop() + getPaddingBottom();
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < getChildCount(); i++) { View k = getChildAt(i); sb.append(i).append(':').append(k.getClass().getSimpleName()).append('=').append(k.getMeasuredHeight()).append(' '); }
-            View c1 = getChildAt(1);
-            if (c1 instanceof ViewGroup) for (int k = 0; k < ((ViewGroup) c1).getChildCount(); k++) {
-                View r = ((ViewGroup) c1).getChildAt(k);
-                sb.append(" row").append(k).append('=').append(r.getMeasuredHeight()).append('/').append(r.getVisibility());
-            }
-            android.util.Log.i("peanuts", "Strip.onMeasure height=" + height + " " + sb);
             for (int i = 0; i < getChildCount(); i++) {
                 View c = getChildAt(i);
                 if (c.getVisibility() == View.GONE || c.getLayoutParams().height != LayoutParams.MATCH_PARENT) continue;
