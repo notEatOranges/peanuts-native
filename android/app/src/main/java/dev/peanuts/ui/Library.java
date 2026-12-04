@@ -1616,9 +1616,19 @@ public final class Library {
             @Override public boolean onPreDraw() {
                 if (vto.isAlive()) vto.removeOnPreDrawListener(this);
                 if (paneBox == null || paneBox != pane) return true;
-                int seed = seedPane();
-                if (seed >= paneSide) return true;   // already the size the window leaves it: nothing to correct
-                paneSide = seed;
+                // Both answers at once, before the frame is drawn: the window's own heights (seedPane) and the pane as this layout measured it (the same
+                // overhang fitPane takes off). The measured one is exact, so the art does not wait a frame for fitPane's own pass — that frame was the
+                // last of the "先大后小" flash.
+                int target = Math.min(paneSide, seedPane());
+                if (pane.getHeight() > 0) {
+                    int over = paneOver(pane, pg);
+                    if (over > 0) {
+                        int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
+                        target = Math.min(target, Math.max(PANE_MIN, paneSide - (over + pxPerDp - 1) / pxPerDp));
+                    }
+                }
+                if (target >= paneSide) return true;   // already the size the window leaves it: nothing to correct
+                paneSide = target;
                 Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
                 if (k == null) return true;
                 fillPane(k, false);
@@ -1626,6 +1636,18 @@ public final class Library {
                 return false;
             }
         });
+    }
+
+    /** How far the pane's own bottom stands past the band it may use (the page's bottom, clear of the navigation bar and the dock), in pixels */
+    private int paneOver(LinearLayout pane, android.widget.ScrollView pg) {
+        FrameLayout f = frame();
+        int[] at = new int[2], pageAt = new int[2];
+        pane.getLocationInWindow(at);
+        pg.getLocationInWindow(pageAt);
+        int bottom = pageAt[1] + pg.getHeight() - pg.getPaddingBottom();
+        HomeDock d = HomeDock.of(f);
+        if (d != null && d.getVisibility() == View.VISIBLE) bottom -= d.room();   // the dock floats over the page: the pane stops above it
+        return at[1] + pane.getHeight() - bottom;
     }
 
     /** After a shoulder-button filter change the first cover (else the chosen chip) takes the focus, so the controller stays in the grid */
@@ -2095,14 +2117,7 @@ public final class Library {
             @Override public boolean onPreDraw() {
                 if (vto.isAlive()) vto.removeOnPreDrawListener(this);
                 if (pane.getParent() == null) return true;
-                FrameLayout f = frame();
-                int[] at = new int[2], pageAt = new int[2];
-                pane.getLocationInWindow(at);
-                pg.getLocationInWindow(pageAt);
-                int bottom = pageAt[1] + pg.getHeight() - pg.getPaddingBottom();
-                HomeDock d = HomeDock.of(f);
-                if (d != null && d.getVisibility() == View.VISIBLE) bottom -= d.room();   // the dock floats over the page: the pane stops above it
-                int over = at[1] + pane.getHeight() - bottom;
+                int over = paneOver(pane, pg);
                 if (over <= 0) return true;
                 int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
                 int next = paneSide - Math.max(1, (over + pxPerDp - 1) / pxPerDp);
