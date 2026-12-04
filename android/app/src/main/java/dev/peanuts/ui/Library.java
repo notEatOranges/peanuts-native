@@ -1433,13 +1433,20 @@ public final class Library {
         if (chipRow.getChildCount() == 0) { HomeDock dk = HomeDock.of(frame()); if (dk != null) dk.pinTabs(null, null); }
         Row last = filter == ALL && find.isEmpty() ? lastPlayed(rows) : null;   // Continue: the game played last
         View goOn = last != null && !docked() ? continuePill(last) : null;
+        // The tabs' line, and Continue at its end: pinned under the header, not the page's next row — it was the page's row, so the filter chips ran off the
+        // moment the left column scrolled ("你怎么把这个胶囊带跑了"). Home's strip holds it now and the column's gap grows by its height; a page with no strip
+        // (every other page) binds it first in the column as before.
+        FrameLayout homeFrame = frame();
+        boolean pinnedLine = homeFrame != null && FixedHeader.has(homeFrame);
         if (goOn != null && chipRow.getChildCount() == 0) {   // no tabs: Continue alone, at the end of their line
             LinearLayout line = PUi.row(a);
             line.addView(PUi.spacer(a));
             line.addView(goOn, PUi.wrap());
-            PUi.add(box, accessNeeded ? underAccess(line, 0) : line, 0);
+            if (pinnedLine) FixedHeader.setTabs(homeFrame, line);
+            else PUi.add(box, accessNeeded ? underAccess(line, 0) : line, 0);
         }
         if (accessNeeded && goOn == null && chipRow.getChildCount() == 0) PUi.add(box, accessRow(), 0);   // no line to cover: the row is the first line
+        if (pinnedLine && chipRow.getChildCount() == 0) FixedHeader.setTabs(homeFrame, null);   // nothing to pin: no empty band under the header
         if (chipRow.getChildCount() > 0) {   // no tabs when one state has every game: the games move up
             HorizontalScrollView chips = new HorizontalScrollView(a);
             chips.setHorizontalScrollBarEnabled(false);
@@ -1448,7 +1455,8 @@ public final class Library {
             chips.addView(chipRow, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout.LayoutParams clp = PUi.fill();
             clp.leftMargin = -PUi.dp(a, 4);   // the first tab's words line up with the covers
-            if (goOn == null) PUi.add(box, accessNeeded ? underAccess(chips, PUi.dp(a, 4)) : chips, 0, clp);
+            View tabsLine;
+            if (goOn == null) tabsLine = accessNeeded ? underAccess(chips, PUi.dp(a, 4)) : chips;
             else {   // a wide screen: Continue at the end of the tabs' line, where it takes no room from the games
                 LinearLayout line = PUi.row(a);
                 line.setGravity(Gravity.CENTER_VERTICAL);
@@ -1456,10 +1464,12 @@ public final class Library {
                 LinearLayout.LayoutParams gl = PUi.wrap();
                 gl.leftMargin = PUi.dp(a, 12);
                 line.addView(goOn, gl);
-                PUi.add(box, accessNeeded ? underAccess(line, PUi.dp(a, 4)) : line, 0, clp);
+                tabsLine = accessNeeded ? underAccess(line, PUi.dp(a, 4)) : line;
             }
+            if (pinnedLine) FixedHeader.setTabs(homeFrame, tabsLine);   // same view, in the strip: the chips' horizontal scroll comes with it
+            else PUi.add(box, tabsLine, 0, clp);
             HomeDock dk = HomeDock.of(frame());
-            if (dk != null && dk.getVisibility() == View.VISIBLE) dk.pinTabs(chips, pinnedTabs(all, building, ready, toBuild, noProfile, chipsOn));   // a phone upright: the tabs stay at the top
+            if (dk != null && dk.getVisibility() == View.VISIBLE && !pinnedLine) dk.pinTabs(chips, pinnedTabs(all, building, ready, toBuild, noProfile, chipsOn));   // a phone upright: the tabs stay at the top
             View on = keyed.get("chip:" + filter);
             if (on != null) chips.post(() -> { if (on.getRight() > chips.getWidth() + chips.getScrollX() || on.getLeft() < chips.getScrollX()) chips.smoothScrollTo(Math.max(0, on.getLeft() - PUi.dp(a, 16)), 0); });   // large type: the chosen tab stays in sight
         }
@@ -2032,6 +2042,7 @@ public final class Library {
 
     // ---- The split's pane: it shows whole in one screen (tile, name, state, play time, the buttons), so its art gives way when the window is short ----
     private static final int PANE_MIN = 150;          // the smallest the art goes before the window is simply too short to honour this
+    private static final int PANE_CHROME = 176;       // dp under the art: a name up to three lines, its state, the play line, the buttons and their gaps
     private int paneSide = PANE;                      // the side this render gives the pane's art, in dp (the last fit)
 
     /**
@@ -2043,39 +2054,69 @@ public final class Library {
     }
 
     /**
-     * Keeps the pane inside the window's visible band: the pinned pane's own bottom must not pass the page's bottom, nor the dock's top. Runs after the
-     * layout that built the pane; when it does not fit, the art loses exactly the overhang and the pane is built again (once per step, and at most a few
-     * steps, since the art is the only part that shrinks).
+     * Keeps the pane inside the window's visible band: the pinned pane's own bottom must not pass the page's bottom (clear of the navigation bar's inset),
+     * nor the dock's top. Measured before the frame is drawn, so the art is already the right size when the pane first appears — no shrink after the fact,
+     * and no frame with the Play button under the system bar. One correction per layout; if the words still overhang, it re-arms for the next one.
      */
     private void fitPane(int step) {
-        LinearLayout pane = paneBox;
-        android.widget.ScrollView pg = page();
-        if (pane == null || pg == null || pane.getParent() == null || step > 4) return;
+        final LinearLayout pane = paneBox;
+        final android.widget.ScrollView pg = page();
+        if (pane == null || pg == null || pane.getParent() == null || step > 6) return;
+        final android.view.ViewTreeObserver vto = pane.getViewTreeObserver();
+        if (!vto.isAlive()) return;
+        vto.addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (vto.isAlive()) vto.removeOnPreDrawListener(this);
+                if (pane.getParent() == null) return true;
+                FrameLayout f = frame();
+                int[] at = new int[2], pageAt = new int[2];
+                pane.getLocationInWindow(at);
+                pg.getLocationInWindow(pageAt);
+                int bottom = pageAt[1] + pg.getHeight() - pg.getPaddingBottom();
+                HomeDock d = HomeDock.of(f);
+                if (d != null && d.getVisibility() == View.VISIBLE) bottom -= d.room();   // the dock floats over the page: the pane stops above it
+                int over = at[1] + pane.getHeight() - bottom;
+                if (over <= 0) return true;
+                int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
+                int next = paneSide - Math.max(1, (over + pxPerDp - 1) / pxPerDp);
+                if (next < PANE_MIN) next = PANE_MIN;
+                if (next >= paneSide) return true;
+                paneSide = next;
+                Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
+                if (k == null) return true;
+                fillPane(k, false);   // same game, smaller art: the words and the buttons are what must not be cut
+                fitPane(step + 1);    // measured again on the draw that follows
+                return false;
+            }
+        });
+    }
+
+    /**
+     * The art side for this build, worked out before the pane is drawn so the first frame is already right: the band the pane has (the window, less the
+     * pinned header, the page's bottom inset — the navigation bar — and the dock) minus what the words and buttons need under the art. {@link #fitPane}
+     * still measures the built pane and takes off anything this estimate left over (a name that wraps to three lines); this only keeps it from ever being
+     * drawn past the screen and cut ("右边的区域都压屏幕外了").
+     */
+    private int seedPane() {
         FrameLayout f = frame();
-        int[] at = new int[2], pageAt = new int[2];
-        pane.getLocationInWindow(at);
-        pg.getLocationInWindow(pageAt);
-        int bottom = pageAt[1] + pg.getHeight() - pg.getPaddingBottom();
+        android.widget.ScrollView pg = page();
+        if (f == null || pg == null || f.getHeight() <= 0) return PANE;
+        int bottomInset = pg.getPaddingBottom();
+        int band = f.getHeight() - bottomInset - FixedHeader.height(f);
         HomeDock d = HomeDock.of(f);
-        if (d != null && d.getVisibility() == View.VISIBLE) bottom -= d.room();   // the dock floats over the page: the pane stops above it
-        int over = at[1] + pane.getHeight() - bottom;
-        if (over <= 0) return;
+        if (d != null && d.getVisibility() == View.VISIBLE) band -= d.room();
+        band -= PUi.dp(a, 10);   // the pane's own top margin in the row
         int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
-        int next = paneSide - Math.max(1, (over + pxPerDp - 1) / pxPerDp);
-        if (next < PANE_MIN || next >= paneSide) return;
-        paneSide = next;
-        Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
-        if (k == null) return;
-        fillPane(k, false);   // same game, smaller art: the words and the buttons are what must not be cut
-        pane.post(() -> fitPane(step + 1));
+        int art = band / pxPerDp - PANE_CHROME;   // what is left for the art, in dp
+        return Math.max(PANE_MIN, Math.min(PANE, art));
     }
 
     /** Split: a row in the box with the grid's column at the left and the pane at the right; grid() fills the column */
     private void splitStart() {
         if (!split) return;
-        // A fresh split starts from the full-size art and measures again: a pane the last render shrank for a short window must not stay small after a
-        // rotation back to a taller one at the same screenHeightDp reading (a fold, a dock, a same-height rotation).
-        paneSide = PANE;
+        // A fresh split starts from what the window actually leaves the pane, measured again: a pane the last render shrank for a short window must not stay
+        // small after a rotation back to a taller one at the same screenHeightDp reading (a fold, a dock, a same-height rotation).
+        paneSide = seedPane();
         LinearLayout row = PUi.row(a);
         // The two columns stand at the row's top: with many games the left column is taller than the window, and PUi.row's CENTER_VERTICAL centered the
         // pane in the whole height of the list, so the chosen game showed up halfway down the page and Play was a scroll away. Each column keeps its own
@@ -2118,8 +2159,10 @@ public final class Library {
         // A rebuild puts the page back where it was after this (afterRender): no scroll follows, so the pane is placed for that position now, or it would
         // stand at the row's top while the covers beside it start halfway down the list.
         if (pg != null) pane.setTranslationY(pg.getScrollY());
-        // The pane must show whole: once it is laid out, take off any overhang below the window (or under the dock) by shrinking its art.
+        // The pane must show whole: once it is laid out, take off any overhang below the window (or under the dock) by shrinking its art. Again after any
+        // later layout that moves the band — a rotation, the insets arriving, the dock going away — since the pane's own size never changes by itself.
         pane.post(() -> fitPane(0));
+        pane.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> fitPane(0));
     }
 
     /** The pane: the chosen game's cover large, its name, its state and play time, and what A and Y do */
