@@ -229,18 +229,20 @@ public final class FixedHeader {
                 View c = getChildAt(i);
                 if (c.getVisibility() == View.GONE || c.getLayoutParams().height == LayoutParams.MATCH_PARENT) continue;
                 int own = 0;
-                if (c instanceof LinearLayout) for (int k = 0; k < ((LinearLayout) c).getChildCount(); k++) {   // the column's rows and their margins
-                    View r = ((LinearLayout) c).getChildAt(k);
-                    if (r.getVisibility() == View.GONE) continue;
-                    if (r.getHeight() > 0) own += r.getHeight();
-                    else { r.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)); own += r.getMeasuredHeight(); }
-                    own += verticalMargin(r);
-                }
-                if (own > 0) height = Math.max(height, own);
-                else {
+                if (c instanceof LinearLayout) {   // the column: its rows, each with its own margins (the tabs' line keeps a gap above it)
+                    LinearLayout l = (LinearLayout) c;
+                    for (int k = 0; k < l.getChildCount(); k++) {
+                        View r = l.getChildAt(k);
+                        if (r.getVisibility() == View.GONE) continue;
+                        r.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                        own += r.getMeasuredHeight() + verticalMargin(r);
+                    }
+                    l.measure(w, MeasureSpec.makeMeasureSpec(own, MeasureSpec.EXACTLY));   // the column itself too: it is laid out at this height
+                } else {
                     c.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                    height = Math.max(height, c.getMeasuredHeight());
+                    own = c.getMeasuredHeight();
                 }
+                height = Math.max(height, own);
             }
             height += getPaddingTop() + getPaddingBottom();
             for (int i = 0; i < getChildCount(); i++) {
