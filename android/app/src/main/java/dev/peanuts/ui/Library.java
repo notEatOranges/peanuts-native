@@ -1623,22 +1623,25 @@ public final class Library {
                     releasePane();
                     return true;
                 }
-                // Both answers at once: the window's own heights (seedPane) and the pane as this layout measured it (the same overhang fitPane takes
-                // off). The measured one is exact, so the art does not wait a frame for fitPane's own pass. The overhang is taken against the page's
-                // effective bottom too: on a cold start the page's own padding is still 0 when the pane is first measured, and reading that zero made
-                // the too-large art look like it fitted.
-                int target = Math.min(paneSide, seedPane());
+                // Both answers at once: the window's own heights (seedPane) and the pane as this layout measured it. The measured one is exact and works in
+                // both directions — the art may grow too (a conservative seed must not leave a band of empty space under the pane): the pane's height is
+                // the art's side plus the fixed chrome under it, so the side the band allows follows from this measurement in one step.
+                int target = Math.min(PANE, seedPane());
                 int over = paneOver(pane, pg);
-                if (over > 0) {
-                    int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
-                    target = Math.min(target, Math.max(PANE_MIN, paneSide - (over + pxPerDp - 1) / pxPerDp));
+                int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
+                int art = PUi.dp(a, paneSide);
+                int chrome = Math.max(0, pane.getHeight() - art);   // the name, its state, the play line and the buttons, in pixels
+                int room = pane.getHeight() - over;                 // how tall the pane may be, in pixels
+                int fit = (room - chrome) / pxPerDp;
+                if (fit > 0) {   // the exact side this band allows: smaller when the art overhung, larger when the seed was too cautious
+                    target = Math.max(PANE_MIN, Math.min(target, fit));
                 }
-                if (target >= paneSide) { releasePane(); return true; }   // already the size the window leaves it: nothing to correct
+                if (target == paneSide) { releasePane(); return true; }   // already the side this window gives it
                 paneSide = target;
                 Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
                 if (k == null) { releasePane(); return true; }
                 fillPane(k, false);
-                settlePane(step + 1);   // the smaller art is measured on the draw that follows, before it is shown
+                settlePane(step + 1);   // measured again on the draw that follows, before it is shown
                 return false;
             }
         });

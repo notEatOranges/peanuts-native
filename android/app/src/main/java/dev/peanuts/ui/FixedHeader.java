@@ -128,7 +128,7 @@ public final class FixedHeader {
         // and the ScrollView already leaves exactly that much above its first child. Taking the box meant that padding was counted twice — a dead band
         // of a status bar's height between the header and the first row of games (the owner's "上面标题和下面内容区域你搞那么大间隙干什么").
         int h = 0;
-        for (int i = 0; i < col.getChildCount(); i++) h += col.getChildAt(i).getHeight() + verticalMargin(col.getChildAt(i));
+        for (int i = 0; i < col.getChildCount(); i++) h += col.getChildAt(i).getHeight();   // the column's own height already carries its rows' margins
         View pageCol = column(scroll);
         if (!(pageCol instanceof ViewGroup) || h <= 0) return;
         ViewGroup c = (ViewGroup) pageCol;
@@ -142,13 +142,6 @@ public final class FixedHeader {
             gap.getLayoutParams().height = h;
             gap.requestLayout();
         }
-    }
-
-    /** A child's own top and bottom margins: the tabs' line keeps a gap above it inside the strip, which the gap must pay for too */
-    private static int verticalMargin(View v) {
-        if (!(v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return 0;
-        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-        return lp.topMargin + lp.bottomMargin;
     }
 
     /** Whether {@code frame} has a fixed header (Home does; every other page keeps its header in the column) */
@@ -225,24 +218,12 @@ public final class FixedHeader {
             int width = MeasureSpec.getSize(widthSpec);
             int w = MeasureSpec.makeMeasureSpec(Math.max(0, width - getPaddingLeft() - getPaddingRight()), MeasureSpec.EXACTLY);
             int height = 0;
+            // the column measures itself (its rows, their margins and its own padding); the field behind it is then given exactly that height
             for (int i = 0; i < getChildCount(); i++) {
                 View c = getChildAt(i);
                 if (c.getVisibility() == View.GONE || c.getLayoutParams().height == LayoutParams.MATCH_PARENT) continue;
-                int own = 0;
-                if (c instanceof LinearLayout) {   // the column: its rows, each with its own margins (the tabs' line keeps a gap above it)
-                    LinearLayout l = (LinearLayout) c;
-                    for (int k = 0; k < l.getChildCount(); k++) {
-                        View r = l.getChildAt(k);
-                        if (r.getVisibility() == View.GONE) continue;
-                        r.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                        own += r.getMeasuredHeight() + verticalMargin(r);
-                    }
-                    l.measure(w, MeasureSpec.makeMeasureSpec(own, MeasureSpec.EXACTLY));   // the column itself too: it is laid out at this height
-                } else {
-                    c.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                    own = c.getMeasuredHeight();
-                }
-                height = Math.max(height, own);
+                c.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                height = Math.max(height, c.getMeasuredHeight());
             }
             height += getPaddingTop() + getPaddingBottom();
             for (int i = 0; i < getChildCount(); i++) {
