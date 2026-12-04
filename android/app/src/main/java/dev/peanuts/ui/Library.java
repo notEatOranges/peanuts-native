@@ -2033,16 +2033,12 @@ public final class Library {
     // ---- The split's pane: it shows whole in one screen (tile, name, state, play time, the buttons), so its art gives way when the window is short ----
     private static final int PANE_MIN = 150;          // the smallest the art goes before the window is simply too short to honour this
     private int paneSide = PANE;                      // the side this render gives the pane's art, in dp (the last fit)
-    private int paneFitFor = -1;                      // the height the last fit was made for; a rebuild at another height fits again from PANE
 
     /**
-     * The pane's art side: {@link #PANE}, less whatever the rest of the pane needs to stay inside the window. This is the first guess; {@link #fitPane}
-     * measures the built pane and takes off any overhang it finds, which is what actually guarantees the owner's rule ("右边展示选中区域就应该是尽可能一屏内
-     * 展示全 不能滑动 不会被遮挡").
+     * The pane's art side: {@link #PANE}, less whatever {@link #fitPane} measured as the rest of the pane not fitting in the window. That measurement is
+     * what actually guarantees the owner's rule ("右边展示选中区域就应该是尽可能一屏内 展示全 不能滑动 不会被遮挡").
      */
     private int paneSide() {
-        int h = heightDp();
-        if (paneFitFor != h) { paneFitFor = h; paneSide = PANE; }
         return paneSide;
     }
 
@@ -2077,6 +2073,9 @@ public final class Library {
     /** Split: a row in the box with the grid's column at the left and the pane at the right; grid() fills the column */
     private void splitStart() {
         if (!split) return;
+        // A fresh split starts from the full-size art and measures again: a pane the last render shrank for a short window must not stay small after a
+        // rotation back to a taller one at the same screenHeightDp reading (a fold, a dock, a same-height rotation).
+        paneSide = PANE;
         LinearLayout row = PUi.row(a);
         // The two columns stand at the row's top: with many games the left column is taller than the window, and PUi.row's CENTER_VERTICAL centered the
         // pane in the whole height of the list, so the chosen game showed up halfway down the page and Play was a scroll away. Each column keeps its own
