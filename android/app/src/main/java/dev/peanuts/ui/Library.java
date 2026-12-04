@@ -1344,8 +1344,7 @@ public final class Library {
                 default: noProfile++; if (shown) np.add(r);
             }
         }
-        boolean[] chipsOn = HomeFilters.chips(building, ready, toBuild, noProfile);
-        android.util.Log.i("peanuts", "chips all=" + all + " ready=" + ready + " toBuild=" + toBuild + " noProfile=" + noProfile + " building=" + building + " on=" + java.util.Arrays.toString(chipsOn) + " rows=" + rows.size());   // no "Build needed 0", and no "All 12" beside "Ready 12"
+        boolean[] chipsOn = HomeFilters.chips(building, ready, toBuild, noProfile);   // no "Build needed 0", and no "All 12" beside "Ready 12"
         stateCounts = new int[] {ready, toBuild, noProfile};
         filter = HomeFilters.shown(filter, chipsOn);   // a chosen filter whose last game left it goes back to All, as Building does
         Collections.sort(bl, (x, y) -> Integer.compare(buildRank(x), buildRank(y)));   // upstream's Prepare first, like its card, then the build, the queue in its order, what stopped
