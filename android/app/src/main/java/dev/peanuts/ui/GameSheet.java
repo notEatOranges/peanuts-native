@@ -2,6 +2,7 @@ package dev.peanuts.ui;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -385,6 +386,7 @@ public final class GameSheet {
     private void render() {
         box.removeAllViews();
         explains.clear();
+        cardsRow.clear();
         liveStep = livePct = liveLeft = liveOf = null;
         liveBar = null;
         liveGoOn = null;
@@ -660,7 +662,11 @@ public final class GameSheet {
 
     private void files(long[] without, boolean building) {
         section("游戏文件");
-        boolean wide = GamePage.wide(a);
+        // Three cards side by side only where there is width for three: a 600 dp window held upright (a phone at 1080 px is 600 dp wide) has
+        // 600 dp for the whole page, so each card got ~114 dp and its words broke to "找到 55 / 个" and "[XCI][v1.0.6][0100 / 9CC00C97C0001…"
+        // (owner 2026-12-05). Upright keeps the list, which fileCard(false, …) already draws.
+        boolean wide = GamePage.wide(a)
+                && a.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         LinearLayout row = null;
         if (wide) {
             row = PUi.row(a);
@@ -759,6 +765,7 @@ public final class GameSheet {
             r.addView(rm, PUi.wrap());
             PUi.add(box, r, 4);
         }
+        if (row != null) equalHeights(row);
     }
 
     // ---- What goes in (issue #867) ----
@@ -880,13 +887,43 @@ public final class GameSheet {
         refresh();
     }
 
+    /** The three cards of the wide page's game files row, for equalHeights (they are added before their words grow) */
+    private final List<View> cardsRow = new ArrayList<>();
+
     /** A card into the wide row (three of the same width) or a row into the narrow list */
     private void place(LinearLayout row, LinearLayout list, View v, int at) {
         if (row != null) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            // WRAP_CONTENT, not MATCH_PARENT: the row sits in a ScrollView with no set height, so MATCH_PARENT measured the cards to the whole
+            // visible area and left a card's own words at its top over ~2/3 of empty card (owner 2026-12-05, 1724x1080 and 1080x1724).
+            // The three get the same height in equalHeights once their words are in.
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
             if (at > 0) lp.setMarginStart(PUi.dp(a, 8));
             row.addView(v, lp);
+            cardsRow.add(v);
         } else list.addView(v);
+    }
+
+    /** The cards of the wide row as tall as the tallest: one card holds more lines than another (the update's file name, the DLC's), and a card with
+     *  its action at the bottom has to keep it on the same line as the others. The card's own spacer (weight 1) then holds that action at the bottom.
+     *  Runs once the row has been laid out, because only then is a card's own height known; a fixed height, never match_parent, which in this
+     *  ScrollView means the whole visible area. */
+    private void equalHeights(LinearLayout row) {
+        if (cardsRow.size() < 2) return;
+        final android.view.ViewTreeObserver.OnGlobalLayoutListener[] once = new android.view.ViewTreeObserver.OnGlobalLayoutListener[1];
+        once[0] = () -> {
+            int tallest = 0;
+            for (View c : cardsRow) tallest = Math.max(tallest, c.getHeight());
+            if (tallest <= 0) return;   // not measured yet: the next layout tells
+            android.view.ViewTreeObserver vto = row.getViewTreeObserver();
+            if (vto.isAlive()) vto.removeOnGlobalLayoutListener(once[0]);
+            for (View c : cardsRow) {
+                ViewGroup.LayoutParams lp = c.getLayoutParams();
+                if (lp == null || lp.height == tallest) continue;
+                lp.height = tallest;
+                c.setLayoutParams(lp);
+            }
+        };
+        row.getViewTreeObserver().addOnGlobalLayoutListener(once[0]);
     }
 
     /**

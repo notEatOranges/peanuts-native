@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 构建页「游戏文件」三卡被撑满整屏 + 竖屏强排三列（2026-12-05）
+
+### 改了什么
+`android/app/src/main/java/dev/peanuts/ui/GameSheet.java`，三处：
+1. **`place()`（原第 886 行）**：卡片 `LayoutParams` 高度 `MATCH_PARENT` → `WRAP_CONTENT`。原写法在无固定高度的 ScrollView 里把卡片量到「整个可视区」，导致卡内文字全挤在顶部、下方留 677px（横屏）/1374px（竖屏）空白。
+2. **新增 `cardsRow` 字段 + `equalHeights(row)`**：三卡改为自然贴合内容后，用 `OnGlobalLayoutListener` 在实测出高度后把三卡统一设为最高那张的高度（`applyLayout` 期间只设一次并移除监听；`render()` 里 `cardsRow.clear()` 防止重复累积）。这样「更新」「DLC」卡底部的动作按钮仍能与「本体」卡对齐——卡片内部原有的 `spacer(weight 1)` 会把动作顶到底部。
+3. **`files()` 的 `wide` 判断**：`GamePage.wide(a)` → `GamePage.wide(a) && orientation == ORIENTATION_LANDSCAPE`。1080px 屏竖屏恰好 600dp，等于 `GamePage.WIDE_DP` 阈值，原来竖屏也走三列，每列仅 ~114dp：文案被折成「找到 55 / 个」、DLC 文件名被切成 `[XCI][v1.0.6][0100 / 9CC00C97C0001…`。竖屏改走已有的 `fileCard(false, …)` 列表式分支（每卡一行）。
+
+### 为什么
+用户发来 1724×1080 与 1080×1724 两张截图，原话「这样式很明显是有问题的」。像素测量确认：卡片上边 y≈180、下边 y≈1022（高 842px），但最后一行文字在 y≈345，卡内空白约 677px；竖屏卡宽仅 199–202px 且三列强排。根因即上述 MATCH_PARENT 与纯宽度阈值。
+
+### 影响面
+- 横屏：卡片高度贴合内容，三卡等高，动作按钮底部对齐。
+- 竖屏：回到列表式布局，文案不再折行/截断。
+- 仅影响 Build 区的「游戏文件」这一块，其余卡片与页面其余区域不动。
+- **未做真机/模拟器渲染验证**：本会话无法出图。已完成 `javac -cp android.jar` 语法与符号检查——报错全部来自 `R`/`BuildConfig`/第三方 jar 等 Gradle 生成物缺失（共约 800 条，均非本次改动引入），改动区域零报错。需打包上机复验。
+
 ## 版本号根治：仓库内计数器作双机唯一真源（2026-12-04）
 
 ### 改了什么
