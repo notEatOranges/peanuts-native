@@ -81,20 +81,6 @@ final class Native {
     /** What each control holds now (DM_BTN_* bits) and the sticks (lx, ly, rx, ry; -1..1, y up). */
     static native void touchControlsState(long[] pressed, float[] stick);
 
-    // PEANUTS(upstream-candidate) begin: the sticks' feel and the auto run (TouchControls' settings, live; no-ops on an older host)
-    /** The sticks' output multiplier (left, right; 1 = as the touch sits, at most 3), the in-game panel's sensitivity rows. */
-    static native void touchSens(float left, float right);
-
-    /** The auto run: on, sprint mode (holds B as well, the game's dash), and the release deflection (0.3..1, straight up or close to it) that latches it. */
-    static native void touchAutorun(boolean on, boolean sprint, float thresh);
-
-    /** Whether the auto run is latched now (the left stick sits locked at full tilt up), for its badge over the controls. */
-    static native boolean touchAutorunState();
-
-    /** The auto run's latch drops now (the sprint timer: the touch layer cannot see the stamina wheel, the launcher counts the time). */
-    static native void touchAutorunCancel();
-    // PEANUTS(upstream-candidate) end
-
     /** One sample of a gamepad's own accelerometer (m/s², Android's specific force) and gyroscope (rad/s), PadMotion: the player's six-axis sensor. False: the host takes none (DM_MOTION=0 / DM_PAD_MOTION=0, or no such entry point). */
     static native boolean padMotion(int device, float ax, float ay, float az, float gx, float gy, float gz);
 

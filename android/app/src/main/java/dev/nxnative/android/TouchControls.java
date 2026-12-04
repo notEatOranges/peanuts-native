@@ -39,7 +39,7 @@ final class TouchControls extends View {
     private static final int BUTTON = 0, STICK = 1, DPAD = 2, STICK_DYNAMIC = 3, MAX = 24;   // input_map.h NXT_*, NXT_MAX
     private static final int SHAPE_ROUND = 0, SHAPE_SHOULDER = 1;
 
-    private boolean input;   // the host takes touches (nxhost_input_touch); not final: a field-initializer lambda (arCancel) may not read a blank final
+    private final boolean input;   // the host takes touches (nxhost_input_touch)
     private SharedPreferences prefs() { return Prefs.open(getContext(), "touch_controls"); }   // read again when the other process wrote it (Prefs.open)
     private boolean available;     // the host takes a layout (nxhost_touch_controls_set): the controls can be drawn
     private boolean shown = true, gamepad;
@@ -47,16 +47,6 @@ final class TouchControls extends View {
     private int mode = MODE_AUTO;   // the "虚拟按键" setting (setMode)
     private float opacity, scale;
     private boolean haptics;
-
-    // PEANUTS(upstream-candidate) begin: the sticks' feel, the auto run and the macro buttons (kept in "touch_controls", live through relayout)
-    private float sensL = 1f, sensR = 1.5f;        // the sticks' output multipliers; the camera's is lifted by default (拖到一半就满速)
-    private float grabMul = 1.4f;                  // a stick's grab radius in radii (the editor draws it dashed: 感应区 / 视角区)
-    private float arThresh = 0.9f, arTime = 6.5f;  // the auto run: the release deflection that latches it; the sprint hold (≈ one full stamina wheel — the touch layer cannot see the wheel)
-    private boolean arOn = true, arSprint;         // the auto run: on; sprint mode holds B as well
-    private static final String[] MACRO_KEY = {"macroParry", "macroBack", "macroSide"};
-    private final boolean[] macro = new boolean[3];   // 一键盾反 ZL→A · 一键后闪 ZL→B · 一键侧闪 ZL→X, off by default
-    private boolean autorun;                       // latched now (the host says; the badge over the left stick)
-    // PEANUTS(upstream-candidate) end
 
     // The layout in pixels, as the host has it
     private int n;
@@ -77,8 +67,6 @@ final class TouchControls extends View {
     private float tapX, tapY;
     private static final long TAP_MS = 280;   // longer than this, or a drag further than TAP_SLOP, and it was a press, not a tap
     private final String[] label = new String[MAX];
-    private final float[] dx = new float[MAX], dy = new float[MAX], csc = new float[MAX];   // PEANUTS: each control's own nudge (the editor's arrows) and size; units, and a multiplier
-    private final boolean[] isMacro = new boolean[MAX];   // PEANUTS: the macro buttons fire from the launcher, no touch of theirs reaches the host
     private float tx, ty, tr;      // the show / hide button
     private float picX, picY, picW = 1, picH = 1;   // the game's picture in the view, normalized
 
@@ -103,8 +91,7 @@ final class TouchControls extends View {
         layout(getWidth(), getHeight()); invalidate();
     }
     private final RectF[] gbox = new RectF[GROUPS];
-    // The layout editor (startEditLayout), PEANUTS: 王者/吃鸡式 — a tap selects a control, dragging moves it (or, with 成组 on, its whole group), the bottom bar's arrows
-    // take the fine steps (a unit is about 2.5 px on the Y700, held they repeat), a pinch scales the group; the toolbar sits at the bottom, where an 8.8" thumb reaches
+    // The layout editor (startEditLayout): touches move the groups and the picture instead of going to the host
     private boolean editing;
     private int dragG = -1, dragId = -1, pinchId = -1;   // dragG: a group, GROUPS for the picture
     private float lastX, lastY, pinchD0, pinchS0;
@@ -115,7 +102,6 @@ final class TouchControls extends View {
     private final float[] sticks = new float[4];
     private int toggleId = -1;
     private boolean toggleLong;
-    private int macroId = -1;   // PEANUTS: the finger on a macro button, if any
     private final Runnable longPress = () -> { toggleLong = true; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); settings(); };
 
     // ---- PEANUTS(touch-game): the phone-first layout ----
@@ -220,7 +206,6 @@ final class TouchControls extends View {
         runKeep = prefs().getFloat("run_keep", RUN_KEEP);
         lookFull = prefs().getFloat("look_full", LOOK_FULL);
         line.setStyle(Paint.Style.STROKE);
-        dash.setStyle(Paint.Style.STROKE);
         text.setTextAlign(Paint.Align.CENTER);
         text.setFakeBoldText(true);
         setHapticFeedbackEnabled(true);
@@ -292,9 +277,7 @@ final class TouchControls extends View {
     }
 
     // ---- Layout: in units of 1/135 inch, scaled by the user's size, anchored to the screen's sides and its bottom, so the controls sit in the letterbox bars as far as they fit ----
-    private int add(int k, long b, int s, int sh, float x, float y, float rad, String lb) { return add(k, b, s, sh, x, y, rad, lb, false); }
-
-    private int add(int k, long b, int s, int sh, float x, float y, float rad, String lb, boolean mac) {
+    private int add(int k, long b, int s, int sh, float x, float y, float rad, String lb) {
         if (n >= MAX) return -1;
         kind[n] = k; buttons[n] = b; stick[n] = s; shape[n] = sh; cx[n] = x; cy[n] = y; r[n] = rad; label[n] = lb;
         layoutX[n] = x; layoutY[n] = y;
@@ -412,6 +395,8 @@ final class TouchControls extends View {
         add(BUTTON, L, 0, SHAPE_SHOULDER, m + 3 * rSh + 10 * d, shY, rSh, "L");
         add(BUTTON, ZR, 0, SHAPE_SHOULDER, w - m - rSh, shY, rSh, "ZR");
         add(BUTTON, R, 0, SHAPE_SHOULDER, w - m - 3 * rSh - 10 * d, shY, rSh, "R");
+        add(BUTTON, MINUS, 0, SHAPE_ROUND, m + 4 * rSh + 22 * d + rSmall, shY, rSmall, "−");
+        add(BUTTON, PLUS, 0, SHAPE_ROUND, w - m - 4 * rSh - 22 * d - rSmall, shY, rSmall, "+");
         // Left: the stick high, the D-pad low, centred in the bar when it is wide enough
         float top = shY + rSh + 10 * d;
         float lx = Math.max(m + rStick, bar / 2), ly = Math.max(y0 + bh * 0.45f, top + rStick);
@@ -429,17 +414,6 @@ final class TouchControls extends View {
         add(STICK, 0, 1, SHAPE_ROUND, rx, ry, rRight, "");
         float diagR = (rRight + rClick + 6 * d) * 0.7071f;
         add(BUTTON, RS, 0, SHAPE_ROUND, rx - diagR, ry - diagR, rClick, "R3");
-        // PEANUTS: − 在 D-pad 正上方、+ 在右摇杆正上方 — they used to sit in the shoulders' row with L / R, out of an 8.8" tablet thumb's reach
-        float dpx = Math.max(m + rPad, bar / 2), dpy = h - m - rPad;
-        add(BUTTON, MINUS, 0, SHAPE_ROUND, dpx, dpy - rPad - rSmall - 6 * d, rSmall, "−");
-        add(BUTTON, PLUS, 0, SHAPE_ROUND, rx, ry - rRight - rSmall - 6 * d, rSmall, "+");
-        // PEANUTS: the macro buttons (面板里开，默认关), a row above the left stick
-        if (macro[0] || macro[1] || macro[2]) {
-            float rMac = 22 * d, myM = ly - rStick - rMac - 8 * d;
-            if (macro[0]) add(BUTTON, 0, 0, SHAPE_ROUND, lx - 2.4f * rMac, myM, rMac, "盾反", true);
-            if (macro[1]) add(BUTTON, 0, 0, SHAPE_ROUND, lx, myM, rMac, "后闪", true);
-            if (macro[2]) add(BUTTON, 0, 0, SHAPE_ROUND, lx + 2.4f * rMac, myM, rMac, "侧闪", true);
-        }
         // Push apart what still overlaps (a large size on a small screen): the later control moves towards the middle
         for (int pass = 0; pass < 4; pass++)
             for (int j = 0; j < n; j++)
@@ -450,18 +424,14 @@ final class TouchControls extends View {
                     cx[j] += cx[j] < w / 2f ? move : -move;
                 }
         groups(w, h, u);
-        // PEANUTS: each control's own nudge and size, over the group's transform
-        for (int i = 0; i < n; i++) { cx[i] += dx[i] * u; cy[i] += dy[i] * u; r[i] *= csc[i]; }
         tr = 10 * u; tx = w / 2f; ty = m + tr;   // small and faint (onDraw); its touch area is larger (onToggle)
-        // The host's units: centres normalized to the view, radii in units of its height; each control also carries its grab radius (sticks: 感应范围, the D-pad 1.3, the rest 1)
-        float[] f = new float[n * 7];
+        // The host's units: centres normalized to the view, radii in units of its height; a stick's grab ring is its own (input_map.c)
+        float[] f = new float[n * 6];
         for (int i = 0; i < n; i++) {
-            f[7 * i] = kind[i]; f[7 * i + 1] = buttons[i]; f[7 * i + 2] = stick[i];
-            f[7 * i + 3] = cx[i] / w; f[7 * i + 4] = cy[i] / h; f[7 * i + 5] = r[i] / h;
-            f[7 * i + 6] = kind[i] == STICK ? grabMul : kind[i] == DPAD ? 1.3f : 1f;
+            f[6 * i] = kind[i]; f[6 * i + 1] = buttons[i]; f[6 * i + 2] = stick[i];
+            f[6 * i + 3] = cx[i] / w; f[6 * i + 4] = cy[i] / h; f[6 * i + 5] = r[i] / h;
         }
         int kept = input ? Native.touchControlsSet(f) : -1;
-        if (input) { Native.touchSens(sensL, sensR); Native.touchAutorun(arOn, arSprint, arThresh); }   // PEANUTS: the sticks' feel and the auto run, live
         boolean was = available;
         available = kept == n;
         if (!available && was != available) Native.note("on-screen controls: this host takes no layout (" + kept + "): not drawn");
@@ -473,7 +443,6 @@ final class TouchControls extends View {
 
     // ---- The user's layout: groups moved and scaled, the picture placed, kept per screen shape ----
     private int groupOf(int i) {
-        if (isMacro[i]) return -1;   // PEANUTS: the macro buttons follow no group
         long b = buttons[i];
         if (kind[i] == STICK || kind[i] == STICK_DYNAMIC) return stick[i] == 0 ? 0 : 3;
         if (kind[i] == DPAD) return 1;
@@ -508,7 +477,6 @@ final class TouchControls extends View {
 
     private boolean custom() {
         for (int g = 0; g < GROUPS; g++) if (gdx[g] != 0 || gdy[g] != 0 || gsc[g] != 1) return true;
-        for (int i = 0; i < n; i++) if (dx[i] != 0 || dy[i] != 0 || csc[i] != 1) return true;   // PEANUTS
         return placeX != 0.5f || placeY != defY();
     }
 
@@ -521,20 +489,12 @@ final class TouchControls extends View {
         }
         String[] v = prefs().getString("picture@" + prof, "0.5 " + defY()).split(" ");
         try { placeX = Float.parseFloat(v[0]); placeY = Float.parseFloat(v[1]); } catch (RuntimeException e) { placeX = 0.5f; placeY = defY(); }
-        for (int i = 0; i < MAX; i++) {   // PEANUTS: each control's own nudge and size
-            String[] t = prefs().getString("ctl" + i + "@" + prof, "0 0 1").split(" ");
-            try { dx[i] = Float.parseFloat(t[0]); dy[i] = Float.parseFloat(t[1]); csc[i] = Float.parseFloat(t[2]); }
-            catch (RuntimeException e) { dx[i] = 0; dy[i] = 0; csc[i] = 1; }
-            if (!(csc[i] > 0)) csc[i] = 1;
-        }
     }
 
     private void saveLayout() {
         SharedPreferences.Editor e = prefs().edit();
         for (int g = 0; g < GROUPS; g++) e.putString("group" + g + "@" + prof, gdx[g] + " " + gdy[g] + " " + gsc[g]);
-        e.putString("picture@" + prof, placeX + " " + placeY);   // commit below: the game process may end right after (Stop)
-        for (int i = 0; i < n; i++) e.putString("ctl" + i + "@" + prof, dx[i] + " " + dy[i] + " " + csc[i]);   // PEANUTS
-        e.commit();
+        e.putString("picture@" + prof, placeX + " " + placeY).commit();   // commit: the game process may end right after (Stop)
     }
 
     private void relayout() { layout(getWidth(), getHeight()); }
@@ -560,24 +520,18 @@ final class TouchControls extends View {
         if (editing || prof == null) return;
         if (onEditStart != null) onEditStart.run();
         editing = true; shown = true; gamepad = false;
-        sel = -1; selGroup = false; heldBtn = -1; dragI = -1; dragG = -1; pinchId = -1;   // PEANUTS: nothing selected yet
-        undo.clear(); redo.clear();   // snapshots are in units of this screen shape only
-        preset = Math.max(0, Math.min(PRESET_NAMES.length - 1, prefs().getInt("preset", 0)));
-        snapGrid = prefs().getBoolean("snapGrid", true);
         Native.note("on-screen controls: the layout editor is open (screen " + prof + ")");
         apply();
     }
 
     private void endEditLayout() {
-        editing = false; dragG = -1; dragId = -1; dragI = -1; pinchId = -1; heldBtn = -1;
-        removeCallbacks(btnRepeat);
+        editing = false; dragG = -1; dragId = -1; pinchId = -1;
         saveLayout(); relayout();
         if (onEditEnd != null) onEditEnd.run();
     }
 
     private void resetLayout() {
         Arrays.fill(gdx, 0); Arrays.fill(gdy, 0); Arrays.fill(gsc, 1); placeX = 0.5f; placeY = defY();
-        Arrays.fill(dx, 0); Arrays.fill(dy, 0); Arrays.fill(csc, 1);   // PEANUTS
         relayout(); saveLayout();
     }
 
@@ -600,65 +554,55 @@ final class TouchControls extends View {
         box.addView(t); box.addView(rg);
     }
 
-    // ---- The editor's touches (PEANUTS): a toolbar button, a control (select it, maybe drag it) or the picture ----
+    // ---- The editor's touches ----
     private boolean editTouch(MotionEvent e) {
         int act = e.getActionMasked(), i = e.getActionIndex(), id = e.getPointerId(i);
         float x = e.getX(i), y = e.getY(i);
         switch (act) {
             case MotionEvent.ACTION_DOWN: {
-                removeCallbacks(btnRepeat); heldBtn = -1;
-                int b = btnAt(x, y);
-                if (b >= 0) { heldBtn = b; if (b >= B_NW) pushUndo(); tapButton(b); if (b >= B_NW) postDelayed(btnRepeat, 350); return true; }   // the arrows repeat while held
-                dragI = -1; dragG = -1; moved = false;
-                int k = controlAt(x, y);
-                if (k >= 0) { if (sel != k) { sel = k; selGroup = false; } dragI = k; pushUndo(); }
-                else if (x >= picX * getWidth() && x <= (picX + picW) * getWidth() && y >= picY * getHeight() && y <= (picY + picH) * getHeight()) { dragG = GROUPS; pushUndo(); }
-                else { sel = -1; selGroup = false; }   // a tap on nothing: deselect
-                dragId = id; downX = lastX = x; downY = lastY = y;
+                for (int k = 0; k < tool.length; k++) if (tool[k] != null && tool[k].contains(x, y)) { toolTap(k); return true; }
+                dragG = -1;
+                float pad = 10 * unit();
+                for (int g = 0; g < GROUPS; g++)
+                    if (gbox[g] != null && x >= gbox[g].left - pad && x <= gbox[g].right + pad && y >= gbox[g].top - pad && y <= gbox[g].bottom + pad) { dragG = g; break; }
+                if (dragG < 0 && x >= picX * getWidth() && x <= (picX + picW) * getWidth() && y >= picY * getHeight() && y <= (picY + picH) * getHeight()) dragG = GROUPS;
+                dragId = id; lastX = x; lastY = y;
                 invalidate();
                 return true;
             }
             case MotionEvent.ACTION_POINTER_DOWN:
-                if (pinchId < 0) {
-                    int g = pinchGroup(), j = e.findPointerIndex(dragId);
-                    if (g >= 0 && j >= 0) { pinchId = id; pinchD0 = (float) Math.hypot(x - e.getX(j), y - e.getY(j)); pinchS0 = gsc[g]; }
+                if (dragG >= 0 && dragG < GROUPS && pinchId < 0) {
+                    int j = e.findPointerIndex(dragId);
+                    if (j < 0) return true;
+                    pinchId = id; pinchD0 = (float) Math.hypot(x - e.getX(j), y - e.getY(j)); pinchS0 = gsc[dragG];
                 }
                 return true;
             case MotionEvent.ACTION_MOVE: {
-                if (heldBtn >= 0) return true;   // a toolbar button: btnRepeat does the stepping
                 int j = e.findPointerIndex(dragId);
-                if (j < 0) return true;
+                if (dragG < 0 || j < 0) return true;
                 float mx = e.getX(j), my = e.getY(j), u = unit();
                 if (pinchId >= 0) {
-                    int q = e.findPointerIndex(pinchId), g = pinchGroup();
-                    if (q >= 0 && pinchD0 > 0 && g >= 0) gsc[g] = Math.max(0.5f, Math.min(2f, pinchS0 * (float) Math.hypot(mx - e.getX(q), my - e.getY(q)) / pinchD0));
-                } else if (dragI >= 0) {
-                    if (!moved) { if (Math.hypot(mx - downX, my - downY) > 3 * u) { moved = true; lastX = mx; lastY = my; } }
-                    else {
-                        int g = groupOf(dragI);
-                        if (selGroup && g >= 0) { gdx[g] += (mx - lastX) / u; gdy[g] += (my - lastY) / u; }   // 成组：整组一起走
-                        else { dx[dragI] += (mx - lastX) / u; dy[dragI] += (my - lastY) / u; }
-                        lastX = mx; lastY = my;
-                    }
-                } else if (dragG == GROUPS) {
+                    int q = e.findPointerIndex(pinchId);
+                    if (q >= 0 && pinchD0 > 0) gsc[dragG] = Math.max(0.5f, Math.min(2f, pinchS0 * (float) Math.hypot(mx - e.getX(q), my - e.getY(q)) / pinchD0));
+                } else if (dragG < GROUPS) {
+                    gdx[dragG] += (mx - lastX) / u; gdy[dragG] += (my - lastY) / u;
+                } else {
                     float fx = getWidth() * (1 - picW), fy = getHeight() * (1 - picH);
                     if (fx > 1) placeX = snap(placeX + (mx - lastX) / fx);
                     if (fy > 1) placeY = snap(placeY + (my - lastY) / fy);
-                    lastX = mx; lastY = my;
                 }
+                lastX = mx; lastY = my;
                 relayout();
                 return true;
             }
             case MotionEvent.ACTION_POINTER_UP:
                 if (id == pinchId) pinchId = -1;
-                else if (id == dragId) { dragI = -1; dragG = -1; pinchId = -1; }
+                else if (id == dragId) { dragG = -1; dragId = -1; pinchId = -1; }
                 return true;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                if (heldBtn >= 0) { heldBtn = -1; removeCallbacks(btnRepeat); return true; }
                 if (dragG == GROUPS) { placeX = snapEnd(placeX); placeY = snapEnd(placeY); relayout(); }
-                if (dragI >= 0 || dragG == GROUPS) settle();   // 网格吸附: the drag's landing spot onto the 8-unit grid
-                dragI = -1; dragG = -1; dragId = -1; pinchId = -1;
+                dragG = -1; dragId = -1; pinchId = -1;
                 saveLayout(); invalidate();
                 return true;
             default:
@@ -666,150 +610,19 @@ final class TouchControls extends View {
         }
     }
 
-    /** The control under a point (the nearest centre within its reach), -1: none */
-    private int controlAt(float x, float y) {
-        int best = -1; float bd = Float.MAX_VALUE;
-        for (int i = 0; i < n; i++) {
-            float ddx = x - cx[i], ddy = y - cy[i], d = (float) Math.hypot(ddx, ddy), reach = Math.max(r[i] * 1.15f, 20 * unit());
-            if (d <= reach && d / r[i] < bd) { best = i; bd = d / r[i]; }
-        }
-        return best;
-    }
-
-    /** The group the pinch scales: the dragged control's own (a lone button still scales with its group), -1 when nothing is being dragged or the control is a macro's */
-    private int pinchGroup() { return dragI >= 0 ? groupOf(dragI) : -1; }
-
-    private int btnAt(float x, float y) {
-        for (int k = 0; k < B_BTNS; k++) if (btnShow[k] && btnRect[k] != null && btnRect[k].contains(x, y)) return k;
-        return -1;
-    }
-
-    private void tapButton(int b) {
-        if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        if (b >= B_NW) { nudge(b); invalidate(); return; }   // the arrows push undo once, at the press (held repeats then undo as one step)
-        switch (b) {
-            case B_RESET_SEL:
-                if (sel >= 0) {
-                    pushUndo();
-                    int g = groupOf(sel);
-                    if (selGroup && g >= 0) { gdx[g] = 0; gdy[g] = 0; gsc[g] = 1; }
-                    else { dx[sel] = 0; dy[sel] = 0; csc[sel] = 1; }
-                    relayout();
-                }
-                break;
-            case B_SIZE_MINUS:
-            case B_SIZE_PLUS: {
-                if (sel >= 0) {
-                    pushUndo();
-                    float k = b == B_SIZE_PLUS ? 1.05f : 1 / 1.05f;
-                    int g = groupOf(sel);
-                    if (selGroup && g >= 0) gsc[g] = Math.max(0.5f, Math.min(2f, gsc[g] * k));
-                    else csc[sel] = Math.max(0.5f, Math.min(2f, csc[sel] * k));
-                    relayout();
-                }
-                break;
-            }
-            case B_GROUP: if (sel >= 0) selGroup = !selGroup; break;
-            case B_RESET_ALL: pushUndo(); resetLayout(); sel = -1; selGroup = false; break;
-            case B_UNDO: doUndo(); break;
-            case B_REDO: doRedo(); break;
-            case B_PRESET: preset = (preset + 1) % PRESET_NAMES.length; applyPreset(preset); break;
-            case B_SNAP: snapGrid = !snapGrid; prefs().edit().putBoolean("snapGrid", snapGrid).commit(); if (snapGrid) settle(); invalidate(); break;
-            case B_TOP: case B_CENTRE: case B_BOTTOM:
-                pushUndo();
-                placeY = (b - B_TOP) * 0.5f; relayout(); saveLayout();
-                break;
-            case B_DONE:
-                endEditLayout();
-                Native.note("on-screen controls: layout kept for screen " + prof + (custom() ? "" : " (the automatic one)"));
-                break;
-        }
-        invalidate();
-    }
-
-    /** The preset cycling in the toolbar (预设): 0 the automatic layout, 1 紧凑 (smaller, out towards the edges), 2 舒适 (bigger, a little inward) */
-    private static final String[] PRESET_NAMES = {"默认", "紧凑", "舒适"};
-    private int preset;
-    private boolean snapGrid;
-
-    /** 撤销/重做: whole-layout snapshots taken before each editing step (drag start, arrow press, size±, preset, reset) */
-    private static final int UNDO_MAX = 40;
-    private static final class Snap {
-        final float[] gdx, gdy, gsc, dx, dy, csc, place = new float[2];
-        Snap(TouchControls v) {
-            gdx = v.gdx.clone(); gdy = v.gdy.clone(); gsc = v.gsc.clone();
-            dx = v.dx.clone(); dy = v.dy.clone(); csc = v.csc.clone();
-            place[0] = v.placeX; place[1] = v.placeY;
-        }
-        void restore(TouchControls v) {
-            System.arraycopy(gdx, 0, v.gdx, 0, gdx.length); System.arraycopy(gdy, 0, v.gdy, 0, gdy.length);
-            System.arraycopy(gsc, 0, v.gsc, 0, gsc.length); System.arraycopy(dx, 0, v.dx, 0, dx.length);
-            System.arraycopy(dy, 0, v.dy, 0, dy.length); System.arraycopy(csc, 0, v.csc, 0, csc.length);
-            v.placeX = place[0]; v.placeY = place[1];
-        }
-    }
-    private final java.util.ArrayDeque<Snap> undo = new java.util.ArrayDeque<>();
-    private final java.util.ArrayDeque<Snap> redo = new java.util.ArrayDeque<>();
-    private void pushUndo() {
-        undo.push(new Snap(this));
-        if (undo.size() > UNDO_MAX) undo.removeLast();
-        redo.clear();
-    }
-    private void doUndo() {
-        if (undo.isEmpty()) return;
-        redo.push(new Snap(this));
-        undo.pop().restore(this);
-        relayout(); invalidate();
-    }
-    private void doRedo() {
-        if (redo.isEmpty()) return;
-        undo.push(new Snap(this));
-        redo.pop().restore(this);
-        relayout(); invalidate();
-    }
-
-    private void applyPreset(int p) {
-        pushUndo();
-        Arrays.fill(gdx, 0); Arrays.fill(gdy, 0); Arrays.fill(gsc, 1);
-        if (p == 1 || p == 2) {
-            float sc = p == 1 ? 0.9f : 1.12f, out = p == 1 ? 12 : -7, up = p == 1 ? 8 : -5;   // units: sideways towards the nearer edge, the thumb band up / down a little
-            for (int i = 0; i < n; i++) {
-                int g = groupOf(i);
-                if (g < 0 || g == 4) continue;   // the macro buttons follow no group; the shoulders' row is fine as it is
-                float side = cx[i] < getWidth() / 2f ? -1 : 1;
-                gdx[g] = side * out; gsc[g] = sc;
-                if (g == 0 || g == 1) gdy[g] = -up;   // the left column: a touch up off the very edge
-                else if (g == 2 || g == 3) gdy[g] = up;   // the right column: down, away from the shoulders
-            }
-        }
-        preset = p; prefs().edit().putInt("preset", p).commit();
-        relayout(); saveLayout();
-        Native.note("on-screen controls: preset " + PRESET_NAMES[p]);
-    }
-
-    /** 网格吸附 on: pull a control's own nudge (or its group's) onto the 8-unit grid after a drag, so the arrows' 4-unit steps line up with it */
-    private void settle() {
-        if (!snapGrid) return;
-        for (int g = 0; g < GROUPS; g++) { gdx[g] = Math.round(gdx[g] / 8f) * 8f; gdy[g] = Math.round(gdy[g] / 8f) * 8f; }
-        for (int i = 0; i < n; i++) { dx[i] = Math.round(dx[i] / 8f) * 8f; dy[i] = Math.round(dy[i] / 8f) * 8f; }
-    }
-
-    /** One fine step of the arrows: 4 units (≈ 10 px on the Y700; held, the repeats are 30 ms apart), 单独 moves the control, 成组 moves its whole group */
-    private void nudge(int b) {
-        if (sel < 0) return;
-        float gx = b == B_E || b == B_NE || b == B_SE ? 4 : b == B_W || b == B_NW || b == B_SW ? -4 : 0;
-        float gy = b == B_S || b == B_SE || b == B_SW ? 4 : b == B_N || b == B_NE || b == B_NW ? -4 : 0;
-        int g = groupOf(sel);
-        if (selGroup && g >= 0) { gdx[g] += gx; gdy[g] += gy; }
-        else { dx[sel] += gx; dy[sel] += gy; }
-        relayout();
-    }
-
     // The picture's position: free while dragged (clamped), pulled to the top, the centre and the bottom near them
     private static float snap(float v) { return Math.max(0, Math.min(1, v)); }
     private static float snapEnd(float v) {
         for (float t : new float[] {0, 0.5f, 1}) if (Math.abs(v - t) < 0.06f) return t;
         return v;
+    }
+
+    private void toolTap(int k) {
+        if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        if (k <= 2) { placeY = k * 0.5f; relayout(); saveLayout(); }
+        else if (k == 3) resetLayout();
+        else { endEditLayout(); Native.note("on-screen controls: layout kept for screen " + prof + (custom() ? "" : " (the automatic one)")); }
+        invalidate();
     }
 
     // ---- Touches: the show / hide button is the launcher's; every other pointer goes to the host ----
@@ -898,10 +711,6 @@ final class TouchControls extends View {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN: {
                 int i = e.getActionIndex(), id = e.getPointerId(i);
-                if (macroId < 0 && active()) {   // PEANUTS: the macro buttons first (盾反 etc.)
-                    int m = macroAt(e.getX(i), e.getY(i));
-                    if (m >= 0) { macroId = id; fireMacro(m); return true; }
-                }
                 if (toggleId < 0 && onToggle(e.getX(i), e.getY(i))) {
                     toggleId = id; toggleLong = false;
                     postDelayed(longPress, 600);
@@ -912,12 +721,11 @@ final class TouchControls extends View {
                 break;
             }
             case MotionEvent.ACTION_MOVE:
-                for (int i = 0; i < e.getPointerCount(); i++) if (e.getPointerId(i) != toggleId && e.getPointerId(i) != macroId) send(act, e.getPointerId(i), e.getX(i), e.getY(i));
+                for (int i = 0; i < e.getPointerCount(); i++) if (e.getPointerId(i) != toggleId) send(act, e.getPointerId(i), e.getX(i), e.getY(i));
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_POINTER_UP: {
                 int i = e.getActionIndex(), id = e.getPointerId(i);
-                if (id == macroId) { macroId = -1; return true; }   // PEANUTS: the macro finishes on its own timers
                 if (id == toggleId) {
                     toggleId = -1;
                     removeCallbacks(longPress);
@@ -928,7 +736,7 @@ final class TouchControls extends View {
                 break;
             }
             case MotionEvent.ACTION_CANCEL:
-                toggleId = -1; macroId = -1;
+                toggleId = -1;
                 removeCallbacks(longPress);
                 send(act, 0, 0, 0);
                 lookId = -1;
@@ -963,44 +771,8 @@ final class TouchControls extends View {
             if ((pressed[i] & ~prev[i]) != 0) tick = true;
             prev[i] = pressed[i];
         }
-        // PEANUTS: the auto run's badge; in sprint mode the launcher itself counts the hold time (the touch layer cannot see the stamina wheel, so this is the
-        // nearest thing to 解除于气喘: the lock drops when the time — one full wheel's worth of sprint — is up)
-        boolean ar = Native.touchAutorunState();
-        if (ar != autorun) {
-            autorun = ar; changed = true;
-            removeCallbacks(arCancel);
-            if (ar && arSprint && arTime > 0) postDelayed(arCancel, Math.round(arTime * 1000f));
-            if (ar && haptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-        }
         if (tick && haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
         if (changed) invalidate();
-    }
-
-    /** The sprint timer: the latch drops on its own when the time is up */
-    private final Runnable arCancel = () -> {
-        if (input) Native.touchAutorunCancel();
-        if (autorun) { autorun = false; invalidate(); }
-    };
-
-    // ---- PEANUTS: the macro buttons (一键盾反 ZL→A, 一键后闪 ZL→B, 一键侧闪 ZL→X): synthesized touches, the timing of a quick shield-then-act ----
-    private int macroAt(float x, float y) {
-        for (int i = 0; i < n; i++)
-            if (isMacro[i]) { float ddx = x - cx[i], ddy = y - cy[i]; if (ddx * ddx + ddy * ddy <= r[i] * r[i]) return i; }
-        return -1;
-    }
-
-    private int controlOfButton(long b) { for (int i = 0; i < n; i++) if (kind[i] == BUTTON && buttons[i] == b) return i; return -1; }
-
-    private void fireMacro(int m) {
-        if (!input || !active()) return;
-        int zl = controlOfButton(ZL), sec = controlOfButton(m == 0 ? A : m == 1 ? B : X);
-        if (zl < 0 || sec < 0) return;
-        if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        int z = 95, s = 96;   // synthesized fingers, ids no real pointer uses
-        float zx = cx[zl], zy = cy[zl], sx = cx[sec], sy = cy[sec];
-        send(MotionEvent.ACTION_DOWN, z, zx, zy);
-        postDelayed(() -> send(MotionEvent.ACTION_DOWN, s, sx, sy), 100);
-        postDelayed(() -> { send(MotionEvent.ACTION_UP, z, zx, zy); send(MotionEvent.ACTION_UP, s, sx, sy); poll(); }, 170);
     }
 
     // ---- Drawing ----
@@ -1050,7 +822,7 @@ final class TouchControls extends View {
         if (!available || !visible() && !editing) return;
         float dp = getResources().getDisplayMetrics().density;
         line.setStrokeWidth(Math.max(1.5f, 1.6f * dp));
-        if (editing) { drawEditor(c, dp); return; }   // drawEditor draws the controls too (PEANUTS)
+        if (editing) { drawControls(c); drawEditor(c, dp); return; }
         // The show / hide button (when it is on): a small pad outline, mostly transparent over the game, fainter still while the controls are hidden
         boolean on = active();
         if (button) {
@@ -1065,7 +837,6 @@ final class TouchControls extends View {
         }
         if (!on) return;
         drawControls(c);
-        drawAutorunBadge(c);   // PEANUTS
     }
 
     private void drawControls(Canvas c) {
@@ -1122,100 +893,30 @@ final class TouchControls extends View {
     private void drawEditor(Canvas c, float dp) {
         int w = getWidth(), h = getHeight();
         float u = unit();
-        // The sticks' grab rings: what a touch may land in to take the stick (the 感应范围 setting; the native side grabs by the same circle)
-        dash.setColor(Color.argb(150, 120, 200, 255));
-        dash.setStrokeWidth(Math.max(1.5f, 1.4f * dp));
-        dash.setPathEffect(new android.graphics.DashPathEffect(new float[] {7 * u, 6 * u}, 0));
-        for (int i = 0; i < n; i++)
-            if (kind[i] == STICK) {
-                c.drawCircle(cx[i], cy[i], r[i] * grabMul, dash);
-                text.setTextSize(11 * u); text.setColor(Color.argb(190, 120, 200, 255));
-                c.drawText(stick[i] == 0 ? "感应区" : "视角区", cx[i], cy[i] - r[i] * grabMul - 6 * u, text);
-            }
-        dash.setPathEffect(null);
-        drawControls(c);
-        // The picture's outline and the group frames
         line.setColor(Color.argb(200, 255, 210, 60));
         rect.set(picX * w, picY * h, (picX + picW) * w, (picY + picH) * h);
         if (dragG == GROUPS) { fill.setColor(Color.argb(50, 255, 210, 60)); c.drawRect(rect, fill); }
         c.drawRect(rect, line);
-        int selG = sel >= 0 ? groupOf(sel) : -1;
         for (int g = 0; g < GROUPS; g++) {
             if (gbox[g] == null) continue;
-            boolean on = selGroup && g == selG, drag = dragI >= 0 && groupOf(dragI) == g;
-            line.setColor(on || drag ? Color.argb(255, 255, 210, 60) : Color.argb(160, 255, 255, 255));
-            if (on) dash.setPathEffect(new android.graphics.DashPathEffect(new float[] {7 * u, 6 * u}, 0));
+            line.setColor(g == dragG ? Color.argb(255, 255, 210, 60) : Color.argb(160, 255, 255, 255));
             rect.set(gbox[g]); rect.inset(-4 * u, -4 * u);
-            if (on || drag) { fill.setColor(Color.argb(60, 255, 210, 60)); c.drawRoundRect(rect, 8 * u, 8 * u, fill); }
+            if (g == dragG) { fill.setColor(Color.argb(60, 255, 210, 60)); c.drawRoundRect(rect, 8 * u, 8 * u, fill); }
             c.drawRoundRect(rect, 8 * u, 8 * u, line);
-            if (on) dash.setPathEffect(null);
         }
-        if (sel >= 0) {   // the selection's ring
-            line.setColor(Color.argb(255, 255, 210, 60));
-            line.setStrokeWidth(Math.max(2.5f, 2.4f * dp));
-            c.drawCircle(cx[sel], cy[sel], r[sel] + 5 * u, line);
-            line.setStrokeWidth(Math.max(1.5f, 1.6f * dp));
+        float bw = 74 * u, bh = 34 * u, gap = 8 * u, x = (w - (TOOL.length * bw + (TOOL.length - 1) * gap)) / 2, y = 14 * u;
+        text.setTextSize(15 * u);
+        for (int k = 0; k < TOOL.length; k++, x += bw + gap) {
+            if (tool[k] == null) tool[k] = new RectF();
+            tool[k].set(x, y, x + bw, y + bh);
+            boolean cur = k <= 2 && Math.abs(placeY - k * 0.5f) < 0.01f;
+            fill.setColor(k == 4 ? Color.argb(230, 255, 210, 60) : cur ? Color.argb(230, 255, 255, 255) : Color.argb(200, 40, 40, 40));
+            c.drawRoundRect(tool[k], 8 * u, 8 * u, fill);
+            line.setColor(Color.argb(220, 255, 255, 255));
+            c.drawRoundRect(tool[k], 8 * u, 8 * u, line);
+            text.setColor(k == 4 || cur ? Color.BLACK : Color.WHITE);
+            c.drawText(TOOL[k], tool[k].centerX(), tool[k].centerY() - (text.descent() + text.ascent()) / 2, text);
         }
-        // ---- The toolbar, at the bottom (the old one sat at the top, out of an 8.8" thumb's reach) ----
-        float bs = 34 * u, az = 29 * u, gap = 8 * u, m = 12 * u;
-        float y2 = h - m - bs, y1 = y2 - gap - bs;
-        int[] row2 = {B_UNDO, B_REDO, B_PRESET, B_SNAP, B_RESET_ALL, B_TOP, B_CENTRE, B_BOTTOM, B_DONE};
-        float w2 = row2.length * bs + (row2.length - 1) * gap;
-        fill.setColor(Color.argb(150, 15, 15, 15));
-        rect.set(w / 2f - w2 / 2 - 10 * u, y2 - 8 * u, w / 2f + w2 / 2 + 10 * u, y2 + bs + 8 * u);
-        c.drawRoundRect(rect, 10 * u, 10 * u, fill);
-        float x = w / 2f - w2 / 2;
-        for (int k : row2) { setBtn(k, x, y2, bs); x += bs + gap; }
-        for (int k = B_RESET_SEL; k < B_BTNS; k++) btnShow[k] = false;
-        float topY = y2 - 8 * u;
-        if (sel >= 0) {
-            int[] row1 = {B_RESET_SEL, B_SIZE_MINUS, B_SIZE_PLUS, B_GROUP};
-            int[] arr = {B_NW, B_N, B_NE, B_W, B_E, B_SW, B_S, B_SE};
-            float w1 = row1.length * bs + 3 * gap + 26 * u + arr.length * az + 7 * 5 * u;
-            fill.setColor(Color.argb(150, 15, 15, 15));
-            rect.set(w / 2f - w1 / 2 - 10 * u, y1 - 8 * u, w / 2f + w1 / 2 + 10 * u, y1 + bs + 8 * u);
-            c.drawRoundRect(rect, 10 * u, 10 * u, fill);
-            x = w / 2f - w1 / 2;
-            for (int k : row1) { setBtn(k, x, y1, bs); x += bs + gap; }
-            x += 26 * u;
-            for (int k : arr) { setBtn(k, x, y1 + (bs - az) / 2f, az); x += az + 5 * u; }
-            topY = y1 - 8 * u;
-        }
-        for (int k = 0; k < B_BTNS; k++) {
-            if (!btnShow[k]) continue;
-            RectF r0 = btnRect[k];
-            boolean yellow = k == B_DONE || (k == B_GROUP && selGroup) || (k == B_SNAP && snapGrid)
-                    || (k >= B_TOP && k <= B_BOTTOM && Math.abs(placeY - (k - B_TOP) * 0.5f) < 0.01f);
-            boolean dim = (k == B_UNDO && undo.isEmpty()) || (k == B_REDO && redo.isEmpty());
-            fill.setColor(yellow ? Color.argb(230, 255, 210, 60) : Color.argb(200, 40, 40, 40));
-            c.drawRoundRect(r0, 8 * u, 8 * u, fill);
-            line.setColor(dim ? Color.argb(90, 255, 255, 255) : Color.argb(220, 255, 255, 255));
-            c.drawRoundRect(r0, 8 * u, 8 * u, line);
-            if (k >= B_NW) {   // the arrows: a triangle, no font glyph needed
-                fill.setColor(dim ? Color.argb(110, 255, 255, 255) : Color.WHITE);
-                drawArrow(c, r0.centerX(), r0.centerY(), r0.width() * 0.28f, ARROW_ANGLE[k - B_NW]);
-            } else {
-                text.setTextSize(14 * u);
-                text.setColor(yellow ? Color.BLACK : dim ? Color.argb(110, 255, 255, 255) : Color.WHITE);
-                c.drawText(BTN_LABEL[k], r0.centerX(), r0.centerY() - (text.descent() + text.ascent()) / 2, text);
-            }
-        }
-        // Overlapping controls (the automatic push-apart is off while a nudge moved one back over another): a red ring, not a block on saving
-        if (sel >= 0 || dragI >= 0) {
-            int g = dragI >= 0 ? groupOf(dragI) : selG;
-            for (int i = 0; i < n && g >= 0; i++) {
-                if (i == sel || i == dragI || groupOf(i) != g) continue;
-                int j = dragI >= 0 ? dragI : sel;
-                float ddx = cx[i] - cx[j], ddy = cy[i] - cy[j];
-                if (ddx * ddx + ddy * ddy < (r[i] + r[j]) * (r[i] + r[j])) {
-                    line.setColor(Color.argb(255, 255, 60, 60));
-                    line.setStrokeWidth(Math.max(2.5f, 2.4f * dp));
-                    c.drawCircle(cx[i], cy[i], r[i] + 5 * u, line);
-                    line.setStrokeWidth(Math.max(1.5f, 1.6f * dp));
-                }
-            }
-        }
-        // What is selected and what to do, above the panel
         text.setTextSize(13 * u);
         text.setColor(Color.argb(230, 255, 255, 255));
         String hint = dragG >= 0 && dragG < GROUPS ? GROUP_NAME[dragG] + "：拖动以移动，用第二根手指调整大小（" + Math.round(gsc[dragG] * 100) + " %)"
@@ -1426,65 +1127,6 @@ final class TouchControls extends View {
         ed.setText("编辑按键布局…（拖动移动，双指缩放）");
         ed.setOnClickListener(v -> startEditLayout());
         box.addView(ed);
-        // PEANUTS(upstream-candidate) begin: 自动奔跑 / 灵敏度 / 感应范围 / 一键宏（kept for every game, each applies at once through relayout）
-        android.widget.CheckBox ab = new android.widget.CheckBox(ctx);
-        ab.setText("自动奔跑（左摇杆上推过线后松手＝锁定）"); ab.setChecked(arOn);
-        ab.setOnCheckedChangeListener((b, v) -> { arOn = v; prefs().edit().putBoolean("ar", v).commit(); relayout(); });
-        RadioGroup ag = new RadioGroup(ctx);
-        ag.setOrientation(RadioGroup.HORIZONTAL);
-        String[] am = {"普通跑", "冲刺·耗精力"};
-        for (int i = 0; i < 2; i++) { RadioButton b = new RadioButton(ctx); b.setId(4200 + i); b.setText(am[i]); ag.addView(b); }
-        ag.check(4200 + (arSprint ? 1 : 0));
-        ag.setOnCheckedChangeListener((g, id) -> { arSprint = id == 4201; prefs().edit().putBoolean("arSprint", arSprint).commit(); relayout(); });
-        TextView tl = new TextView(ctx); SeekBar ts = new SeekBar(ctx);
-        ts.setMax(70); ts.setProgress(Math.round(arThresh * 100) - 30);   // 30..100 %
-        TextView ml = new TextView(ctx); SeekBar ms = new SeekBar(ctx);
-        ms.setMax(130); ms.setProgress(Math.round((arTime - 2) * 10));    // 2..15 s
-        TextView rl = new TextView(ctx); SeekBar rs = new SeekBar(ctx);
-        rs.setMax(200); rs.setProgress(Math.round(sensR * 100) - 100);    // 100..300 %
-        TextView ll = new TextView(ctx); SeekBar ls = new SeekBar(ctx);
-        ls.setMax(100); ls.setProgress(Math.round(sensL * 100) - 100);    // 100..200 %
-        TextView gl = new TextView(ctx); SeekBar gs = new SeekBar(ctx);
-        gs.setMax(100); gs.setProgress(Math.round(grabMul * 100) - 100);  // 100..200 %
-        Runnable arLabels = () -> {
-            tl.setText("触发位置 " + (ts.getProgress() + 30) + " %");
-            ml.setText(String.format(java.util.Locale.ROOT, "冲刺限时 %.1f 秒（≈满精力的冲刺时长，到时自动解锁）", 2 + ms.getProgress() / 10f));
-            rl.setText("视角灵敏度 " + (rs.getProgress() + 100) + " %");
-            ll.setText("移动灵敏度 " + (ls.getProgress() + 100) + " %");
-            gl.setText("摇杆感应范围 " + (gs.getProgress() + 100) + " %");
-        };
-        arLabels.run();
-        SeekBar.OnSeekBarChangeListener arLive = new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar b, int v, boolean user) {
-                arLabels.run();
-                arThresh = (ts.getProgress() + 30) / 100f;
-                arTime = 2 + ms.getProgress() / 10f;
-                sensR = (rs.getProgress() + 100) / 100f;
-                sensL = (ls.getProgress() + 100) / 100f;
-                grabMul = (gs.getProgress() + 100) / 100f;
-                prefs().edit().putFloat("arThresh", arThresh).putFloat("arTime", arTime)
-                        .putFloat("sensR", sensR).putFloat("sensL", sensL).putFloat("grab", grabMul).commit();
-                relayout();
-            }
-            @Override public void onStartTrackingTouch(SeekBar b) {}
-            @Override public void onStopTrackingTouch(SeekBar b) {}
-        };
-        ts.setOnSeekBarChangeListener(arLive); ms.setOnSeekBarChangeListener(arLive); rs.setOnSeekBarChangeListener(arLive);
-        ls.setOnSeekBarChangeListener(arLive); gs.setOnSeekBarChangeListener(arLive);
-        android.widget.CheckBox m1 = new android.widget.CheckBox(ctx), m2 = new android.widget.CheckBox(ctx), m3 = new android.widget.CheckBox(ctx);
-        m1.setText("一键盾反（合成 ZL→A）"); m1.setChecked(macro[0]);
-        m2.setText("一键后闪（合成 ZL→B）"); m2.setChecked(macro[1]);
-        m3.setText("一键侧闪（合成 ZL→X）"); m3.setChecked(macro[2]);
-        android.widget.CheckBox[] mbs = {m1, m2, m3};
-        for (int i = 0; i < 3; i++) {
-            final int k = i;
-            mbs[i].setOnCheckedChangeListener((b, v) -> { macro[k] = v; prefs().edit().putBoolean(MACRO_KEY[k], v).commit(); relayout(); });
-        }
-        box.addView(ab); box.addView(ag);
-        box.addView(tl); box.addView(ts); box.addView(ml); box.addView(ms);
-        box.addView(rl); box.addView(rs); box.addView(ll); box.addView(ls); box.addView(gl); box.addView(gs);
-        box.addView(m1); box.addView(m2); box.addView(m3);
-        // PEANUTS(upstream-candidate) end
     }
 
     // The feel sliders, in the knob's own units. Each mapping is invertible, so a saved value comes back at the same slider position

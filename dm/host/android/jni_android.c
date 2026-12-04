@@ -50,17 +50,12 @@ static jfloatArray j_touch_controls(JNIEnv *env, jclass c) {
     jfloatArray a = (*env)->NewFloatArray(env, n * 6); if (a) (*env)->SetFloatArrayRegion(env, a, 0, n * 6, f);
     return a;
 }
-// The launcher's own layout, in touchControls' six floats per control (labels left empty: the launcher draws its own), or seven since the grab radius went along
-// (kind, buttons, stick, x, y, r, grab); null or empty: the default layout
+// The launcher's own layout, in touchControls' six floats per control (labels left empty: the launcher draws its own); null or empty: the default layout
 static jint j_touch_set(JNIEnv *env, jclass c, jfloatArray a) {
-    (void)c; int len = a ? (*env)->GetArrayLength(env, a) : 0, per = len && len % 7 == 0 ? 7 : 6;
-    int n = a ? len / per : 0; if (n > NXT_MAX) n = NXT_MAX;
-    jfloat f[NXT_MAX * 7]; nxhost_touch_control t[NXT_MAX]; memset(t, 0, sizeof t);
-    if (n > 0) (*env)->GetFloatArrayRegion(env, a, 0, n * per, f);
-    for (int i = 0; i < n; i++) {
-        const jfloat *o = f + per * i;
-        t[i].kind = (int)o[0]; t[i].buttons = (uint64_t)o[1]; t[i].stick = (int)o[2]; t[i].x = o[3]; t[i].y = o[4]; t[i].r = o[5]; if (per == 7) t[i].grab = o[6];
-    }
+    (void)c; int n = a ? (*env)->GetArrayLength(env, a) / 6 : 0; if (n > NXT_MAX) n = NXT_MAX;
+    jfloat f[NXT_MAX * 6]; nxhost_touch_control t[NXT_MAX]; memset(t, 0, sizeof t);
+    if (n > 0) (*env)->GetFloatArrayRegion(env, a, 0, n * 6, f);
+    for (int i = 0; i < n; i++) { const jfloat *o = f + 6 * i; t[i].kind = (int)o[0]; t[i].buttons = (uint64_t)o[1]; t[i].stick = (int)o[2]; t[i].x = o[3]; t[i].y = o[4]; t[i].r = o[5]; }
     return nxhost_touch_controls_set(n > 0 ? t : NULL, n);
 }
 static jobjectArray j_touch_labels(JNIEnv *env, jclass c) {
@@ -75,12 +70,6 @@ static void j_touch_state(JNIEnv *env, jclass c, jlongArray pressed, jfloatArray
     if (pressed) { int n = (*env)->GetArrayLength(env, pressed); if (n > NXT_MAX) n = NXT_MAX; (*env)->SetLongArrayRegion(env, pressed, 0, n, (const jlong *)p); }
     if (stick && (*env)->GetArrayLength(env, stick) >= 4) (*env)->SetFloatArrayRegion(env, stick, 0, 4, s);
 }
-// PEANUTS(upstream-candidate) begin: the sticks' feel and the auto run (the launcher's settings, live)
-static void j_touch_sens(JNIEnv *env, jclass c, jfloat l, jfloat r) { (void)env; (void)c; nxhost_touch_sens(l, r); }
-static void j_touch_autorun(JNIEnv *env, jclass c, jboolean on, jboolean sprint, jfloat thresh) { (void)env; (void)c; nxhost_touch_autorun(on, sprint, thresh); }
-static jboolean j_touch_autorun_state(JNIEnv *env, jclass c) { (void)env; (void)c; return nxhost_touch_autorun_state(); }
-static void j_touch_autorun_cancel(JNIEnv *env, jclass c) { (void)env; (void)c; nxhost_touch_autorun_cancel(); }
-// PEANUTS(upstream-candidate) end
 static jboolean j_motion_start(JNIEnv *env, jclass c) { (void)env; (void)c; return nxhost_motion_start(); }
 static void j_motion_stop(JNIEnv *env, jclass c) { (void)env; (void)c; nxhost_motion_stop(); }
 static void j_motion_rotation(JNIEnv *env, jclass c, jint r) { (void)env; (void)c; nxhost_motion_rotation(r); }
@@ -126,10 +115,6 @@ static const JNINativeMethod k_methods[] = {
     {"touchControlLabels", "()[Ljava/lang/String;", (void *)j_touch_labels},
     {"touchControlsSet", "([F)I", (void *)j_touch_set},
     {"touchControlsState", "([J[F)V", (void *)j_touch_state},
-    {"touchSens", "(FF)V", (void *)j_touch_sens},
-    {"touchAutorun", "(ZZF)V", (void *)j_touch_autorun},
-    {"touchAutorunState", "()Z", (void *)j_touch_autorun_state},
-    {"touchAutorunCancel", "()V", (void *)j_touch_autorun_cancel},
     {"motionStart", "()Z", (void *)j_motion_start},
     {"motionStop", "()V", (void *)j_motion_stop},
     {"motionRotation", "(I)V", (void *)j_motion_rotation},
