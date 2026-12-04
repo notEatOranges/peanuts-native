@@ -2032,6 +2032,10 @@ public final class Library {
     private void splitStart() {
         if (!split) return;
         LinearLayout row = PUi.row(a);
+        // The two columns stand at the row's top: with many games the left column is taller than the window, and PUi.row's CENTER_VERTICAL centered the
+        // pane in the whole height of the list, so the chosen game showed up halfway down the page and Play was a scroll away. Each column keeps its own
+        // place now: the covers at the top left, the pane at the top right (splitEnd keeps it there while the left column scrolls on).
+        row.setGravity(Gravity.TOP);
         LinearLayout left = new LinearLayout(a);
         left.setOrientation(LinearLayout.VERTICAL);
         left.setClipChildren(false);
@@ -2041,6 +2045,7 @@ public final class Library {
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(PUi.dp(a, PANE), ViewGroup.LayoutParams.WRAP_CONTENT);
         pl.leftMargin = PUi.dp(a, 16);
         pl.topMargin = PUi.dp(a, 10);
+        pl.gravity = Gravity.TOP;   // the pane's own place in the row: its top, not the middle of a list taller than the window
         row.addView(paneBox, pl);
         PUi.add(box, row, 0);
         // the pane's content can stand a few dp past the row (the buttons' bottom margin is inside it): its parents up to the page do not cut them, as the
@@ -2058,13 +2063,19 @@ public final class Library {
         fillPane(k, false);
         android.widget.ScrollView pg = page();
         LinearLayout pane = paneBox;
-        if (pg != null) pg.setOnScrollChangeListener((v, x, y, ox, oy) -> {   // the pane keeps to the top of the page while the left column scrolls on
+        if (pg != null) pg.setOnScrollChangeListener((v, x, y, ox, oy) -> {   // the pane keeps to the top of the window while the left column scrolls on
             if (pane.getParent() == null) return;
             android.graphics.Rect r = new android.graphics.Rect();
             ((View) pane.getParent()).getDrawingRect(r);
+            // r.top is the row's top as it now stands in the window (offsetDescendantRectToMyCoords has the scroll taken out): its own top in the page is
+            // r.top + the scroll. Pushing the pane down by the difference keeps it in place while the covers go by.
             pg.offsetDescendantRectToMyCoords((View) pane.getParent(), r);
-            int top = r.top + pg.getScrollY(), room = ((View) pane.getParent()).getHeight() - pane.getHeight() - PUi.dp(a, 10);
-            pane.setTranslationY(Math.max(0, Math.min(Math.max(0, room), y - top + PUi.dp(a, 12))));
+            int top = r.top + pg.getScrollY();
+            // Its room is the window, not the row: the row is as tall as the longer column (hundreds of games), so a pane said to have that much room went
+            // off the bottom of the window, and Play was a scroll away. It follows the scroll only as far as it still fits between the window's top and its
+            // bottom — the left column scrolling on then simply leaves it there.
+            int room = Math.max(0, pg.getHeight() - pane.getHeight() - PUi.dp(a, 10));
+            pane.setTranslationY(Math.max(0, Math.min(room, y - top + PUi.dp(a, 12))));
         });
     }
 

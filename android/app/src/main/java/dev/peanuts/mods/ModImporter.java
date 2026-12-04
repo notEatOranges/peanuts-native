@@ -51,6 +51,9 @@ public final class ModImporter {
 
     private static final Progress NONE = (d, t, f) -> {};
 
+    /** How many folders down a wrapper chain is followed for a mod (detect): a zip that unpacked to <pack>/<mod>/<version>/romfs is four levels of folders */
+    private static final int SEARCH_DEPTH = 4;
+
     /**
      * @param staging    a real folder already holding the picked content (a copied folder tree, or an extracted zip's contents)
      * @param modsRoot   {@code <app files>/mods}
@@ -79,8 +82,9 @@ public final class ModImporter {
         File dest = null;   // the mod's folder once it is being written: taken away again when the install does not end well
         try {
             Layout layout = detect(staging, titleId);
-            if (layout == null) return Result.fail("未找到 romfs、exefs 或 cheats 文件夹。请指向 Mod 本身的文件夹（内含 romfs/exefs）"
-                    + "an Atmosphère-layout folder (atmosphere/contents/<title ID>/...), a Ryujinx-layout folder with one mod (mods/contents/<title ID>/<mod>/...), or its zip.");
+            if (layout == null) return Result.fail("未找到 romfs、exefs 或 cheats 文件夹，也不是 Atmosphère 目录布局（atmosphere/contents/<标题 ID>/…），"
+                    + "不是含单个 Mod 的 Ryujinx 目录布局（mods/contents/<标题 ID>/<Mod 名>/…），也没有对应的 zip。"
+                    + "请选中 Mod 本身的文件夹（其下直接有 romfs 或 exefs），或选中该 Mod 的 zip 文件。");
             if (layout.mismatchedTitleId != null) return Result.fail("此 Mod 对应的 title ID 为 " + layout.mismatchedTitleId + "，而不是本游戏 ("
                     + titleId.toUpperCase(Locale.ROOT) + "）。未导入。");
             String npdmId = layout.exefs == null ? null : npdmTitleId(new File(layout.exefs, "main.npdm"));
@@ -212,16 +216,52 @@ public final class ModImporter {
     }
 
     private static Layout detect(File staging, String titleId) {
+        return detect(staging, titleId, 0);
+    }
+
+    /**
+     * The layouts above, looked for down to {@link #SEARCH_DEPTH} folders. A download whose zip had the mod two or three folders deep
+     * ({@code <pack>/<mod>/<mod>-1.1.0/romfs}, or {@code release/v1.2/<mod>/romfs}) used to end at the outer folder, which holds no romfs, and the import
+     * said nothing was found — although the mod was right there. Now the one subfolder that leads to a mod is followed, whatever its name and however many
+     * such folders there are (a wrapper, a version folder, a "release" folder). Two different mods under the picked folder (a pack of mods) are still not
+     * guessed at: the player picks one mod's own folder, as before.
+     */
+    private static Layout detect(File staging, String titleId, int depth) {
         Layout l = detectHere(staging, titleId);
-        if (l != null && (l.root != null || l.exefsPatches != null || !l.addOns.isEmpty() || l.mismatchedTitleId != null)) return l;
-        // PEANUTS: a download unpacked into a folder of its own once more (<name>/<name>/atmosphere/...): the one folder inside is the mod. Without this its
-        // atmosphere/ went in as SD card files, its game files and code under sdcard/, where no mod kit knows them and no check of its code reaches (CTGP Deluxe 1.1.1)
-        File[] kids = staging.listFiles(), dirs = staging.listFiles(File::isDirectory);
-        if (kids != null && dirs != null && dirs.length == 1 && kids.length == 1) {
-            Layout in = detect(dirs[0], titleId);
-            if (in != null && (in.root != null || in.exefsPatches != null || !in.addOns.isEmpty() || in.mismatchedTitleId != null)) return in;
+        if (found(l)) return l;
+        if (depth >= SEARCH_DEPTH) return l;
+        File[] dirs = staging.listFiles(File::isDirectory);
+        if (dirs == null || dirs.length == 0) return l;
+        // The folders that may hold a mod: everything but the ones that are never a mod's own wrapper (atmosphere is a layout of its own, already tried;
+        // dot folders and __MACOSX come from a zip; the mods/contents and contents/ shapes are the layouts above and would only repeat themselves)
+        List<File> kids = new ArrayList<>();
+        for (File d : dirs) {
+            String n = d.getName();
+            if (n.equalsIgnoreCase("atmosphere") || n.equalsIgnoreCase("mods") || n.equalsIgnoreCase("contents")
+                    || n.startsWith(".") || n.equalsIgnoreCase("__MACOSX")) continue;
+            kids.add(d);
         }
+        if (kids.isEmpty()) return l;
+        // A single folder down means one wrapper chain: follow it. Several that each lead to a mod are a pack, which is not guessed at (the player picks
+        // one mod's folder). Several where only one leads to a mod is the same wrapper with some noise beside it: that one is the mod.
+        Layout one = null;
+        for (File k : kids) {
+            Layout in = detect(k, titleId, depth + 1);
+            if (!found(in)) continue;
+            if (one != null) return l;   // two mods under the picked folder: leave it to the player
+            one = in;
+        }
+        if (one != null) return one;
+        // Nothing below: this level's own layout stands — an SD card's root (sdcard folders and no romfs of its own) is a mod as it is, and its folders
+        // must not be mistaken for a wrapper chain (one of them may hold a romfs of the card's own, not a mod's). That is also why a sdcard-only layout does
+        // not stop the search above: it only wins when nothing real was found there
         return l;
+    }
+
+    /** Whether a level holds a mod of its own: game files, patches, an add-on's files, another game's title ID, or SD card files. A sdcard-only layout is
+     *  not counted on its own (see the end of detect): it is the fallback for a card's root, never what a wrapper chain leads to */
+    private static boolean found(Layout l) {
+        return l != null && (l.root != null || l.exefsPatches != null || !l.addOns.isEmpty() || l.mismatchedTitleId != null);
     }
 
     private static Layout detectHere(File staging, String titleId) {

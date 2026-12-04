@@ -14,6 +14,7 @@ import android.util.LruCache;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -587,6 +588,32 @@ final class AboutPage {
         }
         if (!g.titleId.isEmpty()) {
             PUi.add(body, PUi.divider(a), 18);
+            // PEANUTS: the game's own 夸克 share page (QuarkShares, assets/quark.json), one per title: a row that opens the browser, and Copy for the
+            // players who want the address in a chat. A game without one shows no row at all, rather than an empty "没有地址" line on most cards.
+            String share = QuarkShares.of(a, g.titleId);
+            if (share != null) {
+                PUi.add(body, PUi.section(a, "夸克网盘分享"), 0);
+                LinearLayout shareRow = PUi.row(a);
+                TextView addr = PUi.text(a, share, 13, R.color.bn_accent, 500);
+                addr.setSingleLine(true);
+                addr.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+                shareRow.addView(addr, PUi.weight());
+                Button copy = PUi.button(a, "复制", PUi.Kind.QUIET, v -> {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("夸克分享", share));
+                    Toast.makeText(a, "已复制分享地址", Toast.LENGTH_SHORT).show();
+                });
+                LinearLayout.LayoutParams cl = PUi.wrap();
+                cl.setMarginStart(PUi.dp(a, 8));
+                shareRow.addView(copy, cl);
+                Button openIt = PUi.button(a, "打开", PUi.Kind.TONAL, v -> open(a, share));
+                LinearLayout.LayoutParams ol2 = PUi.wrap();
+                ol2.setMarginStart(PUi.dp(a, 8));
+                shareRow.addView(openIt, ol2);
+                shareRow.setPadding(PUi.dp(a, 10), PUi.dp(a, 6), PUi.dp(a, 10), PUi.dp(a, 6));
+                shareRow.setBackground(PUi.round(PUi.col(a, R.color.bn_tint), PUi.dp(a, 12), 0, 0));
+                PUi.add(body, shareRow, 10);
+            }
             TextView t = PUi.text(a, g.titleId, 11, R.color.bn_text_2, 400);
             t.setFontFeatureSettings("tnum");
             PUi.add(body, t, 10);

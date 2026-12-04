@@ -1,5 +1,48 @@
 # CHANGELOG
 
+## 首页分栏各归其位 + 游戏详情夸克分享 + Mod 多层包装识别（2026-12-05）
+
+### 一、首页左右分栏：游戏一多，右栏就掉到屏幕外（`ui/Library.java`）
+
+**现象（用户截图）**：分栏模式下左边封面列表一长，右边选中游戏的预览就落在屏幕中间偏下，「游玩」按钮必须滑动才看得到。
+
+**根因两处**：
+1. `splitStart()` 用 `PUi.row(a)`，而 `PUi.row` 默认 `setGravity(CENTER_VERTICAL)`。这个 row 的高度等于较高那一列（几百个游戏），于是右栏 pane 被居中到整行高度里 —— 一半在屏幕外。改为 `row.setGravity(Gravity.TOP)`，并给 pane 自己的 `LayoutParams.gravity = Gravity.TOP`。
+2. `splitEnd()` 的滚动跟随里 `room` 取的是**行高**减 pane 高。行高有几百个游戏那么长，room 就大到几乎没有上界，pane 一路往下沉。改为 `room = pg.getHeight() - pane.getHeight() - 10dp`（窗口高），pane 只在「还看得见」的范围内跟随滚动，左栏继续滚它就停在原位。
+
+坐标公式 `top = r.top + getScrollY()` 保持不变（`offsetDescendantRectToMyCoords` 已扣掉滚动，这里加回来才是它在内容里的位置），已复核。
+
+### 二、关于 › 游戏 › 详情：每个游戏一份夸克分享地址
+
+- 新增 `ui/QuarkShares.java`：读 `assets/quark.json`（或 `raw/quark`），键为 16 位大写 title ID，值为 `https://` 开头的地址。进程级缓存；文件缺失/损坏只记日志并返回空表，不抛错。
+- 新增 `assets/quark.json`：**目前是空模板**（`{"games": {}}`），等填真实地址。可作参照的 title ID 列表见 `assets/covers/info.json`（153 条）。
+- `ui/AboutPage.java` 的 `detail()`：在有 title ID 的区块里、title ID 文本之前插入「夸克网盘分享」——一行地址（单行、居中省略）+「复制」+「打开」两个按钮，底色 `bn_tint`。**没有地址的游戏整块不显示**，不占位、不写「暂无」。
+- 维护方式：直接编辑 `android/app/src/peanuts/assets/quark.json`，一行一个游戏。
+
+### 三、安装 Mod：多层文件夹包裹时误报「未找到 romfs/exefs」（`mods/ModImporter.java`）
+
+**现象（用户截图）**：`<pack>/<mod>/<version>/romfs/...` 这种下载解压后多套了几层文件夹的 Mod，导入直接报「未找到 romfs、exefs 或 cheats 文件夹」。
+
+**改动**：
+- `detect()` 拆成 `detect(staging, titleId, depth)` 递归版，向下最多找 `SEARCH_DEPTH = 4` 层文件夹，跳过 `atmosphere`/`mods`/`contents`/`.xxx`/`__MACOSX`（这些要么是已试过的布局，要么是 zip 垃圾）。
+- 抽出 `found(Layout)` 判定「这一层是不是真有 Mod」：有 `root`（游戏文件/sdcard 文件）、有 `exefsPatches`、有 `addOns`、或 title ID 不匹配。**故意不把「只有 sdcard 文件」算找到**——它是 SD 卡根的兜底，只能在更深层什么都没找到时才生效，否则外层 `atmosphere/` 会被当成 sdcard 根，链条提前终止（这正是第一版改动引入回归的原因，已修）。
+- 多个子文件夹都能找到 Mod（一包多个 Mod）时**仍不猜**，返回当前层让用户自己选，与原来一致。
+- 错误文案去掉中英混排，全中文并列出三种可接受的选中方式。
+
+**验证**：`peanuts/tests/test_mod_importer.py` 全量 33 例，仅剩 4 例既有 Windows 环境失败（`test_a_folder_named_after_an_add_on_is_that_add_ons_files`、`test_ryujinx_layout_add_on_alone_is_not_another_games_mod`、`test_sd_card_files_alone_with_a_plugin_are_code`、`test_sd_card_files_alone_without_code_are_files`，均为「文件夹复制后全部为空」，改动前基线相同）。本地另用三种目录结构实测：三层包裹 → 取到 `MyMod-v1.1.0`；版本目录 → 取到 `SomeMod`；两个 mod 同层 → 拒绝猜测。
+
+### 本机测试环境备忘（非代码）
+
+`test_mod_importer.py` 直接跑会全军覆没，本机需要三处补丁（未改仓库脚本，用 `E:/tmp/peanuts-test/test_mod_importer_patched.py` 带补丁跑）：
+1. `SRCS` 要加 `Pchtxt.java`（`ModImporter` 引用它）；
+2. `javac` 要加 `-cp <android-sdk>/platforms/android-36/android.jar`，否则 `android.util.Log`/`Resources` 全缺；
+3. `java` 要加 `-Dfile.encoding=UTF-8`、`subprocess.run` 要加 `encoding='utf-8', errors='replace'`，否则中文输出在 Windows 控制台按 GBK 编码、Python 按 UTF-8 解码失败，`stdout` 变 `None`，报 `'NoneType' object has no attribute 'strip'`。
+
+### 未做
+
+- **未打包、未装机**：三处改动都还没出 APK，首页分栏与夸克分享行需要真机复验。
+- **`quark.json` 是空表**：需要用户提供各游戏的夸克分享地址。
+
 ## 旷野之息不再默认手游式：回到原版手柄式（2026-12-05）
 
 ### 改了什么
