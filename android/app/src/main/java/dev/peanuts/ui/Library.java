@@ -1609,16 +1609,19 @@ public final class Library {
     private void settlePane(int step) {
         final LinearLayout pane = paneBox;
         final android.widget.ScrollView pg = page();
-        if (pane == null || pg == null || step > 3) return;
+        if (pane == null || pg == null || step > 3) { releasePane(); return; }
         final android.view.ViewTreeObserver vto = pane.getViewTreeObserver();
-        if (!vto.isAlive()) return;
+        if (!vto.isAlive()) { releasePane(); return; }
         vto.addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
                 if (vto.isAlive()) vto.removeOnPreDrawListener(this);
                 if (paneBox == null || paneBox != pane) return true;
-                // Both answers at once, before the frame is drawn: the window's own heights (seedPane) and the pane as this layout measured it (the same
-                // overhang fitPane takes off). The measured one is exact, so the art does not wait a frame for fitPane's own pass — that frame was the
-                // last of the "先大后小" flash.
+                // Nothing to answer with yet (the very first traversal: the pane has no height and the page no insets): stay hidden and ask again on
+                // the next frame, rather than showing the full-size art for one frame — that one frame was the whole "刚进去先大后小" flash.
+                boolean measured = pane.getHeight() > 0 && pg.getHeight() > 0;
+                if (!measured && step <= 3) { settlePane(step + 1); return true; }
+                // Both answers at once: the window's own heights (seedPane) and the pane as this layout measured it (the same overhang fitPane takes
+                // off). The measured one is exact, so the art does not wait a frame for fitPane's own pass.
                 int target = Math.min(paneSide, seedPane());
                 if (pane.getHeight() > 0) {
                     int over = paneOver(pane, pg);
@@ -1627,15 +1630,22 @@ public final class Library {
                         target = Math.min(target, Math.max(PANE_MIN, paneSide - (over + pxPerDp - 1) / pxPerDp));
                     }
                 }
-                if (target >= paneSide) return true;   // already the size the window leaves it: nothing to correct
+                if (target >= paneSide) { releasePane(); return true; }   // already the size the window leaves it: nothing to correct
                 paneSide = target;
                 Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
-                if (k == null) return true;
+                if (k == null) { releasePane(); return true; }
                 fillPane(k, false);
                 settlePane(step + 1);   // the smaller art is measured on the draw that follows
                 return false;
             }
         });
+    }
+
+    /** The pane's size is settled: it may be seen (it was built before the window could say how much room it has) */
+    private void releasePane() {
+        if (!paneHold) return;
+        paneHold = false;
+        if (paneBox != null) paneBox.setAlpha(1f);
     }
 
     /** How far the pane's own bottom stands past the band it may use (the page's bottom, clear of the navigation bar and the dock), in pixels */
@@ -2093,6 +2103,7 @@ public final class Library {
     private static final int PANE_MIN = 150;          // the smallest the art goes before the window is simply too short to honour this
     private static final int PANE_CHROME = 176;       // dp under the art: a name up to three lines, its state, the play line, the buttons and their gaps
     private int paneSide = PANE;                      // the side this render gives the pane's art, in dp (the last fit)
+    private boolean paneHold;                         // built before the window could be measured: drawn only once its size is the final one
 
     /**
      * The pane's art side: {@link #PANE}, less whatever {@link #fitPane} measured as the rest of the pane not fitting in the window. That measurement is
@@ -2193,6 +2204,11 @@ public final class Library {
         // A fresh split starts from what the window actually leaves the pane, measured again: a pane the last render shrank for a short window must not stay
         // small after a rotation back to a taller one at the same screenHeightDp reading (a fold, a dock, a same-height rotation).
         paneSide = seedPane();
+        // built before the window has ever been measured (a cold start): the strip's and the page's heights are not there yet, so no size can be settled
+        // before the first frame. The pane waits, invisible, until settlePane has its answer — a pane shown at 320 dp and shrunk a frame later is exactly
+        // the flash the owner saw.
+        FrameLayout win = frame();
+        paneHold = win == null || win.getHeight() <= 0;
         LinearLayout row = PUi.row(a);
         // The two columns stand at the row's top: with many games the left column is taller than the window, and PUi.row's CENTER_VERTICAL centered the
         // pane in the whole height of the list, so the chosen game showed up halfway down the page and Play was a scroll away. Each column keeps its own
@@ -2204,6 +2220,7 @@ public final class Library {
         row.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         paneBox = new LinearLayout(a);
         paneBox.setOrientation(LinearLayout.VERTICAL);
+        if (paneHold) paneBox.setAlpha(0f);   // see above: shown by settlePane, once its size is the final one
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(PUi.dp(a, PANE), ViewGroup.LayoutParams.WRAP_CONTENT);
         pl.leftMargin = PUi.dp(a, 16);
         pl.topMargin = PUi.dp(a, 10);
