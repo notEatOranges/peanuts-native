@@ -1619,6 +1619,8 @@ public final class Library {
                 // Nothing to answer with yet (the very first traversal: the pane has no height and the page no insets): stay hidden and ask again on
                 // the next frame, rather than showing the full-size art for one frame — that one frame was the whole "刚进去先大后小" flash.
                 boolean measured = pane.getHeight() > 0 && pg.getHeight() > 0;
+                android.util.Log.i("peanuts", "settle step=" + step + " paneH=" + pane.getHeight() + " pgH=" + pg.getHeight() + " paneSide=" + paneSide
+                        + " seed=" + seedPane() + " over=" + (pane.getHeight() > 0 ? paneOver(pane, pg) : -1) + " hold=" + paneHold);
                 if (!measured && step <= 3) { settlePane(step + 1); return true; }
                 // Both answers at once: the window's own heights (seedPane) and the pane as this layout measured it (the same overhang fitPane takes
                 // off). The measured one is exact, so the art does not wait a frame for fitPane's own pass.
