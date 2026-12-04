@@ -120,7 +120,6 @@ void nxin_pad_out(nxin_pad *p, float dz, uint64_t *buttons, int32_t *lx, int32_t
 #define STICK_FULL 0.8f   // full tilt at this fraction of the radius
 #define STICK_DEAD 0.1f
 #define DPAD_GRAB 1.3f
-#define AR_SECTOR 0.7002f   // the auto run: tan 35°, how far sideways a release may sit off straight up and still latch
 static void add(nxin_touch *t, int kind, uint64_t b, int stick, float x, float y, float r, const char *label) {
     if (t->n >= NXT_MAX) return;
     nxhost_touch_control *c = &t->c[t->n++];
@@ -174,7 +173,6 @@ void nxin_touch_set_look(nxin_touch *t, float x, float y, float w, float h) {
 void nxin_touch_init(nxin_touch *t) {
     memset(t, 0, sizeof *t);
     t->enabled = 1; t->sw = 16; t->sh = 9; t->gw = t->gh = 1;
-    t->ar_on = 0; t->ar_sprint = 0; t->ar_thresh = 0.9f; t->sens[0] = t->sens[1] = 1;   // the auto run off until the launcher's setting arrives (its default is on)
     nxin_touch_default_layout(t);
 }
 // Distance from a control's centre in units of the screen height
@@ -228,10 +226,6 @@ static void drive(nxin_touch *t, nxin_pointer *p) {   // a pointer on a control:
         float sx = dx / f, sy = -dy / f, m = sqrtf(sx * sx + sy * sy);
         if (m > 1) { sx /= m; sy /= m; }
         if (m < STICK_DEAD) sx = sy = 0;
-        else if (t->sens[c->stick] > 0 && t->sens[c->stick] != 1) {   // the stick's sensitivity: the same direction, full tilt sooner
-            float k = t->sens[c->stick], mm = sqrtf(sx * sx + sy * sy) * k; if (mm > 1) k /= mm;
-            sx *= k; sy *= k;
-        }
         t->sx[c->stick] = sx; t->sy[c->stick] = sy;
         // The sprint, in two stages, which is what makes it usable with one thumb: it comes ON the frame the push reaches dyn_run of full tilt — a thumb
         // slammed to the rim runs at once, so a short platform is still jumpable — and then it STAYS on while the push is out past keep × dyn_run, so the thumb
@@ -315,11 +309,7 @@ int nxin_touch_event(nxin_touch *t, int action, int id, float x, float y) {
     p->x = x; p->y = y;
     int r = p->ctl >= 0 ? 1 : p->ctl == -1 ? 2 : 0;
     if (action == AM_MOVE) { if (p->ctl >= 0) drive(t, p); return r; }
-    if (action == AM_UP || action == AM_POINTER_UP) {
-        release(t, p->ctl);
-        if (p->ctl >= 0) ar_release_check(t, &t->c[p->ctl], x, y);   // PEANUTS: the release may latch the auto run
-        t->p[k] = t->p[--t->np]; return r;
-    }
+    if (action == AM_UP || action == AM_POINTER_UP) { release(t, p->ctl); t->p[k] = t->p[--t->np]; return r; }
     return 0;
 }
 int nxin_touch_tick(nxin_touch *t, float dt) {
@@ -338,10 +328,6 @@ static int32_t axis(float v) { return (int32_t)lrintf(v * DM_STICK_MAX); }
 void nxin_touch_pad(const nxin_touch *t, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry) {
     uint64_t b = 0; for (int i = 0; i < t->n; i++) b |= t->pressed[i];
     *buttons = b; *lx = axis(t->sx[0]); *ly = axis(t->sy[0]); *rx = axis(t->sx[1]); *ry = axis(t->sy[1]);
-    if (t->autorun) {   // PEANUTS: the latched run, no finger on the stick; sprint mode holds B as well (the game's dash, its stamina drains)
-        *lx = 0; *ly = DM_STICK_MAX;
-        if (t->ar_sprint) *buttons |= DM_BTN_B;
-    }
 }
 int nxin_touch_fingers(const nxin_touch *t, nxin_finger *out, int max) {
     int n = 0;

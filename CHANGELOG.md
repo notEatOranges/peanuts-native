@@ -3,9 +3,9 @@
 ## 还原旷野之息虚拟手柄：修复半合并残骸导致的编译失败（2026-12-04）
 
 ### 改了什么
-- 把 `TouchControls.java` / `Native.java` / `dm/host/android/jni_android.c` 三个文件整组还原到 `925a0bf0`（VM106 侧干净版），`git checkout 925a0bf0 -- <3文件>`。
+- 把 `TouchControls.java` / `Native.java` / `dm/host/android/jni_android.c` / `android/app/src/main/cpp/nxlaunch.c` / `dm/host/android/input_map.c` 共 **5 个文件**整组还原到 `925a0bf0`（VM106 侧干净版），`git checkout 925a0bf0 -- <5文件>`。（首轮只还原 3 个文件后实编暴露 C 层残骸：`nxlaunch.c` 仍引用 `nxhost_touch_autorun`/`nxhost_touch_sens`/`ar_release_check`/`.grab`/`.sens`/`ar_*` 等主分支侧符号，而 host 结构体是 VM106 版无这些成员 → 编译失败；补还原 `nxlaunch.c` + `input_map.c` 后 C 层残骸符号归零。）
 - 还原后 BotW 手游式虚拟手柄完整恢复：浮动摇杆 `STICK_DYNAMIC`、`layoutMobile()` 右屏滑动视角、希卡皮肤「希卡（旷野之息）」、两段式冲刺、ZL/ZR 点按锁定，`MOBILE_BY_DEFAULT={"01007EF00011E000"}` 自动启用。
-- 静态验证：编辑器残骸符号引用从约 108 处降到 0（编译断裂根因消除）；三个文件 hash 与 `925a0bf0` 逐文件一致；JNI touch 注册闭环核对无缺失（touchSetLook/touchTick/touchTune/touchLatch 为声明未调用，无需注册，不崩）。
+- 静态验证：编辑器残骸符号引用从约 108 处降到 0（编译断裂根因消除）；5 个文件 hash 与 `925a0bf0` 逐文件一致；C 层残骸符号（autorun/sens/ar_*/grab）归零；JNI touch 注册闭环核对无缺失（touchSetLook/touchTick/touchTune/touchLatch 为声明未调用，无需注册，不崩）。
 
 ### 为什么
 用户反馈「还原旷野之息的虚拟手柄，你这改的一团糟完全没办法用」——根因不是手感，是**编译失败**：12-04 的 `75d1872b` 用 `git merge -X theirs` 整文件取 VM106 版 TouchControls，编辑器四件套（撤销/重做/网格吸附/重叠红警/预设循环）的调用点留下、字段/常量声明被冲掉，`btnRect`/`B_RESET_SEL`/`selGroup`/`dash`/`pushUndo` 等约 108 处引用无声明，APK 根本编不出来。`b816b095` 只补回撤销重做栈（13 类缺失符号中的 1 类），远不够。

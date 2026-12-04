@@ -411,18 +411,13 @@ JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_picturePlace(JNIEnv *env
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touchControlsEnable(JNIEnv *env, jclass cls, jboolean on) {
     (void)env; (void)cls; if (nxhost_touch_controls_enable) nxhost_touch_controls_enable(on);
 }
-// The launcher's layout (TouchControlsView): six floats per control, kind, buttons, stick, x, y, r (input_android.h), or seven since the grab radius went along
-// (…, grab). The number the host kept; -1 = this host draws none
+// The launcher's layout (TouchControlsView): six floats per control, kind, buttons, stick, x, y, r (input_android.h). The number the host kept; -1 = this host draws none
 JNIEXPORT jint JNICALL Java_dev_nxnative_android_Native_touchControlsSet(JNIEnv *env, jclass cls, jfloatArray a) {
     (void)cls; if (!nxhost_touch_controls_set || !nxhost_touch_controls_state) return -1;
-    int len = a ? (*env)->GetArrayLength(env, a) : 0, per = len && len % 7 == 0 ? 7 : 6;
-    int n = a ? len / per : 0; if (n > NXT_MAX) n = NXT_MAX;
-    jfloat f[NXT_MAX * 7]; nxhost_touch_control t[NXT_MAX]; memset(t, 0, sizeof t);
-    if (n > 0) (*env)->GetFloatArrayRegion(env, a, 0, n * per, f);
-    for (int i = 0; i < n; i++) {
-        const jfloat *o = f + per * i;
-        t[i].kind = (int)o[0]; t[i].buttons = (uint64_t)o[1]; t[i].stick = (int)o[2]; t[i].x = o[3]; t[i].y = o[4]; t[i].r = o[5]; if (per == 7) t[i].grab = o[6];
-    }
+    int n = a ? (*env)->GetArrayLength(env, a) / 6 : 0; if (n > NXT_MAX) n = NXT_MAX;
+    jfloat f[NXT_MAX * 6]; nxhost_touch_control t[NXT_MAX]; memset(t, 0, sizeof t);
+    if (n > 0) (*env)->GetFloatArrayRegion(env, a, 0, n * 6, f);
+    for (int i = 0; i < n; i++) { const jfloat *o = f + 6 * i; t[i].kind = (int)o[0]; t[i].buttons = (uint64_t)o[1]; t[i].stick = (int)o[2]; t[i].x = o[3]; t[i].y = o[4]; t[i].r = o[5]; }
     return nxhost_touch_controls_set(n > 0 ? t : NULL, n);
 }
 // PEANUTS(touch-game): the look area (normalized to the view; w <= 0 for none) and the once-a-frame tick that turns a look finger's movement into the right stick
@@ -453,20 +448,6 @@ JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touchControlsState(JNIEn
     if (pressed) { int n = (*env)->GetArrayLength(env, pressed); if (n > NXT_MAX) n = NXT_MAX; (*env)->SetLongArrayRegion(env, pressed, 0, n, (const jlong *)p); }
     if (stick && (*env)->GetArrayLength(env, stick) >= 4) (*env)->SetFloatArrayRegion(env, stick, 0, 4, s);
 }
-// PEANUTS(upstream-candidate) begin: the sticks' feel and the auto run (the launcher's settings, live; weak: an older host leaves them out)
-JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touchSens(JNIEnv *env, jclass cls, jfloat l, jfloat r) {
-    (void)env; (void)cls; if (nxhost_touch_sens) nxhost_touch_sens(l, r);
-}
-JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touchAutorun(JNIEnv *env, jclass cls, jboolean on, jboolean sprint, jfloat thresh) {
-    (void)env; (void)cls; if (nxhost_touch_autorun) nxhost_touch_autorun(on, sprint, thresh);
-}
-JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_touchAutorunState(JNIEnv *env, jclass cls) {
-    (void)env; (void)cls; return nxhost_touch_autorun_state ? nxhost_touch_autorun_state() : JNI_FALSE;
-}
-JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touchAutorunCancel(JNIEnv *env, jclass cls) {
-    (void)env; (void)cls; if (nxhost_touch_autorun_cancel) nxhost_touch_autorun_cancel();
-}
-// PEANUTS(upstream-candidate) end
 // A gamepad's own accelerometer (m/s²) and gyroscope (rad/s), PadMotion.java. False: the host takes no controller motion (switched off, or an older host): the launcher stops reading
 JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_padMotion(JNIEnv *env, jclass cls, jint device, jfloat ax, jfloat ay, jfloat az, jfloat gx, jfloat gy, jfloat gz) {
     (void)env; (void)cls; if (!nxhost_input_motion) return JNI_FALSE;
