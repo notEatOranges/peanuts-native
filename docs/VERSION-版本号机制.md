@@ -49,9 +49,13 @@ bash scripts/next-vc.sh --set 100   # 只能调高，调低被拒
 
 ## 兼容/迁移
 
-- VM106 旧 `~/.workbuddy/skills/peanuts-apk-build/scripts/next-vc.sh`（本地计数器版）已弃用；`build-peanuts.sh` 改为调用仓库内统一脚本。旧 `.version-counter`（`$B/.version-counter`）与产物扫描逻辑不再作为号源，仅留档。
-- 本机旧 `scripts-backup/build-peanuts.sh` 的手填 VC 方式已废弃；本机打包也必须先用仓库脚本取号。
+- **VM106**：`~/.workbuddy/skills/peanuts-apk-build/scripts/build-peanuts.sh` 的 `VCTOOL` 已改为 `$B/peanuts-native/scripts/next-vc.sh`（仓库内共享真源），旧的 skill 目录内 next-vc.sh（本地计数器+flock 版）弃用；旧 `$B/.version-counter` 与产物扫描不再作号源，仅留档。
+- **本机**：新增仓库内 `scripts/build-windows.sh`（Windows 打包统一入口），内部第一步就调 `next-vc.sh` 取号再编译，杜绝手填 VC。`E:/tmp/peanuts-hz/` 下的旧脚本（手填 VC、v0.1.9 工程）为历史遗留，不要用。
 - `.version-counter` 随 Git 双机同步，不得手工编辑（要改走 `--set`）。
+
+## 并发验证（2026-12-04）
+
+本机与 VM106 同时调用 `next-vc.sh`：一个拿 85、一个拿 86，均 EXIT=0，counter 正确到 86，无撞号、无 rebase 失败。首版「本地 commit + push，冲突 reset/rebase」方案在 VM106 落后+staged 状态下 rebase 失败（exit 34），已改用 plumbing 临时 index 方案根治。
 
 ## 收工自检
 
