@@ -732,6 +732,42 @@ final class TouchControls extends View {
     private int preset;
     private boolean snapGrid;
 
+    /** 撤销/重做: whole-layout snapshots taken before each editing step (drag start, arrow press, size±, preset, reset) */
+    private static final int UNDO_MAX = 40;
+    private static final class Snap {
+        final float[] gdx, gdy, gsc, dx, dy, csc, place = new float[2];
+        Snap(TouchControls v) {
+            gdx = v.gdx.clone(); gdy = v.gdy.clone(); gsc = v.gsc.clone();
+            dx = v.dx.clone(); dy = v.dy.clone(); csc = v.csc.clone();
+            place[0] = v.placeX; place[1] = v.placeY;
+        }
+        void restore(TouchControls v) {
+            System.arraycopy(gdx, 0, v.gdx, 0, gdx.length); System.arraycopy(gdy, 0, v.gdy, 0, gdy.length);
+            System.arraycopy(gsc, 0, v.gsc, 0, gsc.length); System.arraycopy(dx, 0, v.dx, 0, dx.length);
+            System.arraycopy(dy, 0, v.dy, 0, dy.length); System.arraycopy(csc, 0, v.csc, 0, csc.length);
+            v.placeX = place[0]; v.placeY = place[1];
+        }
+    }
+    private final java.util.ArrayDeque<Snap> undo = new java.util.ArrayDeque<>();
+    private final java.util.ArrayDeque<Snap> redo = new java.util.ArrayDeque<>();
+    private void pushUndo() {
+        undo.push(new Snap(this));
+        if (undo.size() > UNDO_MAX) undo.removeLast();
+        redo.clear();
+    }
+    private void doUndo() {
+        if (undo.isEmpty()) return;
+        redo.push(new Snap(this));
+        undo.pop().restore(this);
+        relayout(); invalidate();
+    }
+    private void doRedo() {
+        if (redo.isEmpty()) return;
+        undo.push(new Snap(this));
+        redo.pop().restore(this);
+        relayout(); invalidate();
+    }
+
     private void applyPreset(int p) {
         pushUndo();
         Arrays.fill(gdx, 0); Arrays.fill(gdy, 0); Arrays.fill(gsc, 1);
