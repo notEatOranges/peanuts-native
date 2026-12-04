@@ -1609,7 +1609,7 @@ public final class Library {
     private void settlePane(int step) {
         final LinearLayout pane = paneBox;
         final android.widget.ScrollView pg = page();
-        if (pane == null || pg == null || step > 3) { releasePane(); return; }
+        if (pane == null || pg == null || step > 6) { releasePane(); return; }
         final android.view.ViewTreeObserver vto = pane.getViewTreeObserver();
         if (!vto.isAlive()) { releasePane(); return; }
         vto.addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
@@ -1618,26 +1618,27 @@ public final class Library {
                 if (paneBox == null || paneBox != pane) return true;
                 // Nothing to answer with yet (the very first traversal: the pane has no height and the page no insets): stay hidden and ask again on
                 // the next frame, rather than showing the full-size art for one frame — that one frame was the whole "刚进去先大后小" flash.
-                boolean measured = pane.getHeight() > 0 && pg.getHeight() > 0;
-                android.util.Log.i("peanuts", "settle step=" + step + " paneH=" + pane.getHeight() + " pgH=" + pg.getHeight() + " paneSide=" + paneSide
-                        + " seed=" + seedPane() + " over=" + (pane.getHeight() > 0 ? paneOver(pane, pg) : -1) + " hold=" + paneHold);
-                if (!measured && step <= 3) { settlePane(step + 1); return true; }
+                if (pane.getHeight() <= 0 || pg.getHeight() <= 0) {
+                    if (step < 6) { settlePane(step + 1); return true; }
+                    releasePane();
+                    return true;
+                }
                 // Both answers at once: the window's own heights (seedPane) and the pane as this layout measured it (the same overhang fitPane takes
-                // off). The measured one is exact, so the art does not wait a frame for fitPane's own pass.
+                // off). The measured one is exact, so the art does not wait a frame for fitPane's own pass. The overhang is taken against the page's
+                // effective bottom too: on a cold start the page's own padding is still 0 when the pane is first measured, and reading that zero made
+                // the too-large art look like it fitted.
                 int target = Math.min(paneSide, seedPane());
-                if (pane.getHeight() > 0) {
-                    int over = paneOver(pane, pg);
-                    if (over > 0) {
-                        int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
-                        target = Math.min(target, Math.max(PANE_MIN, paneSide - (over + pxPerDp - 1) / pxPerDp));
-                    }
+                int over = paneOver(pane, pg);
+                if (over > 0) {
+                    int pxPerDp = Math.max(1, Math.round(a.getResources().getDisplayMetrics().density));
+                    target = Math.min(target, Math.max(PANE_MIN, paneSide - (over + pxPerDp - 1) / pxPerDp));
                 }
                 if (target >= paneSide) { releasePane(); return true; }   // already the size the window leaves it: nothing to correct
                 paneSide = target;
                 Cover k = chosenId != null && coverOf.containsKey(chosenId) ? coverOf.get(chosenId) : null;
                 if (k == null) { releasePane(); return true; }
                 fillPane(k, false);
-                settlePane(step + 1);   // the smaller art is measured on the draw that follows
+                settlePane(step + 1);   // the smaller art is measured on the draw that follows, before it is shown
                 return false;
             }
         });
@@ -1656,7 +1657,8 @@ public final class Library {
         int[] at = new int[2], pageAt = new int[2];
         pane.getLocationInWindow(at);
         pg.getLocationInWindow(pageAt);
-        int bottom = pageAt[1] + pg.getHeight() - pg.getPaddingBottom();
+        // the page's own padding, else the one Ui.page will give it: on a cold start it is still 0 when the pane is first measured
+        int bottom = pageAt[1] + pg.getHeight() - pageBottomPx(pg);
         HomeDock d = HomeDock.of(f);
         if (d != null && d.getVisibility() == View.VISIBLE) bottom -= d.room();   // the dock floats over the page: the pane stops above it
         return at[1] + pane.getHeight() - bottom;
