@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## 冷启动右侧面板尺寸一次到位 + 胶囊行上方 12dp 间距（2026-12-05 第四轮，c115）
+
+用户原话：「右侧胶囊离顶部的按钮太近了」「刚进去的时候右侧游戏展示区域比较大，过一会儿就变小了，这肯定是要统一一下的」。
+
+### 1. 冷启动「先大后小」：三处根因，逐一堵死
+
+| 层 | 症状 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | 首帧就画 320dp | `seedPane()` 在窗口尚未布局、insets 未下发时读到 `height=0`，当成「空间充裕」 | 退回 `getDisplayMetrics().heightPixels`，并减去 `barPx()` 拿到的导航栏/状态栏 |
+| 2 | 判「不溢出」 | `paneOver()` 用 `pg.getPaddingBottom()`（冷启动读 0） | 抽出 `pageBottomPx()`：读 0 时按 `barPx(true) + 24dp` 估；`paneOver` 与 `fitPane` 共用 |
+| 3 | 仍闪一帧 | `settlePane` 首帧 `pane.getHeight()==0`，无从判断 | 新增 `paneHold`：`splitStart()` 里窗口未布局即 `paneBox.setAlpha(0f)`，尺寸落定再 `releasePane()` 置 1 |
+
+`settlePane(step)` 现在：pane/page 高度为 0 → 递归等下一帧（保持隐形）；`step > 6` 或取不到视图 → `releasePane()`；算出 `fit` 后若 `target == paneSide` 就放开，否则改尺寸并递归。
+
+**实测**（18 帧冷启动连拍，`exec-out screencap`）：`t02`–`t18` 黄色主按钮行恒为 `(1552,1698)` / `x=(1878,2303)`，首帧即终值，零跳动。
+
+### 2. 胶囊行贴标题按钮
+
+- `FixedHeader.attach()` 增加第二行固定容器 `tabs`（tag `peanuts.fixedheader.tabsbox`，默认 GONE，`padding-top: 12dp`），使列的行数不随胶囊行增删而变。
+- `setTabs()` 每次重设 `padding(0, 12dp, 0, 0)`。**曾经的坑**：改成 `setPadding(-4dp,0,0,0)` 去补左边距，把 12dp 顶部间距一起抹了 —— 正确做法是顶部保持 12dp，`-4dp` 用子视图 `leftMargin` 实现。
+- `place()` 的 gap 只累加**可见**子视图高度（`GONE` 跳过），避免空 `tabs` 仍占高。
+
+**实测**：标题栏「设置」底边 295，下方「继续」行 `top=345` —— 50px ≈ 18dp 的空隙（含 12dp padding + 行内空隙）。
+
+### 3. 顺带修真 bug：胶囊行与「继续」行被立刻清掉
+
+`render()` 里 `if (pinnedLine && chipRow.getChildCount() == 0) setTabs(null);` 缺少 `goOn == null` 判断，会把刚放上去的「继续」行（以及首次构建尚无游戏时的整行胶囊）清空。logcat 实证 `setTabs line=LinearLayout` 紧跟 `setTabs line=null`。已补条件。
+
+**验证**：`BUILD SUCCESSFUL`，产物 `peanuts-native-zh-0.1.11c115.apk`，`pkg=dev.nxnative.android.peanuts vc=115`，dex 标记 c115 一致，字面量误译 DANGER 0、死比较 DANGER 0。
+
 ## 筛选胶囊随标题一起钉住 + 右栏不再压屏幕外（2026-12-05 第三轮，真机实测驱动）
 
 用户原话：「右边的区域都压屏幕外了 还有左边滚动你怎么把这个胶囊带跑了？」
