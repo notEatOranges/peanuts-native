@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 建立 GitHub 双机同步（本机 ↔ VM106）（2026-12-04）
+
+### 改了什么
+- 确立 `git@github.com:notEatOranges/PeanutsNative-zh.git` 为**唯一权威仓库**（此前双机被 igawa6 写权限挡住，只能 ssh 直拉）。本机正本 HEAD `47b89bd3`（含 VM106 全部工作 + 编辑器四件套 + 2 封面图，工作区干净）fast-forward 推上 main：`3ba2708b..47b89bd3`。
+- 本机 remote 重整：原 `origin`（notEatOranges/peanuts-native.git fork）改名 `fork-gh` 保留；新 `origin` = zh 仓库；`upstream`（igawa6，只读）与 `vm106`（ssh 直连应急）保留。本地 `main` 从落后 1471 的旧指针重建到 `47b89bd3`，旧指针打 tag `backup/pre-zh-sync-main` 备份。
+- VM106 构建仓 `~/WorkBuddy/nec8/peanuts-build/peanuts-native`：origin 从 igawa6 改名 `igawa6-upstream`，新 origin = zh 仓库，`fetch` 后 `checkout -B main origin/main`，HEAD 对齐 `47b89bd3`、工作区干净。
+- 新增 `docs/SYNC-双机同步.md`：记录权威仓库/工作目录/remote 布局/日常 pull→commit→push 流程/纳入范围（仅源码）/构建分工。
+- 删除本机过时重复副本 `peanuts-native-vm106`（HEAD `5a0303ff`，17 个"未提交修改"经 sha256 核对与正本逐文件一致、无独有工作；4 个封面图正本已含）。
+
+### 为什么
+用户令「做双机同步 vm106 和本机，用 PeanutsNative-zh 仓库管理花生汉化工程，以后改东西提交到 Git 做双机同步开发」。三个决策点经用户拍板：同步范围=仅源码、旧副本=删除、VM106=用构建仓目录。
+
+### 影响面
+- 以后日常流程：开工 `pull origin main` → 改 → `commit` → `push origin main` → 另一台 `pull`。两边 SSH 均以 notEatOranges 认证成功，可直推。
+- 构建/打包仍在 VM106（skills/peanuts-apk-build），APK 产物留 `releases/` 不入 Git。
+- 本机 fork-gh、upstream 与 VM106 的 igawa6-upstream 均为只读来源，不要 push。
+
 ## 本机拉取 VM106 提交 + 布局编辑器合流（2026-12-04）
 
 ### 改了什么
