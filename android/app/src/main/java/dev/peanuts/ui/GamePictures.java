@@ -216,7 +216,7 @@ public final class GamePictures {
 
     /**
      * After each scan (Library.scan, its own thread): every game whose cover or banner follows the frontend (no picture of the player's, no "From the
-     * game" or "Remove") takes the frontend's, read again only when that file changed. A picture that fails to read is left out, the others go on
+     * game" 或 "Remove") takes the frontend's, read again only when that file changed. A picture that fails to read is left out, the others go on
      */
     static void sync(Context c, List<LibraryScanner.Title> titles, List<Upstream.Entry> list) {
         if (PeanutsPrefs.mediaDirs(c).isEmpty()) return;

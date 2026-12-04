@@ -77,7 +77,7 @@ public final class PlayersList {
     }
 
     /** "3 of 8" beside the heading, null while the room's size is not known */
-    public static String count(RoomState r) { return r.max > 0 ? r.nodes.size() + " of " + r.max : null; }
+    public static String count(RoomState r) { return r.max > 0 ? r.nodes.size() + " / 共 " + r.max : null; }
 
     /** The sentence under the list */
     public static String note(RoomState r) {

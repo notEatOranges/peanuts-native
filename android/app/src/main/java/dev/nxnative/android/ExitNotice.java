@@ -81,7 +81,7 @@ final class ExitNotice {
         String st = rec.get("state"), log = logTail == null ? "" : logTail;
         boolean gpu = log.contains("GPU hang") || log.contains("VK_ERROR_DEVICE_LOST") || log.contains("device lost");
         boolean crashLine = log.contains("CRASH sig="), fatal = log.contains("FATAL ");
-        boolean oomLine = log.toLowerCase(Locale.ROOT).contains("out of memory");
+        boolean oomLine = log.toLowerCase(Locale.ROOT).contains("内存不足");
         // What the player did or an update: no notice
         if (reason == USER_REQUESTED || reason == USER_STOPPED || reason == PACKAGE_UPDATED || reason == PACKAGE_STATE_CHANGE) return null;
         if (gpu) return GPU;
@@ -118,6 +118,15 @@ final class ExitNotice {
     static String message(String name, String cause, String likely) {
         String n = name == null || name.isEmpty() || name.equals("null") ? "该游戏" : name;
         return n + ": " + cause + (likely == null || likely.isEmpty() ? "" : "\n\n可能原因：" + likely) + "\n\n“分享日志”会发送该次运行的日志，里面有更多信息。";
+    }
+
+    /**
+     * The notice's text for an end the error catalogue names (dm/tools/errors.tsv through LogDigest's verdict): the game's name and what happened, what to do, and the
+     * error's id, which the log's digest and the issue it is reported in start with
+     */
+    static String errorMessage(String name, String player, String todo, String id) {
+        String n = name == null || name.isEmpty() || name.equals("null") ? "该游戏" : name;
+        return n + ": " + player + (todo == null || todo.isEmpty() ? "" : "\n\n" + todo) + "\n\nCode: " + id + ". Share log sends the log of that run, which says more.";
     }
 
     /** The "含义说明" dialog text: the plain-words meaning, with the technical cause below it */

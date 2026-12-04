@@ -31,7 +31,7 @@ public interface ImporterPort {
         java.io.File k = dev.peanuts.PeanutsPrefs.keysFile(c);
         if (!k.isFile() || !get().available()) return false;
         if (get().keys(k.getPath()) == 0) { Holder.KEYS_OK = true; return true; }
-        android.util.Log.w("peanuts", "keys: " + get().lastError());
+        android.util.Log.w("peanuts", "密钥：" + get().lastError());
         return false;
     }
 

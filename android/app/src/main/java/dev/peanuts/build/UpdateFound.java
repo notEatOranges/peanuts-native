@@ -28,7 +28,7 @@ public final class UpdateFound {
     public static final class Found {
         public final long update; public final List<String> dlcs;
         Found(long update, List<String> dlcs) { this.update = update; this.dlcs = dlcs; }
-        /** What "Not now" remembers: the same finds ask no more, a newer one asks again */
+        /** What "暂不" remembers: the same finds ask no more, a newer one asks again */
         public String key() { return update + "|" + String.join(",", dlcs); }
     }
 
@@ -57,7 +57,7 @@ public final class UpdateFound {
     /** The cover's question: "Update 3.0.4 and 2 add-ons found" (updateName: the update's name as the game's page shows it) */
     public static String what(Found f, String updateName) {
         String d = f.dlcs.isEmpty() ? "" : f.dlcs.size() == 1 ? "1 add-on" : f.dlcs.size() + " add-ons";
-        if (f.update > 0) return "Update " + updateName + (d.isEmpty() ? "" : " and " + d) + " found";
+        if (f.update > 0) return "更新 " + updateName + (d.isEmpty() ? "" : " 和 " + d) + " found";
         return (f.dlcs.size() == 1 ? "An add-on" : d.substring(0, 1).toUpperCase(Locale.ROOT) + d.substring(1)) + " found";
     }
 

@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 /**
  * Peanuts Local: "附近的房间" (DESIGN 6.3, CONTRACT C7, the canvas' P3, P4 and T3), the list on the "加入房间" page. One row per room on this network:
  * the game's cover, "Lena's room", "2 of 8 players", and on the right a check when it can be joined, else what stands in the way ("Other version: 4.0.0.
- * Yours: 4.0.1", "Different mods", "Build first", "Not in your games"). This game's rooms first under its name, other games' rooms after them under "Other
+ * Yours: 4.0.1"，"Different mods"，"Build first"，"Not in your games"). This game's rooms first under its name, other games' rooms after them under "Other
  * games"; a room of a game that is not in the library, or of another Peanuts protocol, greyed. Browses while the view is attached to a window. A tap on a
  * room that can be joined probes it (RoomBrowser.reachable) and hands it to onPick only when it answers; a tap on any other room says why it cannot be
  * joined (P6). "用房间码或地址加入" is the page's own.
@@ -245,7 +245,7 @@ public final class RoomsView {
             String sub;
             if (room.compat == RoomCompat.OTHER_PROTOCOL || !ours && !inLibrary) sub = room.game != null ? room.game : players;   // P3: a game not in your games by its name alone
             else if (ours || room.game == null) sub = players;
-            else sub = room.game + ", " + (f.txt.open() ? players : players.toLowerCase(Locale.ROOT));
+            else sub = room.game + "，" + (f.txt.open() ? players : players.toLowerCase(Locale.ROOT));
             String state = state(room, inLibrary);
             boolean grey = room.compat == RoomCompat.OTHER_PROTOCOL || room.compat == RoomCompat.OTHER_GAME && !inLibrary;
 
@@ -275,7 +275,7 @@ public final class RoomsView {
             wait.setVisibility(View.GONE);
             end.addView(wait, new FrameLayout.LayoutParams(PUi.dp(a, 24), PUi.dp(a, 24), Gravity.CENTER));
             r.addView(end);
-            r.setContentDescription(title + ", " + sub + ", " + (state == null ? "可加入" : state));
+            r.setContentDescription(title + "，" + sub + "，" + (state == null ? "可加入" : state));
             if (grey) r.setAlpha(0.62f);
             r.setFocusable(true);
             r.setClickable(true);
@@ -299,7 +299,7 @@ public final class RoomsView {
                 case NOT_BUILT: return "需先构建";
                 case OTHER_VERSION: return LocalText.otherVersion(room.display, here.display);
                 case OTHER_MODS: return "Mod 不同";
-                default: return room.joinable() ? null : "Full";
+                default: return room.joinable() ? null : "完整";
             }
         }
 

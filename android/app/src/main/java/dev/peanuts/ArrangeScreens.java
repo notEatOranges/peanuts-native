@@ -61,10 +61,10 @@ public final class ArrangeScreens extends Dialog {
         int pad = Look.dp(c, 10);
         bar.setPadding(pad, pad, pad, pad);
         bar.setBackground(Look.round(Look.SHEET, Look.dp(c, 20)));
-        TextView hint = label(c, "Drag a box to move it, its corner to resize it", Look.QUIET, 0);
+        TextView hint = label(c, "拖动方框可移动它，拖动它的角可调整大小", Look.QUIET, 0);
         hint.setPadding(Look.dp(c, 8), 0, Look.dp(c, 14), 0);
         bar.addView(hint);
-        bar.addView(button(c, "Swap", false, v -> { l = BesideLayout.swap(l); log("swapped"); root.getChildAt(0).invalidate(); }));
+        bar.addView(button(c, "对调", false, v -> { l = BesideLayout.swap(l); log("swapped"); root.getChildAt(0).invalidate(); }));
         bar.addView(button(c, "重置", false, v -> { l = BesideLayout.auto(w, h); log("reset"); root.getChildAt(0).invalidate(); }));
         bar.addView(button(c, "完成", true, v -> done()));
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
@@ -139,7 +139,7 @@ public final class ArrangeScreens extends Dialog {
 
         @Override protected void onDraw(Canvas c) {
             c.drawColor(0x99000000);
-            box(c, 0, "Game", Look.ROW);
+            box(c, 0, "游戏", Look.ROW);
             box(c, 4, "双屏伴侣", Look.PEANUT);
         }
 

@@ -167,7 +167,7 @@ final class HomeViews {
     /** Compact's right column: "3 h 43 min", "未游玩" */
     static String playShort(long ms) { return ms <= 0 ? "未游玩" : PlayLedger.text(ms); }
 
-    /** The play time as one quiet line: {"3 h 43 min", " played", "7 min", "（上次）"}, the numbers bold; the last pair empty when the last run is not known */
+    /** The play time as one quiet line: {"3 h 43 min", " 已游玩", "7 min", "（上次）"}, the numbers bold; the last pair empty when the last run is not known */
     static String[] playLine(long ms, long lastRun) {
         if (ms <= 0) return new String[] {"", "", "", ""};
         return new String[] {PlayLedger.text(ms), " 已游玩", lastRun > 0 ? PlayLedger.text(lastRun) : "", lastRun > 0 ? "（上次）" : ""};

@@ -196,9 +196,169 @@ static void t_fit(void) {
     vka_fit_rect(2400, 1080, 1920, 1080, 0, 10, 5000, 5000, r); CHECK(r[2] == 960 && r[3] == 540, "below 50 %% reads as 50: %d %d", r[2], r[3]);
     vka_fit_rect(2400, 1080, 1920, 1080, 0, 0, 5000, 5000, r); CHECK(r[2] == 1920 && r[3] == 1080, "0 (unset) reads as 100");
 }
+// PEANUTS(touch-game): the phone-first layout — a floating left stick and a look area on the right, and the rules that keep them out of the buttons' way
+static void t_touch_mobile(void) {
+    nxin_touch t; nxin_touch_init(&t);
+    uint64_t b; int32_t lx, ly, rx, ry; nxin_finger f[16];
+    float a = t.sw / t.sh;
+    // A: the floating stick. Its centre is wherever the thumb lands, so a landing off the layout's place still has the whole ring to push in
+    nxhost_touch_control c[3]; memset(c, 0, sizeof c);
+    c[0].kind = NXT_STICK_DYNAMIC; c[0].buttons = DM_BTN_B; c[0].stick = 0; c[0].x = 0.30f; c[0].y = 0.72f; c[0].r = 0.30f;
+    c[1].kind = NXT_BUTTON; c[1].buttons = DM_BTN_A; c[1].stick = 0; c[1].x = 0.91f; c[1].y = 0.80f; c[1].r = 0.05f;
+    c[2].kind = NXT_BUTTON; c[2].buttons = DM_BTN_Y; c[2].stick = 0; c[2].x = 0.73f; c[2].y = 0.80f; c[2].r = 0.04f;
+    nxin_touch_set_layout(&t, c, 3, NULL);
+    // landed away from the layout's centre (its ring still covers the thumb): the stick starts from the finger, so a nudge walks
+    CHECK(nxin_touch_event(&t, AM_DOWN, 1, 0.20f, 0.60f) == 1, "a landing in the floating stick's ring takes it");
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(b == 0 && lx == 0 && ly == 0, "landing alone is no push");
+    nxin_touch_event(&t, AM_MOVE, 1, 0.20f + NXT_DYNAMIC_FULL / a * 2, 0.60f);   // twice the full-tilt distance to the right
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(lx == DM_STICK_MAX && ly == 0 && b == DM_BTN_B, "pushed out: full right and the sprint it carries (%d %d %#llx)", lx, ly, (unsigned long long)b);
+    nxin_touch_event(&t, AM_MOVE, 1, 0.20f + NXT_DYNAMIC_FULL / a * 0.5f, 0.60f);   // half way: below the sprint's threshold
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(lx > DM_STICK_MAX * 0.4f && lx < DM_STICK_MAX * 0.6f && (b & DM_BTN_B) == 0, "half out: half tilt, no sprint (%d %#llx)", lx, (unsigned long long)b);
+    nxin_touch_event(&t, AM_UP, 1, 0.20f, 0.60f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(lx == 0 && ly == 0 && b == 0, "letting go stops the walk");
+    // B: a button inside the ring keeps its own touch — the ring must never steal the D-pad or L / ZL that sit near it
+    nxhost_touch_control d[2]; memset(d, 0, sizeof d);
+    d[0].kind = NXT_STICK_DYNAMIC; d[0].buttons = 0; d[0].stick = 0; d[0].x = 0.30f; d[0].y = 0.72f; d[0].r = 0.40f;   // a ring that covers the button
+    d[1].kind = NXT_BUTTON; d[1].buttons = DM_BTN_L; d[1].stick = 0; d[1].x = 0.10f; d[1].y = 0.72f; d[1].r = 0.03f;
+    nxin_touch_set_layout(&t, d, 2, NULL);
+    CHECK(nxin_touch_event(&t, AM_DOWN, 2, 0.10f, 0.72f) == 1, "a touch on L inside the ring");
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(b == DM_BTN_L && lx == 0 && ly == 0, "L is pressed, the stick not moved (%#llx %d %d)", (unsigned long long)b, lx, ly);
+    nxin_touch_event(&t, AM_CANCEL, 0, 0, 0);
+    // C: the look area — a drag turns the right stick by how fast the finger moves, and the finger may leave the rectangle while it is down
+    nxin_touch_set_layout(&t, c, 3, NULL);
+    nxin_touch_event(&t, AM_CANCEL, 0, 0, 0);
+    nxin_touch_set_look(&t, 0.58f, 0, 0.42f, 0.55f);
+    CHECK(nxin_touch_event(&t, AM_DOWN, 5, 0.80f, 0.30f) == 1, "a finger in the look area turns the camera");
+    CHECK(nxin_touch_fingers(&t, f, 16) == 0, "a look finger is not the touchscreen's");
+    nxin_touch_event(&t, AM_MOVE, 5, 0.70f, 0.30f);   // moved a tenth of the width left in 1/60 s
+    CHECK(nxin_touch_tick(&t, 1.0f / 60) == 1, "the frame takes the movement");
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(rx < 0, "a leftward drag turns the camera left (%d)", rx);
+    nxin_touch_tick(&t, 1.0f / 60);   // a still frame: no movement left to spend
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(rx == 0 && ry == 0, "a still finger stops the camera (%d %d)", rx, ry);
+    nxin_touch_event(&t, AM_MOVE, 5, 0.50f, 0.30f);
+    CHECK(nxin_touch_tick(&t, 1.0f / 60) == 1 && nxin_touch_fingers(&t, f, 16) == 0, "it kept turning outside the rectangle, and is still no finger of the game's");
+    nxin_touch_event(&t, AM_UP, 5, 0.50f, 0.30f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(rx == 0 && ry == 0, "letting go stops it at once");
+    // D: without a look area the same touch is the game's touchscreen, as it has always been
+    nxin_touch_set_look(&t, 0, 0, 0, 0);
+    CHECK(nxin_touch_event(&t, AM_DOWN, 6, 0.80f, 0.30f) == 2, "no look area: the touchscreen");
+    nxin_touch_event(&t, AM_CANCEL, 0, 0, 0);
+    // E: a look area is never reached while the controls are off
+    nxin_touch_set_look(&t, 0.58f, 0, 0.42f, 0.55f);
+    t.enabled = 0;   // nxhost_touch_controls_enable does this on the device
+    CHECK(    nxin_touch_event(&t, AM_DOWN, 8, 0.80f, 0.30f) == 2, "controls off: the look area is the touchscreen's");
+    t.enabled = 1;
+}
+// PEANUTS(touch-game): the feel knobs the in-game panel turns — the stick's full-tilt distance and sprint threshold, and the look area's speed
+static void t_touch_tune(void) {
+    nxin_touch t; nxin_touch_init(&t);
+    uint64_t b; int32_t lx, ly, rx, ry;
+    float a = t.sw / t.sh;
+    nxhost_touch_control c[1]; memset(c, 0, sizeof c);
+    c[0].kind = NXT_STICK_DYNAMIC; c[0].buttons = DM_BTN_B; c[0].stick = 0; c[0].x = 0.30f; c[0].y = 0.72f; c[0].r = 0.35f;
+    nxin_touch_set_layout(&t, c, 1, NULL);
+    // A: a short full-tilt distance (a small circle) reaches full tilt sooner; a long one needs a further push, and the same push is then a partial tilt
+    CHECK(nxin_touch_tune(&t, NXT_DYNAMIC_FULL, 0, 0, 0) == 0, "the compiled values change nothing");
+    nxin_touch_tune(&t, 0.30f, 0, 0, 0);
+    CHECK(nxin_touch_tune(&t, 0.10f, 0, 0, 0) == 1, "a new full-tilt distance changes the feel");
+    nxin_touch_event(&t, AM_DOWN, 1, 0.30f, 0.50f);
+    nxin_touch_event(&t, AM_MOVE, 1, 0.30f + 0.12f / a, 0.50f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(lx == DM_STICK_MAX, "0.12 h is full tilt at 0.10 (%d)", lx);
+    nxin_touch_tune(&t, 0.30f, 0, 0, 0);
+    nxin_touch_event(&t, AM_MOVE, 1, 0.30f + 0.12f / a, 0.50f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(lx > DM_STICK_MAX * 0.3f && lx < DM_STICK_MAX * 0.5f, "the same push is 40 %% at 0.30 (%d)", lx);
+    nxin_touch_event(&t, AM_UP, 1, 0.30f, 0.50f);
+    // B: the sprint, in two stages. It is ON on the very frame the push reaches the knob (a short platform must be jumpable), then it survives the thumb coming
+    //    back in to steer (down to keep × the knob), and only the dead zone or lifting ends it. A guard (ZL / ZR) never starts one
+    nxin_touch_tune(&t, 0.20f, 0.90f, 0.65f, 0);
+    nxin_touch_event(&t, AM_DOWN, 2, 0.30f, 0.50f);
+    nxin_touch_event(&t, AM_MOVE, 2, 0.30f + 0.20f * 0.89f / a, 0.50f);   // just under the knob
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_B) == 0, "0.89 is still a walk (%#llx)", (unsigned long long)b);
+    nxin_touch_event(&t, AM_MOVE, 2, 0.30f + 0.20f * 0.90f / a, 0.50f);   // the knob: ON this very frame, no hold time
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_B) != 0, "0.90 is a run the frame it is asked for (%#llx)", (unsigned long long)b);
+    nxin_touch_event(&t, AM_MOVE, 2, 0.30f + 0.20f * 0.70f / a, 0.50f);   // in off the rim to steer
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_B) != 0, "0.70 keeps the run: the thumb comes in to steer (%#llx)", (unsigned long long)b);
+    nxin_touch_event(&t, AM_MOVE, 2, 0.30f + 0.20f * 0.55f / a, 0.50f);   // under keep × the knob
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_B) == 0, "under the keep point it walks again (%#llx)", (unsigned long long)b);
+    nxin_touch_event(&t, AM_MOVE, 2, 0.30f + 0.20f * 0.95f / a, 0.50f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_B) != 0, "out again still runs (%#llx)", (unsigned long long)b);
+    nxin_touch_event(&t, AM_MOVE, 2, 0.30f, 0.50f);   // back to the centre: the dead zone ends it, so the thumb can stop without running in place
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_B) == 0 && lx == 0 && ly == 0, "the dead zone ends the run (%#llx %d %d)", (unsigned long long)b, lx, ly);
+    nxin_touch_event(&t, AM_UP, 2, 0.30f, 0.50f);
+    // C: the look area's speed. The same drag over the same frame is a full stick at a low look_full and a partial one at a high look_full
+    nxin_touch_set_look(&t, 0.58f, 0, 0.42f, 0.55f);
+    nxin_touch_tune(&t, 0, 0, 0, 0.10f);
+    nxin_touch_event(&t, AM_DOWN, 3, 0.80f, 0.40f);
+    nxin_touch_event(&t, AM_MOVE, 3, 0.80f, 0.38f);   // 0.02 of the height in 0.1 s: 0.2 heights a second
+    nxin_touch_tick(&t, 0.1f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(ry == DM_STICK_MAX, "0.2 heights a second is full at 0.10 (%d)", ry);
+    nxin_touch_tune(&t, 0, 0, 0, 0.50f);
+    nxin_touch_event(&t, AM_MOVE, 3, 0.80f, 0.36f);   // the same speed again
+    nxin_touch_tick(&t, 0.1f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK(ry > DM_STICK_MAX / 4 && ry < DM_STICK_MAX / 2, "the same speed is 40 %% of the stick at 0.50 (%d)", ry);
+    nxin_touch_event(&t, AM_UP, 3, 0.80f, 0.36f);
+    // D: a held guard (ZL / ZR) never starts a sprint: a raised shield is a walk in the game, and the shield stays up while the same thumb walks the stick
+    nxhost_touch_control g[2]; memset(g, 0, sizeof g);
+    g[0].kind = NXT_STICK_DYNAMIC; g[0].buttons = DM_BTN_B; g[0].stick = 0; g[0].x = 0.30f; g[0].y = 0.72f; g[0].r = 0.35f;
+    g[1].kind = NXT_BUTTON; g[1].buttons = DM_BTN_ZL; g[1].stick = 0; g[1].x = 0.05f; g[1].y = 0.20f; g[1].r = 0.04f;
+    nxin_touch_set_layout(&t, g, 2, NULL);
+    nxin_touch_tune(&t, 0.20f, 0.90f, 0.65f, 0);
+    nxin_touch_event(&t, AM_DOWN, 6, 0.05f, 0.20f);   // the shield up
+    nxin_touch_event(&t, AM_DOWN, 7, 0.30f, 0.50f);
+    nxin_touch_event(&t, AM_MOVE, 7, 0.30f + 0.20f / a, 0.50f);   // the stick all the way out
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_ZL) != 0 && (b & DM_BTN_B) == 0 && lx == DM_STICK_MAX, "shield up: the full stick walks, no sprint (%#llx %d)", (unsigned long long)b, lx);
+    nxin_touch_event(&t, AM_UP, 6, 0.05f, 0.20f);   // the shield down, the same stick still out: another push starts the run
+    nxin_touch_event(&t, AM_MOVE, 7, 0.30f + 0.20f * 0.99f / a, 0.50f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_ZL) == 0 && (b & DM_BTN_B) != 0, "shield down: the same push runs (%#llx)", (unsigned long long)b);
+    // a guard raised while already running ends the run at once: shield up is a walk, never a stuttering half-run
+    nxin_touch_event(&t, AM_DOWN, 9, 0.05f, 0.20f);
+    nxin_touch_event(&t, AM_MOVE, 7, 0.30f + 0.20f * 0.995f / a, 0.50f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_ZL) != 0 && (b & DM_BTN_B) == 0 && lx > DM_STICK_MAX * 0.9f, "shield raised mid-run: the run ends, the stick still walks (%#llx %d)",
+            (unsigned long long)b, lx);
+    nxin_touch_event(&t, AM_UP, 9, 0.05f, 0.20f);
+    nxin_touch_event(&t, AM_UP, 7, 0.30f, 0.50f);
+    // E: the latch — a held button stays held with no finger on it (the panel's tap on ZL / ZR), and the stick then walks with it up
+    nxin_touch_set_layout(&t, g, 2, NULL);
+    CHECK(nxin_touch_latch(&t, 1, 1) == 1 && nxin_touch_latched(&t, 1) == 1, "the guard latches");
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_ZL) != 0, "a latched guard is held with no finger on it (%#llx)", (unsigned long long)b);
+    nxin_touch_event(&t, AM_DOWN, 8, 0.30f, 0.50f);
+    nxin_touch_event(&t, AM_MOVE, 8, 0.30f + 0.20f / a, 0.50f);
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_B) == 0 && lx == DM_STICK_MAX && (b & DM_BTN_ZL) != 0, "latched: a walk with the shield up (%#llx %d)", (unsigned long long)b, lx);
+    nxin_touch_event(&t, AM_UP, 8, 0.30f, 0.50f);
+    CHECK(nxin_touch_latch(&t, 1, 0) == 1, "the latch lets go");
+    nxin_touch_pad(&t, &b, &lx, &ly, &rx, &ry);
+    CHECK((b & DM_BTN_ZL) == 0, "let go: the guard is up no more (%#llx)", (unsigned long long)b);
+    CHECK(nxin_touch_latch(&t, 1, 0) == 0, "letting go twice changes nothing");
+    CHECK(nxin_touch_latch(&t, 0, 1) == 0, "a stick has no latch");
+}
 int main(void) {
     t_map(); t_fit();
     t_keys(); t_pad(); t_anti_dz(); t_touch(); t_layout(); t_motion(); t_shake();   // PEANUTS(upstream-candidate)
+    t_touch_mobile();   // PEANUTS(touch-game)
+    t_touch_tune();     // PEANUTS(touch-game)
     if (fails) { printf("t_android_input: %d failures\n", fails); return 1; }
     printf("t_android_input: ok\n");
     return 0;

@@ -48,7 +48,7 @@ public enum RoomCompat {
         }
 
         /**
-         * main's build from a pack's pack.tsv lines, as the host reports it to the module: the pack's "build" row for main (pack_android.py, the NSO
+         * main's build from a pack's pack.tsv lines, as the host reports it to the module: the pack's "构建" row for main (pack_android.py, the NSO
          * header's build ID), or its "mod_build" row when a code mod replaced main (the rewritten main is then the mod's, and dm_main_build() is its ID);
          * the first 16 hex digits, lower case (cldn_ident). Null when the pack names none.
          */

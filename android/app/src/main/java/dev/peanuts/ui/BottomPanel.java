@@ -915,7 +915,12 @@ public final class BottomPanel extends Presentation {
             pill.setPadding(PUi.dp(c, 10), PUi.dp(c, 5), PUi.dp(c, 10), PUi.dp(c, 5));
             cardMark.addView(pill, PUi.wrap());
         } else {
-            boolean danger = k.kind == BottomScreen.Card.K_NO_PROFILE || !"需要构建".equals(k.state);
+            // PEANUTS: Library 会把 BUILD 态细分成「需要构建 / 文件丢失 / 版本不符」三种文案
+            // （上游同样是 Build needed / File gone / Wrong version），但这里原来只认一种，
+            // 另两种会被当成"正常态"染成黄色 → 文件丢失也不报错。三种都算"非危险"，
+            // 只有真正异常（无档案、找不到文件）才染红。
+            boolean waitingOnBuild = "需要构建".equals(k.state) || "文件丢失".equals(k.state) || "版本不符".equals(k.state);
+            boolean danger = k.kind == BottomScreen.Card.K_NO_PROFILE || !waitingOnBuild;
             TextView pill = PUi.text(c, k.state, 12, danger ? R.color.bn_danger : R.color.bn_on_banana, 700);
             pill.setSingleLine(true);
             pill.setBackground(PUi.round(PUi.col(c, danger ? R.color.bn_danger_tint : R.color.bn_banana), PUi.dp(c, 999), 0, 0));
@@ -966,7 +971,7 @@ public final class BottomPanel extends Presentation {
         return row;
     }
 
-    /** "TODAY", "YESTERDAY", "3D AGO", else the date ("NOV 14") */
+    /** "今天", "昨天", "3D AGO", else the date ("NOV 14") */
     private static String playedShort(long at) {
         Calendar now = Calendar.getInstance(), then = Calendar.getInstance();
         then.setTimeInMillis(at);

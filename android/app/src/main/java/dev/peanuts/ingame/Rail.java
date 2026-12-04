@@ -457,7 +457,7 @@ public final class Rail {
     /** The solid icon of a tab, by upstream's name (dev.nxnative.android.ModsPanel's names) */
     public static String iconOf(String tab) {
         switch (tab) {
-            case "Performance": return "bolt";
+            case "性能": return "bolt";
             case "显示": return "display";
             case "金手指": return "cheats";
             case "Mod": return "mods";

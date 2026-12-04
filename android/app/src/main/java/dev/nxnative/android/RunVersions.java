@@ -48,8 +48,8 @@ final class RunVersions {
         for (int i = 0; i < versions.size(); i++) {
             long v = versions.get(i);
             String l = label == null ? null : label.apply(v);
-            if (i > 0) b.append(", ");
-            b.append(v == 0 ? "base" : "update " + v + (l != null && !l.equals(String.valueOf(v)) ? " (" + l + ")" : ""));
+            if (i > 0) b.append("，");
+            b.append(v == 0 ? "base" : "更新 " + v + (l != null && !l.equals(String.valueOf(v)) ? " (" + l + ")" : ""));
         }
         return b.append("; runs ").append(withLabel(runs, label)).toString();
     }
@@ -101,7 +101,7 @@ final class RunVersions {
         List<String> out = new ArrayList<>();
         int given = 0;
         for (Dlc d : found) if (linked(d, links)) given++;
-        out.add("[nxlaunch] DLC files: " + (found.isEmpty() ? "none" : found.size() + ", " + given + " given to the game") + (rows.isEmpty() ? "; the pack names no DLC" : "; the pack names add-on " + joinInts(rows)));
+        out.add("[nxlaunch] DLC files: " + (found.isEmpty() ? "none" : found.size() + "，" + given + " given to the game") + (rows.isEmpty() ? "; the pack names no DLC" : "; the pack names add-on " + joinInts(rows)));
         for (Dlc d : found) {
             String why = linked(d, links) ? "given to the game"
                     : !rows.contains(d.index) ? "not given: the pack has no aoc row for add-on " + d.index + " (Build again after adding DLC)"
@@ -116,6 +116,6 @@ final class RunVersions {
     private static String joinInts(java.util.Set<Integer> s) {
         List<String> l = new ArrayList<>();
         for (int i : new java.util.TreeSet<>(s)) l.add(String.valueOf(i));
-        return String.join(", ", l);
+        return String.join("，", l);
     }
 }

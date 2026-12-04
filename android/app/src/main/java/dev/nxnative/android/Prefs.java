@@ -374,7 +374,7 @@ final class Prefs {
         String n = recName(c, titleId, setting, v);
         if (v.equals("on") || v.equals("off")) {
             String what = setting.equals(Recommend.HOLD60) ? "帧率锁定 60" : setting.startsWith(Recommend.OPTION) ? optionLabel(titleId, setting) : Recommend.label(setting);
-            return what + " " + v;
+            return what + " " + (v.equals("on") ? "开" : "关");
         }
         if (setting.equals(Recommend.FPS_CAP)) return n + " cap";
         if (setting.equals(Recommend.DRS)) return "动态分辨率 " + n;

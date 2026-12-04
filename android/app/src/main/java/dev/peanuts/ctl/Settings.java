@@ -54,13 +54,13 @@ public final class Settings {
                 if (dflt && perGame) return new Change(k, true, null, "next_start");
                 String s = dflt ? "1" : v.endsWith("x") ? v.substring(0, v.length() - 1) : v;
                 for (int i = 0; i < SCALES.length; i++) if (SCALES[i].equals(s)) return new Change(k, perGame, QUARTERS[i], "next_start");
-                throw bad(k, String.join(", ", SCALES) + " 或 default", v);
+                throw bad(k, String.join("，", SCALES) + " 或 default", v);
             }
             case "upscaler": {
                 if (dflt && perGame) return new Change(k, true, null, "next_start");
                 int i = UPSCALERS.indexOf(v);
                 if (i >= 0) return new Change(k, perGame, i, "next_start");
-                throw bad(k, String.join(", ", UPSCALERS) + (perGame ? " 或 default" : ""), v);
+                throw bad(k, String.join("，", UPSCALERS) + (perGame ? " 或 default" : ""), v);
             }
             case "fps_cap": {
                 if (dflt && perGame) return new Change(k, true, null, "next_start");
@@ -74,7 +74,7 @@ public final class Settings {
                 else if (n != null && pacedGame && n == 0) n = null;
                 if (n != null && !v.equals("-1")) for (int c : offered) if (c == n) return new Change(k, perGame, n, "next_start");
                 StringBuilder all = new StringBuilder();
-                for (int c : offered) if (c != -1) all.append(all.length() > 0 ? ", " : "").append(c == -2 ? "own" : c == 0 ? (pacedGame ? "60" : "own") : String.valueOf(c));
+                for (int c : offered) if (c != -1) all.append(all.length() > 0 ? "，" : "").append(c == -2 ? "own" : c == 0 ? (pacedGame ? "60" : "own") : String.valueOf(c));
                 throw bad(k, all + " 或 default", v);
             }
             case "overlay": case "keep_screen_on": {
@@ -88,7 +88,7 @@ public final class Settings {
                 if (v.equals("system")) return new Change(k, perGame, "system", "next_start");
                 if (drivers != null) for (String d : drivers) if (d.equalsIgnoreCase(value.trim())) return new Change(k, perGame, d, "next_start");
                 throw new Request.Bad("bad_value", k + " 应为 system、已安装的驱动或 default，而不是 " + value
-                        + (drivers == null || drivers.isEmpty() ? "。当前没有已安装的驱动。" : "。已安装的驱动：" + String.join(", ", drivers) + "."));
+                        + (drivers == null || drivers.isEmpty() ? "。当前没有已安装的驱动。" : "。已安装的驱动：" + String.join("，", drivers) + "."));
             }
             case "fast_cores": {   // per game: Prefs.pinThreads(c, id, on), default = the main screen's; every game: Prefs.pinThreadsDefault, default = off
                 if (dflt) return perGame ? new Change(k, true, null, "next_start") : new Change(k, false, false, "next_start");
@@ -106,15 +106,15 @@ public final class Settings {
             case "bottom_screen_games": {   // every game's: PeanutsPrefs.bottomScreenInGames and bottomScreenGamesPage
                 if (perGame) throw new Request.Bad("bad_args", k + " 是全局统一设置：请勿提供 title_id");
                 if (GAMES_PAGES.contains(v)) return new Change(k, false, v, "next_start");
-                throw bad(k, String.join(", ", GAMES_PAGES), v);
+                throw bad(k, String.join("，", GAMES_PAGES), v);
             }
             case "display": {   // one game's only (GameSettings.setDisplay): 0 Fit, 1 Stretch, 2 Fill; default is Fit
                 if (!perGame) throw new Request.Bad("bad_args", k + " 是单个游戏的设置：请提供 title_id");
                 int i = dflt ? 0 : DISPLAYS.indexOf(v);
-                if (i < 0) throw bad(k, String.join(", ", DISPLAYS) + " 或 default", v);
+                if (i < 0) throw bad(k, String.join("，", DISPLAYS) + " 或 default", v);
                 return new Change(k, true, i, "next_start");
             }
-            default: throw new Request.Bad("unknown_key", key + " 不是此命令可更改的设置（可用：" + String.join(", ", KEYS) + ")");
+            default: throw new Request.Bad("unknown_key", key + " 不是此命令可更改的设置（可用：" + String.join("，", KEYS) + ")");
         }
     }
 

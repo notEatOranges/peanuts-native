@@ -113,7 +113,7 @@ final class ReleaseView {
                 t.setOnTouchListener((v, e) -> GitHubTextStyle.tapLink((TextView) v, e));
                 line.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, share[k]));
                 if (s.length() == 0) continue;
-                if (said.length() > 0) said.append(", ");
+                if (said.length() > 0) said.append("，");
                 if (head && i > 0 && k > 0 && k < cells.get(0).length && cells.get(0)[k].length() > 0) said.append(cells.get(0)[k]).append(' ');
                 said.append(s);
             }

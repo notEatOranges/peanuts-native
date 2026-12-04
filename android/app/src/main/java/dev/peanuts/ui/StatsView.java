@@ -844,7 +844,7 @@ public final class StatsView extends FrameLayout {
             {StatsConfig.CPU, "CPU", "大核的当前与最高频率。CPU 上限：系统允许它们跑到多少。", "大核频率。上限：系统允许的数值。"},
             {StatsConfig.SOC, "温度", "芯片温度。▲ 的数字是本次运行的最高值。", "芯片温度；▲ 是本次运行最高。"},
             {StatsConfig.BAT, "电量", "电池电量，或实时功耗（瓦），以及剩余可用时间。", "电量或瓦数，以及剩余时间。"},
-            {StatsConfig.RAM, "RAM", "游戏使用的内存，以及整机已用的内存。", "游戏内存，以及整机已用。"},
+            {StatsConfig.RAM, "内存", "游戏使用的内存，以及整机已用的内存。", "游戏内存，以及整机已用。"},
             {StatsConfig.RUN, "时间", "这个游戏已经运行了多久。", "游戏已运行多久。"},
     };
 
@@ -924,8 +924,8 @@ public final class StatsView extends FrameLayout {
         int run = h.capRunning(), picked = h.cap();
         String a = h.capLabel(run).replace("fps", "FPS");
         if (picked == run || picked == -1) return a;
-        String b = h.capLabel(picked).replace("fps", "FPS").replace("游戏自带", "Game");
-        a = a.replace("游戏自带", "Game");
+        String b = h.capLabel(picked).replace("fps", "FPS").replace("游戏自带", "游戏");
+        a = a.replace("游戏自带", "游戏");
         if (a.endsWith(" FPS") && b.endsWith(" FPS")) a = a.substring(0, a.length() - 4);   // one unit for both: "120 \u2192 90 FPS"
         return a + " \u2192 " + b;
     }
@@ -981,7 +981,7 @@ public final class StatsView extends FrameLayout {
         PUi.add(col, section(c, "预设"), 16);
         android.widget.RadioGroup seg = new android.widget.RadioGroup(c);   // PanelPolish makes it one track, the picked one brown
         String now = StatsConfig.match(shown);
-        String[] names = {"Simple", "Full"};   // two presets; what each shows is fixed (no picking items by hand)
+        String[] names = {"Simple", "完整"};   // two presets; what each shows is fixed (no picking items by hand)
         String[] keys = {StatsConfig.SIMPLE, StatsConfig.FULL};
         for (int i = 0; i < keys.length; i++) {
             String k = keys[i];
@@ -1240,7 +1240,7 @@ public final class StatsView extends FrameLayout {
         switch (key) {
             case StatsConfig.SOC: icon = "temp"; title = "温度"; col = cSoc; break;
             case StatsConfig.BAT: icon = "battery"; title = "电量"; col = cBat; break;
-            case StatsConfig.RAM: icon = "storage"; title = "RAM"; col = cMem; break;
+            case StatsConfig.RAM: icon = "storage"; title = "内存"; col = cMem; break;
             case StatsConfig.RUN: icon = "clock"; title = "时间"; col = PUi.col(c, R.color.bn_banana); break;
             default: return;   // not one of Simple's: as it is
         }

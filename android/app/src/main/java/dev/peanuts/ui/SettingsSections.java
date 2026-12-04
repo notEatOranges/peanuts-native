@@ -63,8 +63,8 @@ public final class SettingsSections {
                     new Group("时钟", r("游戏内时间", "clock"))),
             new Section("graphics", "画面", "driver", DEFAULTS,
                     new Group("驱动", r("GPU 驱动", "driver")),
-                    new Group("图片", r("主机模式", "docked"), r("分辨率", "resolution"), r("分辨率缩放", "scale"), r("超分辨率", "upscale"),
-                            r("FSR 锐度", "contrast"), r("CRT 滤镜", "crt"), r("动态分辨率", "dynamic")),
+                    new Group("Picture", r("主机模式", "docked"), r("分辨率", "resolution"), r("分辨率缩放", "scale"), r("超分辨率", "upscale"),
+                            r("FSR 锐度", "contrast"), r("CRT 滤镜", "crt"), r("CRT filter on the bottom screen", "crt"), r("动态分辨率", "dynamic")),
                     new Group("速度", r("帧率上限", "gauge"), r("帧生成", "frame-gen"), r("使用大核", "cores"), r("叠加层", "list"))),
             new Section("controls", "控制", "controller", DEFAULTS,
                     new Group("按钮", r("按键映射", "buttons")),
@@ -73,12 +73,12 @@ public final class SettingsSections {
             // Screens: a device without a second screen builds no row of Second screen (LibrarySettings), so the group is not there (ScreensCard names its rows)
             new Section("screens", "屏幕", "companion", "每块屏幕显示什么、伴侣去哪儿，以及屏幕何时保持常亮。",
                     new Group("副屏", r("下屏", "companion"), r("无副屏伴侣的游戏", "screens-cover"), r("互换屏幕", "swap-off")),
-                    new Group("双屏伴侣", r("游戏旁的双屏伴侣", "beside"), r("电视上的双屏伴侣", "tv-companion"), r("双屏伴侣", "companion")),
+                    new Group("Companion", r("游戏旁的双屏伴侣", "beside"), r("电视上的双屏伴侣", "tv-companion"), r("双屏伴侣", "companion")),
                     new Group("电视", r("电视与显示器", "tv")),
                     new Group("显示", r("屏幕旋转", "screen-landscape"), r("准备期间保持屏幕常亮", "awake"))),
             new Section("users", "用户", "user", "谁在游玩，以及游戏能用的 Mii 和 amiibo。",
                     new Group("用户", r("用户", "user")),
-                    new Group("Mii", r("Mii", "mii")),
+                    new Group("Miis", r("Miis", "mii")),
                     new Group("amiibo", r("amiibo", "amiibo"), r("amiibo 图片", "amiibo"))),
             new Section("app", "应用", "settings", "应用的外观与手感、弹窗、游戏内面板，以及它的更新。",
                     new Group("外观", r("主界面布局", "library"), r("主题", "contrast")),
@@ -86,7 +86,7 @@ public final class SettingsSections {
                     new Group("弹窗", r("弹窗", "info"), r("弹窗位置", "aim"), r("弹窗时长", "clock"), r("弹窗大小", "scale"),
                             r("同时弹窗数", "layers"), r("弹窗音效", "sound")),
                     new Group("游戏内面板", r("Mod 标签页", "mods")),
-                    new Group("更新", r("应用更新", "download"), r("检查更新", "update"), r("更新日志", "log"), r("构建套件", "kit"), r("Mod 套件", "kit")),
+                    new Group("更新", r("应用更新", "download"), r("检查更新", "update"), r("更新日志", "log"), r("测试版更新", "update"), r("构建套件", "kit"), r("Mod 套件", "kit")),
                     new Group("附加", r("顺畅体验", "peanut"), r("启动画面", "play"), r("图形准备提示", "hourglass"),
                             r("图形驱动提示", "driver"), r("与其他应用声音同播", "audio"))),
             new Section("help", "帮助", "info", "设备检查、日志与常见问题解答。",
@@ -125,12 +125,12 @@ public final class SettingsSections {
             {"下屏", "开", "companion", "关", "screens-android"},
             {"无副屏伴侣的游戏", "游戏封面", "screens-cover", "统计", "gauge", "Android 自身界面", "screens-android", "需要", "screens-android"},
             {"互换屏幕", "开", "swap-on", "关", "swap-off"},
-            {"游戏旁的双屏伴侣", "on", "beside", "off", "screen-landscape"},
-            {"电视上的双屏伴侣", "on", "tv-companion", "off", "tv"},
+            {"游戏旁的双屏伴侣", "开", "beside", "off", "screen-landscape"},
+            {"电视上的双屏伴侣", "开", "tv-companion", "off", "tv"},
             {"屏幕旋转", "自动", "screen-rotate", "横屏", "screen-landscape"},
-            {"准备期间保持屏幕常亮", "on", "awake", "off", "sleep"},
+            {"准备期间保持屏幕常亮", "开", "awake", "off", "sleep"},
             {"主机模式", "主机模式", "docked", "掌机模式", "console"},
-            {"显示/隐藏按钮", "on", "eye", "off", "eye-off"}};
+            {"显示/隐藏按钮", "开", "eye", "off", "eye-off"}};
 
     /** Whether the row's icon follows its value (BY_VALUE) */
     public static boolean followsValue(String title) {

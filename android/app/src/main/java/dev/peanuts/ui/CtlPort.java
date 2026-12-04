@@ -89,7 +89,7 @@ public final class CtlPort {
         return m;
     }
 
-    /** Whether Build would ask "Build anyway?" for this title (its version is not one of the profile's builds) */
+    /** Whether Build would ask "仍然构建？" for this title (its version is not one of the profile's builds) */
     public static boolean wouldAsk(Activity a, String titleId) {
         Library l = Library.of(a);
         LibraryScanner.Title t = l == null ? null : l.title(titleId);
@@ -98,7 +98,7 @@ public final class CtlPort {
 
     /**
      * The sheet's Build for a title with no sheet open: the base, the update chosen earlier or none (else the newest found), the DLC found and not left out, the companion
-     * as its switch stands (GameSheet.resumeState, what the build card's Resume uses). anyway is the answer to "Build anyway?"; without it a title that
+     * as its switch stands (GameSheet.resumeState, what the build card's Resume uses). anyway is the answer to "仍然构建？"; without it a title that
      * would be asked is refused. A game that is built already is refused: this is the first build, not Rebuild.
      * Returns null when the build was handed to the pipeline (a refusal of the pipeline itself then comes through dev.peanuts.ctl.Ctl.buildRefused), else
      * {code, sentence}.

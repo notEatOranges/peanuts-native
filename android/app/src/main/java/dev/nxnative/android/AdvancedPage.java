@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * Settings > Advanced and a game's Advanced page: a full page (MainActivity.openAdvanced puts it in place of the page it was opened from; Back returns). Every row is the
  * same shape: its name, one line "Try this if ...", one line "Auto: ...", and a row of chips (Auto, then its values), one tap to set. A toggle, a short choice and a number with
- * presets are chips; any other number, and the developer rows' text, open a small dialog. The list shows the rows a player may set that are measured; "Experimental" adds the
+ * presets are chips; any other number, and the developer rows' text, open a small dialog. The list shows the rows a player may set that are measured; "实验性" adds the
  * rest, "Dev" the rows a launcher control owns and the developer rows by area. A search shows at most AdvancedTable.SEARCH_MAX rows.
  */
 final class AdvancedPage {
@@ -93,7 +93,7 @@ final class AdvancedPage {
         return t;
     }
 
-    /** The rows a player may set: friendly then advanced, the measured ones; "Experimental" adds the others; no area headers, no developer rows, no row a launcher control owns */
+    /** The rows a player may set: friendly then advanced, the measured ones; "实验性" adds the others; no area headers, no developer rows, no row a launcher control owns */
     private static void common(MainActivity a, LinearLayout list, List<AdvancedTable.Row> rows, String titleId) {
         int n = 0;
         for (String tier : new String[] {"friendly", "advanced"})

@@ -51,7 +51,7 @@ final class KitsUi {
         java.util.List<KitNotes.Version> h = Kits.history(a, titleId);
         String date = h.isEmpty() || !h.get(0).version.equals(now) ? null : day(h.get(0).date);
         String value = !built.isEmpty() && KitNotes.compare(built, now) < 0 ? "构建版本:" + built + "。版本 " + now + " 已就绪，重新构建即可用上。"
-                : Kits.isUnchecked(a, titleId) ? "未检查，使用你自己的文件" : now + (date == null ? "" : ", " + date) + (h.isEmpty() ? "" : "。有更新说明");
+                : Kits.isUnchecked(a, titleId) ? "未检查，使用你自己的文件" : now + (date == null ? "" : "，" + date) + (h.isEmpty() ? "" : "。有更新说明");
         PUi.Setting r = new PUi.Setting(a, "", "构建套件", null).value(value);
         if (!h.isEmpty()) { r.chevron(a); r.view.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> history(a, titleId, name, built))); }
         Icons.tile((TextView) r.view.getChildAt(0), "kit");
@@ -71,7 +71,7 @@ final class KitsUi {
         for (KitNotes.Version v : h) {
             String d = day(v.date);
             View e = version(a, v.version + (v.version.equals(inUse) ? "，使用中" : v.version.equals(now) && !inUse.isEmpty() && KitNotes.compare(inUse, now) < 0 ? ", ready" : ""),
-                    (d == null ? "" : d + ", ") + "since " + v.app, v.notes, false);
+                    (d == null ? "" : d + "，") + "since " + v.app, v.notes, false);
             PUi.add(n++ < SHOWN ? wrap : older, e, 10);
         }
         if (n > SHOWN) {
@@ -135,7 +135,7 @@ final class KitsUi {
     static String day(String iso) {
         try {
             java.time.LocalDate d = java.time.LocalDate.parse(iso);
-            String f = d.getYear() == java.time.LocalDate.now().getYear() ? "d MMMM" : "d MMMM yyyy";
+            String f = d.getYear() == java.time.LocalDate.now().getYear() ? "d MMMM" : "yyyy 年 M 月 d 日";
             return d.format(java.time.format.DateTimeFormatter.ofPattern(f, java.util.Locale.ENGLISH));
         } catch (RuntimeException e) { return null; }
     }
@@ -200,7 +200,7 @@ final class KitsUi {
         PUi.add(wrap, PUi.body(a, "游戏的构建套件包含它的着色器清单和修正。存在手机上时，构建可以立即开始，而且不需要联网。"
                 + "Mod 套件（能把 CTGP Deluxe 这类整个 Mod 转换过来）也会一起检查。"), 0);
         android.widget.Switch allow = new android.widget.Switch(a);
-        allow.setText(PUi.joined("下载构建套件", "来自 Peanuts Native 在 GitHub 上的发布。关掉就什么都不下载，游戏只能用已有的套件构建 here or a kit file"));
+        allow.setText(PUi.joined("下载构建套件", "来自 Peanuts Native 在 GitHub 上的发布。关掉就什么都不下载，游戏只能用已有的套件或套件文件来构建"));
         allow.setChecked(Kits.allowed(a));
         allow.setMinHeight(PUi.dp(a, 48));
         PUi.add(wrap, allow, 8);
@@ -225,11 +225,8 @@ final class KitsUi {
         PUi.add(wrap, mobile, 8);
         TextView state = PUi.body(a, "");
         PUi.add(wrap, state, 8);
-        PUi.Setting check = new PUi.Setting(a, "", "立即检查", Haptics.on(Haptics.Word.TICK, v -> {
-            KitsAhead.now(a);
-            state.setText("正在检查。构建套件会在后台下载" + (PeanutsPrefs.kitsMobile(a) ? "。" : "（仅 Wi-Fi）。"));
-            state.setVisibility(View.VISIBLE);
-        })).chevron(a);
+        Runnable[] after = new Runnable[1];   // the dialog's end: this sheet's line and the row's
+        PUi.Setting check = new PUi.Setting(a, "", "立即检查", Haptics.on(Haptics.Word.TICK, v -> { KitsAhead.now(a); download(a, after[0]); })).chevron(a);
         Runnable show = () -> {
             boolean on = Kits.allowed(a);
             Collection<String> want = KitsAhead.wanted(a);
@@ -238,14 +235,17 @@ final class KitsUi {
                     : s[0] == 0 ? "这 " + s[1] + " 个构建套件手机上一个都还没有。" : "手机上已有 " + s[1] + " 个构建套件中的 " + s[0] + " 个，" + BuildLogBundle.size(s[2]) + "。");
             state.setVisibility(state.length() == 0 ? View.GONE : View.VISIBLE);
             for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(on);
-            mobile.setEnabled(on && !PeanutsPrefs.kitsAhead(a).equals("build"));
-            check.view.setEnabled(on);
-            check.view.setAlpha(on ? 1f : 0.4f);
+            boolean ahead = on && !PeanutsPrefs.kitsAhead(a).equals("build");   // Only when I build: nothing to download now
+            mobile.setEnabled(ahead);
+            check.view.setEnabled(ahead);
+            check.view.setAlpha(ahead ? 1f : 0.4f);
         };
+        after[0] = () -> { show.run(); changed.run(); };
         show.run();
         allow.setOnCheckedChangeListener((x, on) -> {
             Haptics.play(x, Haptics.Word.CLICK);
-            if (Kits.allow(a, on)) { KitsAhead.schedule(a); KitsAhead.now(a); } else KitsAhead.schedule(a);   // off: schedule cancels the checks
+            if (Kits.allow(a, on)) { KitsAhead.schedule(a); KitsAhead.now(a); if (!PeanutsPrefs.kitsAhead(a).equals("build")) download(a, after[0]); }
+            else KitsAhead.schedule(a);   // off: schedule cancels the checks, and a run stops before its next kit (Kits.ahead)
             show.run(); changed.run();
         });
         g.setOnCheckedChangeListener((x, id) -> {
@@ -255,6 +255,7 @@ final class KitsUi {
             PeanutsPrefs.kitsAhead(a, (String) v.getTag());
             KitsAhead.schedule(a);
             KitsAhead.now(a);
+            if (v.getTag().equals("build")) KitsAhead.stop(a); else download(a, after[0]);
             show.run(); changed.run();
         });
         mobile.setOnCheckedChangeListener((x, on) -> {
@@ -262,6 +263,7 @@ final class KitsUi {
             PeanutsPrefs.kitsMobile(a, on);
             KitsAhead.schedule(a);
             KitsAhead.now(a);
+            if (on) download(a, after[0]);   // off: a run goes on only on Wi-Fi from its next kit (KitsAhead's network)
             show.run(); changed.run();
         });
         Icons.tile((TextView) check.view.getChildAt(0), "update");
@@ -278,5 +280,100 @@ final class KitsUi {
             PUi.add(wrap, stop.view, 4);
         }
         PUi.sheet(a, "构建套件", wrap).setPositiveButton("完成", null).show();
+        if (KitsAhead.running()) progress(a, after[0]);   // a download goes on: its dialog again, as it is now
+    }
+
+    /** The player's download (KitsAhead.start; the run going on when there is one), in its dialog; after (or null): when the dialog closes. Every tap that starts
+     * kit downloads comes here (this sheet, SmallerApp's yes); the daily check and a library scan stay in the background */
+    static void download(Activity a, Runnable after) {
+        KitsAhead.start(a, false);
+        progress(a, after);
+    }
+
+    private static android.app.AlertDialog shown;   // the download's dialog while it shows: one at a time
+
+    /**
+     * The download as it is: the kits on the phone of the kits wanted, their megabytes, the game whose kit downloads now. Hide leaves it running (Build kits
+     * shows it again while it runs), Cancel stops it. At its end what came, or what stopped it and the way on. after: when it closes
+     */
+    private static void progress(Activity a, Runnable after) {
+        if (shown != null && shown.isShowing() && shown.getWindow().getDecorView().isAttachedToWindow()) return;   // (not one of an activity Android made again)
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        TextView head = PUi.body(a, "");
+        head.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        PUi.add(box, head, 0);
+        android.widget.ProgressBar bar = PUi.progress(a);
+        bar.setMax(1000);
+        PUi.add(box, bar, 14, PUi.fill());
+        TextView amount = PUi.small(a, ""), game = PUi.small(a, "");
+        PUi.add(box, amount, 8);
+        PUi.add(box, game, 2);
+        android.app.AlertDialog d = PUi.sheet(a, "正在下载构建套件", box).setPositiveButton("收起", null).setNegativeButton("取消", null).show();
+        shown = d;
+        android.widget.Button yes = d.getButton(android.app.AlertDialog.BUTTON_POSITIVE), no = d.getButton(android.app.AlertDialog.BUTTON_NEGATIVE);
+        Runnable[] fill = new Runnable[1];
+        fill[0] = () -> {
+            Kits.Tally t = KitsAhead.run();
+            if (a.isDestroyed() || t == null) { KitsAhead.unlisten(fill[0]); return; }
+            boolean on = t.end == null;
+            d.setTitle(on ? "正在下载构建套件" : "构建套件");
+            amount.setVisibility(on && t.of > 0 ? View.VISIBLE : View.GONE);
+            game.setVisibility(on && t.now != null ? View.VISIBLE : View.GONE);
+            bar.setIndeterminate(on && t.of == 0);
+            bar.setProgress(t.permille());
+            bar.setVisibility(on || t.end != Kits.Tally.End.OFF && t.of > 0 ? View.VISIBLE : View.GONE);
+            if (on) {
+                head.setText(t.stop ? "正在停止。" : t.of == 0 ? "正在检查缺少哪些构建套件。" : t.have + " / 共 " + t.of + " 个构建套件已在本机");
+                amount.setText(BuildLogBundle.size(t.bytes()) + " / 共 " + BuildLogBundle.size(t.ofBytes));
+                if (t.now != null) game.setText("正在下载 " + Upstream.profiles().getOrDefault(t.now, t.now));
+                button(yes, "收起", d::dismiss);
+                button(no, "取消", t.stop ? null : () -> { KitsAhead.stop(a); fill[0].run(); });
+            } else {
+                long[] s = t.of > 0 ? new long[] {t.have, t.of, t.haveBytes, t.ofBytes} : Kits.status(a, KitsAhead.wanted(a));
+                String here = s[0] + " / 共 " + s[1] + " 个构建套件已在本机。";
+                Runnable again = () -> { KitsAhead.start(a, false); fill[0].run(); };
+                switch (t.end) {
+                    case ALL:
+                        head.setText(s[1] == 0 ? "你的游戏目前都没有需要下载的构建套件。" : "全部 " + s[1] + " 个构建套件都已在本机（" + BuildLogBundle.size(s[2]) + "）。");
+                        button(yes, "完成", d::dismiss); button(no, null, null);
+                        break;
+                    case METERED:
+                        head.setText("没有 Wi-Fi，且「使用移动数据」已关闭，因此构建套件在等 Wi-Fi。 " + here);
+                        button(yes, "这次使用移动数据", () -> { KitsAhead.start(a, true); fill[0].run(); });
+                        button(no, "等 Wi-Fi", () -> { KitsAhead.now(a); d.dismiss(); });
+                        break;
+                    case OFFLINE:
+                        head.setText("无法连接 GitHub，因此没有继续下载。请检查网络后重试。 " + here);
+                        button(yes, "重试", again); button(no, "关闭", d::dismiss);
+                        break;
+                    case STOPPED:
+                        head.setText("已停止。" + here + " 正在下载的那个没有被保留。");
+                        button(yes, "继续", again); button(no, "关闭", d::dismiss);
+                        break;
+                    case OFF:
+                        head.setText("「下载构建套件」已关闭，因此不会下载任何内容。");
+                        button(yes, "关闭", d::dismiss); button(no, null, null);
+                        break;
+                    default:
+                        head.setText((t.failed == 1 ? "1 个构建套件" : t.failed + " 个构建套件") + "无法下载。" + here);
+                        button(yes, "重试", again); button(no, "关闭", d::dismiss);
+                        break;
+                }
+            }
+            View f = d.getCurrentFocus();
+            if (f == null || !f.isShown() || !f.isEnabled()) yes.requestFocus();   // a controller keeps a button to press
+        };
+        KitsAhead.listen(fill[0]);
+        d.setOnDismissListener(x -> { KitsAhead.unlisten(fill[0]); if (shown == d) shown = null; if (after != null) after.run(); });
+        fill[0].run();
+    }
+
+    /** One of the dialog's buttons as the state wants it: its word and what it does; label null: hidden, r null: shown, not pressable */
+    private static void button(android.widget.Button b, String label, Runnable r) {
+        b.setVisibility(label == null ? View.GONE : View.VISIBLE);
+        if (label != null) b.setText(label);
+        b.setEnabled(r != null);
+        b.setOnClickListener(r == null ? null : Haptics.on(Haptics.Word.TICK, v -> r.run()));
     }
 }

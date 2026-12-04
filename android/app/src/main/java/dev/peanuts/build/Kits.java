@@ -84,8 +84,35 @@ public final class Kits {
         }
     }
 
-    /** Progress of a download: bytes so far of total */
-    public interface Progress { void at(long done, long total); }
+    /** Progress of a download: bytes so far of total; stopped: the download ends now and its part file goes (a build's never stops) */
+    public interface Progress { void at(long done, long total); default boolean stopped() { return false; } }
+
+    /**
+     * Where a run of ahead() is, for Settings' Build kits dialog (KitsUi): the wanted kits on the phone of all wanted and their bytes, the kit downloading
+     * now and its bytes so far, and at the end why it ended. The run writes it, the dialog reads it; changed() and network() are KitsAhead's
+     */
+    public static class Tally implements Progress {
+        public enum End { ALL, FAILED, OFFLINE, METERED, STOPPED, OFF }
+        public volatile int have, of, failed;
+        public volatile long haveBytes, ofBytes, part;
+        public volatile String now;      // the title ID whose kit downloads now, null between kits
+        public volatile End end;         // null while it runs
+        public volatile boolean stop;    // Cancel: the kit downloading now is dropped, its part file deleted (download)
+
+        public long bytes() { return haveBytes + part; }
+        /** The bar, 0 to 1000: by bytes (the manifest names each kit's size) */
+        public int permille() { return ofBytes <= 0 ? 0 : (int) Math.min(1000, bytes() * 1000 / ofBytes); }
+
+        void plan(long[] s) { have = (int) s[0]; of = (int) s[1]; haveBytes = s[2]; ofBytes = s[3]; changed(); }
+        void got(long size) { have++; haveBytes += size; part = 0; now = null; changed(); }
+        void missed() { failed++; part = 0; now = null; changed(); }
+        void end(End e) { part = 0; now = null; end = e; changed(); }
+        @Override public void at(long done, long total) { part = done; changed(); }
+        @Override public boolean stopped() { return stop; }
+        protected void changed() {}
+        /** Whether the next kit may come over this network (KitsAhead: on Wi-Fi, or with Use mobile data) */
+        protected boolean network() { return true; }
+    }
 
     /** Lines for the build log */
     public interface Log { void line(String s); }
@@ -281,7 +308,7 @@ public final class Kits {
         if (unchecked(c, titleId).isFile()) { log.line("build kit: a kit file that is not checked (no code, the app's own game.tsv), picked on this phone"); return unchecked(c, titleId); }
         boolean reached = refresh(c, log);
         Kit k = manifest(c).get(titleId);
-        if (k == null) throw new BuildListener.Failure("This app version has no build kit for " + name + ". Update the app, then build it again.", BuildListener.OTHER);
+        if (k == null) throw new BuildListener.Failure("此应用版本没有 " + name + " 的构建套件。请更新应用，然后重新构建。", BuildListener.OTHER);
         File f = cached(c, k);
         if (f.isFile() && matches(f, k.sha256)) { log.line("build kit: " + k.file + " (" + k.version + ") in the cache, checked"); pin(c, k); return f; }
         if (f.isFile()) { log.line("build kit: " + k.file + " in the cache does not match its SHA-256: downloading it again"); f.delete(); }
@@ -291,28 +318,28 @@ public final class Kits {
         if (!reached) {   // say so now, not after a download's own timeout
             if (beforeHere) return olderKit(c, before, log, allowed(c) ? "there is no internet" : "downloads are not allowed");
             if (!allowed(c))
-                throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") from Peanuts Native's releases on GitHub. "
-                        + "Nothing is downloaded until you allow it, so nothing was started.", BuildListener.NO_KIT);
-            throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. There is no internet now, so nothing was started. "
-                    + "Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+                throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "），来自 Peanuts Native 在 GitHub 上的发布页。"
+                        + "在你允许之前不会下载任何内容，所以没有开始任何操作。请点「允许下载构建套件」，或使用套件文件。", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "）一次。现在没有网络，所以没有开始任何操作。"
+                    + "请联网后点「重试」，或使用套件文件。", BuildListener.NO_KIT);
         }
-        log.line("build kit: downloading " + k.file + ", " + k.size + " bytes");
+        log.line("build kit: downloading " + k.file + "，" + k.size + " bytes");
         try {
             try { download(c, k, p); }
             catch (Mismatch e) { log.line("build kit: " + e.getMessage() + ", downloading it once more"); download(c, k, p); }
         } catch (Mismatch e) {
             log.line("build kit: " + e.getMessage());
             if (beforeHere) return olderKit(c, before, log, "it did not match its checksum");
-            throw new BuildListener.Failure("The build kit for " + name + " did not match its checksum, so it was not used. Nothing was changed. Try again later.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure(name + " 的构建套件与它的校验值不符，因此未被使用。未做任何更改。请稍后重试。", BuildListener.NO_KIT);
         } catch (Busy e) {
             log.line("build kit: " + e.getMessage());
             if (beforeHere) return olderKit(c, before, log, "GitHub is busy");
-            throw new BuildListener.Failure("GitHub is busy, so the build kit was not downloaded. Nothing was changed. Try again in a few minutes.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("GitHub 繁忙，构建套件未能下载。未做任何更改。请过几分钟再试。", BuildListener.NO_KIT);
         } catch (IOException e) {
             log.line("build kit: " + e);
             if (beforeHere) return olderKit(c, before, log, offline(e) ? "there is no internet" : "it could not be downloaded");
-            throw new BuildListener.Failure("Building " + name + " needs its build kit (" + BuildLogBundle.size(k.size) + ") once. "
-                    + (offline(e) ? "There is no internet now" : "It could not be downloaded") + ", so nothing was started. Connect and tap Try again, or use a kit file.", BuildListener.NO_KIT);
+            throw new BuildListener.Failure("构建 " + name + " 需要它的构建套件（" + BuildLogBundle.size(k.size) + "）一次。"
+                    + (offline(e) ? "现在没有网络" : "无法下载它") + "，所以没有开始任何操作。请联网后点「重试」，或使用套件文件。", BuildListener.NO_KIT);
         }
         log.line("build kit: " + k.file + " checked (SHA-256 " + k.sha256 + ")");
         pin(c, k);
@@ -365,24 +392,37 @@ public final class Kits {
         return true;
     }
 
-    /** Kits ready ahead (KitsAhead): this version's newest manifest, then each listed game's kit the cache lacks; one that fails waits for the next check */
-    static void ahead(Context c, java.util.Collection<String> titleIds, Log log) {
-        if (!allowed(c) || !remote()) return;
-        if (!refresh(c, log)) { log.line("build kits ahead: no internet: the next check"); return; }
+    /**
+     * Kits ready ahead (KitsAhead): this version's newest manifest, then each listed game's kit the cache lacks; one that fails waits for the next check. t: where
+     * it is, and why it ended
+     */
+    static void ahead(Context c, java.util.Collection<String> titleIds, Log log) { ahead(c, titleIds, log, new Tally()); }   // Build all (BuildService), as before
+
+    static void ahead(Context c, java.util.Collection<String> titleIds, Log log, Tally t) {
+        if (!allowed(c) || !remote()) { t.end(Tally.End.OFF); return; }
+        if (!refresh(c, log)) { log.line("build kits ahead: no internet: the next check"); t.end(Tally.End.OFFLINE); return; }
         Map<String, Kit> m = manifest(c);
+        t.plan(status(c, titleIds));
         int got = 0, failed = 0;
+        Tally.End end = null;
         for (String id : titleIds) {
             Kit k = m.get(id);
             if (k == null || cached(c, k).isFile()) continue;
-            if (Thread.currentThread().isInterrupted()) break;
-            try { download(c, k, null); got++; }
+            end = t.stop || Thread.currentThread().isInterrupted() ? Tally.End.STOPPED : !allowed(c) ? Tally.End.OFF : !t.network() ? Tally.End.METERED : null;
+            if (end != null) break;
+            t.now = id;
+            t.at(0, k.size);
+            try { download(c, k, t); got++; t.got(k.size); }
             catch (IOException e) {
+                if (t.stop) { end = Tally.End.STOPPED; break; }   // its part file went with it (download)
                 failed++;
+                t.missed();
                 log.line("build kits ahead: " + k.file + ": " + e.getMessage());
-                if (offline(e)) break;   // the network went: the others wait for the next check, not a timeout each
+                if (offline(e)) { end = Tally.End.OFFLINE; break; }   // the network went: the others wait for the next check, not a timeout each
             }
         }
-        log.line("build kits ahead: " + got + " downloaded" + (failed > 0 ? ", " + failed + " not now" : ""));
+        log.line("build kits ahead: " + got + " downloaded" + (failed > 0 ? "，" + failed + " not now" : "") + (end != null ? "，" + end : ""));
+        t.end(end != null ? end : failed > 0 ? Tally.End.FAILED : Tally.End.ALL);
     }
 
     /** How many of these games' kits are on the phone, of how many the manifest has, and the bytes of each part: {have, of, haveBytes, ofBytes} */
@@ -526,6 +566,7 @@ public final class Kits {
         byte[] b = new byte[1 << 16];
         long n = 0, shown = 0;
         for (int k; (k = in.read(b)) > 0; ) {
+            if (p != null && p.stopped()) throw new IOException("stopped");
             if ((n += k) > size) throw new Mismatch("more bytes than the manifest's " + size);
             out.write(b, 0, k);
             md.update(b, 0, k);
@@ -687,7 +728,7 @@ public final class Kits {
                 File f = new File(tmp, e.getName().substring(prefix.length()));
                 if (!f.getCanonicalPath().startsWith(top)) throw new IOException("build kit: an entry outside its folder: " + e.getName());
                 File parent = f.getParentFile();
-                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("cannot make " + parent);
+                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
                 try (OutputStream out = new FileOutputStream(f)) { for (int k; (k = z.read(b)) > 0; ) out.write(b, 0, k); }
             }
         }
@@ -695,7 +736,7 @@ public final class Kits {
         File[] code = dest.listFiles((dir, n) -> n.endsWith(".py"));   // the APK's patches.py
         if (code != null) for (File f : code) Files.copy(f.toPath(), new File(tmp, f.getName()).toPath(), StandardCopyOption.REPLACE_EXISTING);
         deleteTree(dest);
-        if (!tmp.renameTo(dest)) throw new IOException("cannot rename " + tmp + " to " + dest);
+        if (!tmp.renameTo(dest)) throw new IOException("无法重命名 " + tmp + " 至 " + dest);
     }
 
     /**
@@ -713,7 +754,7 @@ public final class Kits {
         if (k == null || kit == null) return;
         boolean own = isUnchecked(c, titleId);
         File d = new File(pack, PACK_KIT);
-        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
         try (FileInputStream in = new FileInputStream(kit)) { write(new File(d, PAIRS), ProfilePairs.fromZip(in.getChannel(), 0, kit.length(), titleId)); }
         String[][] play = {{"profiles/" + titleId + ".profile.bin", PROFILE}, {"profiles/" + titleId + ".seed", SEED}, {"profiles/" + titleId + ".programs", PROGRAMS}};
         Map<String, byte[]> got = new HashMap<>();
@@ -767,7 +808,7 @@ public final class Kits {
 
     /** A part file of its own in d (made when missing): two writers of the same file never share one, so neither can cut the other's bytes */
     static File partOf(File d, String what) throws IOException {
-        if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException("cannot make " + d);
+        if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException("无法创建 " + d);
         return File.createTempFile("part-" + what + ".", ".part", d);   // (its prefix needs three characters at least)
     }
 

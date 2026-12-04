@@ -677,7 +677,7 @@ final class SaveStore {
                 pa.delete();
             } else {
                 if (db) deleteTree(pb);
-                if (!pa.renameTo(pb)) throw new IOException("无法移动 " + pa + " to " + pb);
+                if (!pa.renameTo(pb)) throw new IOException("无法移动 " + pa + " 至 " + pb);
             }
         }
     }

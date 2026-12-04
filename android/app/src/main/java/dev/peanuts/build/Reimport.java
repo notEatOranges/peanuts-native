@@ -100,13 +100,13 @@ public final class Reimport {
         for (Part i : inside) if (i.kind == DLC) { if (!choice.dlc(i.titleId)) left++; else if (!have.contains(i.titleId) && !lost.contains(i.titleId)) lost.add(i.titleId); }
         if (left > 0) p.leaves.add(left + " of the DLC the .nup has");
         p.take = new FileChoice(p.update == null ? choice.update : p.updateVersion > 0 ? p.updateVersion : FileChoice.ANY, choice.without);
-        if (!lost.isEmpty()) gone.add(lost.size() + " of the DLC the .nup has (" + String.join(", ", lost) + ")");
+        if (!lost.isEmpty()) gone.add(lost.size() + " of the DLC the .nup has (" + String.join("，", lost) + ")");
         for (File f : p.inputs()) p.needBytes += f.length();
         if (!gone.isEmpty()) {
             List<String> where = new ArrayList<>();
             if (roots != null) for (File r : roots) where.add(r.getPath());
             p.missing = "Import again makes the .nup from your game files, and not all of them were found. Missing: " + String.join("; ", gone) + ". Looked in "
-                    + (where.isEmpty() ? "no folder (none is set in Settings › Library)" : String.join(", ", where))
+                    + (where.isEmpty() ? "no folder (none is set in Settings › Library)" : String.join("，", where))
                     + ", two folders deep, and at the files added on the game page. Put the files back, or set their folders in Settings › Library, then tap "
                     + "Import again. Nothing was changed.";
         }
@@ -116,16 +116,16 @@ public final class Reimport {
     /** The question before anything is done: what is deleted, what is kept, what was found */
     public static String confirm(Plan p, String name) {
         return "This makes the .nup of " + name + " again from your game files, with the DLC found now, then builds the game again. It takes about 25 minutes, in the background.\n\n"
-                + "Deleted: the .nup that is there now (" + size(p.oldBytes) + ", " + p.nup.getPath() + "). It is replaced only when the new one is complete: if the "
+                + "Deleted: the .nup that is there now (" + size(p.oldBytes) + "，" + p.nup.getPath() + "). It is replaced only when the new one is complete: if the "
                 + "import fails or is stopped, the game stays as it is.\n\n"
                 + "Kept: your saves, mods and settings, and the built game until the new build replaces it.\n\n"
-                + (p.leaves.isEmpty() ? "" : "Left out, as you chose on the game page: " + String.join(", ", p.leaves) + ".\n\n")
-                + "Found: " + found(p) + ". These files must stay in their folders until the import is done.";
+                + (p.leaves.isEmpty() ? "" : "Left out, as you chose on the game page: " + String.join("，", p.leaves) + ".\n\n")
+                + "找到:" + found(p) + ". These files must stay in their folders until the import is done.";
     }
 
     /** The dumps in words: "the base game (Game.nsp), update v3 (Update.nsp), 2 DLC" */
     public static String found(Plan p) {
-        return "the base game (" + p.base.getName() + "), " + (p.update == null ? "no update" : "update " + version(p.updateVersion) + " (" + p.update.getName() + ")") + ", "
+        return "游戏本体 (" + p.base.getName() + "), " + (p.update == null ? "无更新" : "更新 " + version(p.updateVersion) + " (" + p.update.getName() + ")") + "，"
                 + (p.dlcs.isEmpty() ? "no DLC" : p.dlcs.size() + " DLC");
     }
 
@@ -133,7 +133,7 @@ public final class Reimport {
     public static String lowSpace(Plan p) {
         File dir = p.nup.getParentFile();
         String s = "Import again keeps the old .nup until the new one is complete, so both are on the storage for a while. The new one needs about " + size(p.needBytes)
-                + " free in " + (dir == null ? "its folder" : dir.getPath()) + ", and " + size(p.freeBytes) + " is free now. Free up " + size(p.needBytes - p.freeBytes)
+                + " free in " + (dir == null ? "its folder" : dir.getPath()) + "，并且 " + size(p.freeBytes) + " is free now. Free up " + size(p.needBytes - p.freeBytes)
                 + " and tap Import again. Nothing was changed.";
         if (p.fitsWithoutOld()) s += "\n\nOr delete the old .nup first (" + size(p.oldBytes) + "): then there is room. The risk: if the import fails or is stopped, the "
                 + "game has no .nup and cannot be played until a build from its sheet has made one.";

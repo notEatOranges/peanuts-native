@@ -306,7 +306,7 @@ public final class CheatsBridge {
             if (!f.otherVersion.isEmpty()) {
                 List<String> theirs = new ArrayList<>();
                 for (CheatImport.Hit h : f.otherVersion) if (!theirs.contains(h.bid)) theirs.add(h.bid);
-                why = "它对应构建 " + String.join(", ", theirs) + "；此游戏为构建 " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
+                why = "它对应构建 " + String.join("，", theirs) + "；此游戏为构建 " + String.join("，", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
             } else if (!f.otherGame.isEmpty()) why = "它属于另一个游戏 (" + f.otherGame.get(0).tid + "），而非 " + g.titleId + ".";
             else if (!f.noBuild.isEmpty()) why = "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\". This game is build " + build + ".";
             else why = "There is no cheat file in it ([Name] followed by code lines).";
@@ -327,7 +327,7 @@ public final class CheatsBridge {
             a.error(a.getString(R.string.cheats_refused, "无法保存到应用存储空间。请释放空间后重新导入。"));
             return;
         }
-        if (added.isEmpty()) { Toast.makeText(a, "已导入过：" + String.join(", ", same) + ".", Toast.LENGTH_LONG).show(); return; }
-        Toast.makeText(a, a.getString(R.string.cheats_imported, String.join(", ", added)), Toast.LENGTH_LONG).show();
+        if (added.isEmpty()) { Toast.makeText(a, "已导入过：" + String.join("，", same) + ".", Toast.LENGTH_LONG).show(); return; }
+        Toast.makeText(a, a.getString(R.string.cheats_imported, String.join("，", added)), Toast.LENGTH_LONG).show();
     }
 }

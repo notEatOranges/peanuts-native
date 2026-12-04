@@ -14,7 +14,7 @@ final class AdvancedTable {
 
     static final String ASSET = "advanced/advanced_settings.tsv", MEANINGS_ASSET = "advanced/env_switches.tsv";
     static final int SEARCH_MAX = 50;
-    static final String[] AREAS = {"画面", "性能", "内存", "输入", "音频", "封装", "游戏", "诊断"};
+    static final String[] AREAS = {"Graphics", "Performance", "Memory", "Input", "Audio", "Packing", "Game", "Diagnostics"};
     /** The TSV's area column is English; map it to the Chinese shown (an unknown area keeps its own name) */
     static String areaName(String area) {
         switch (area) {

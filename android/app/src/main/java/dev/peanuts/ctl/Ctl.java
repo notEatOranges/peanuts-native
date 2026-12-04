@@ -484,7 +484,7 @@ public final class Ctl {
             Up.page(a, true);
             String section = r.str("section");
             if (section != null && !dev.peanuts.ui.SettingsPage.go(a, section))
-                throw new Request.Bad("no_section", "设置页已打开，但没有名为 \"" + section + "\"。可用小节： " + String.join(", ", dev.peanuts.ui.SettingsSections.names()) + ".");
+                throw new Request.Bad("no_section", "设置页已打开，但没有名为 \"" + section + "\"。可用小节： " + String.join("，", dev.peanuts.ui.SettingsSections.names()) + ".");
             res.ok(null).put("page", "settings").put("section", dev.peanuts.ui.SettingsPage.current());
         } else {
             String id = r.titleId(true), tab = r.word("tab", Request.TABS);
@@ -509,7 +509,7 @@ public final class Ctl {
         res.ok("正在重新读取文件夹（设置 › 游戏库 › 重新扫描）。读取结束时会发出 screen.home.scanning，游戏库随后更新。");
     }
 
-    /** The library's build, with the files the sheet would choose. Its answer is the pipeline's: accepted (the build then shows under "build"), or refused */
+    /** The library's build, with the files the sheet would choose. Its answer is the pipeline's: accepted (the build then shows under "构建"), or refused */
     private static void build(Activity a, Result res, String id, boolean anyway) throws Request.Bad, ReflectiveOperationException {
         home(a);
         Object job = Up.job(app);
@@ -564,7 +564,7 @@ public final class Ctl {
         dev.peanuts.build.BuildQueue q = BuildPipeline.queueNow();
         if (qi == null || q == null) return false;
         String p = q.placeText(qi);
-        res.ok("当前有其他游戏正在构建：本游戏已进入构建队列" + (p.isEmpty() ? "" : ", " + p) + "。其状态可在 \"queue\" 下查看，开始构建后则可在 \"build\" 下查看。")
+        res.ok("当前有其他游戏正在构建：本游戏已进入构建队列" + (p.isEmpty() ? "" : "，" + p) + "。其状态可在 \"queue\" 下查看，开始构建后则可在 \"build\" 下查看。")
                 .put("queue_place", q.place(qi)).put("queue_total", q.total());
         return true;
     }
@@ -687,7 +687,7 @@ public final class Ctl {
         if (failed != null && id != null && !id.equalsIgnoreCase(failed)) failed = null;
         boolean anyway = act.equals("try_anyway");
         if (failed != null || anyway && id != null && CtlPort.wouldAsk(a, id)) {
-            // the build card's Resume, or its Retry and the sheet's Build; try_anyway is the answer to the sheet's "Build anyway?"
+            // the build card's Resume, or its Retry and the sheet's Build; try_anyway is the answer to the sheet's "仍然构建？"
             build(a, res, failed != null ? failed : id, anyway);
             return;
         }

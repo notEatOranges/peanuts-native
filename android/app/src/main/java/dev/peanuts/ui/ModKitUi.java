@@ -55,7 +55,7 @@ public final class ModKitUi {
         } else if (r == null) {
             for (ModKits.Mod k : ModKits.mods(c, id)) {
                 boolean raw = k.is(m.dir);
-                if (!raw && (m.hasCode() || !k.name.equals(m.name))) continue;
+                if (!raw && (m.hasCode() || !PortInstall.named(m.name, k.name))) continue;
                 s.port = k.port;
                 if (raw) s.raw = k; else s.old = k;
                 s.update = ModKits.newest(c, id, k.port, false);
@@ -87,13 +87,13 @@ public final class ModKitUi {
                     Haptics.on(Haptics.Word.TICK, v -> { if (s.raw != null) act.convert(s.raw); else act.again(s.old); })), s.raw != null ? "转换" : "再次添加"), enabled);
         }
         View.OnClickListener tap = Haptics.on(Haptics.Word.TICK, v -> whatsNew(a, id, m.name, s, act::change));
-        String date = KitsUi.day(ModKits.date(a, id, s.port, s.version)), now = s.version + (date == null ? "" : ", " + date);
+        String date = KitsUi.day(ModKits.date(a, id, s.port, s.version)), now = s.version + (date == null ? "" : "，" + date);
         View r;
         if (s.update != null) {
             String line = "";
             for (KitNotes.Note n : ModKits.notes(a, id, s.port)) if (n.version.equals(s.update.version) && !n.kind.equals(KitNotes.ABOUT)) { line = " " + n.text; break; }
-            r = chip(a, row.make(s.update.version + " is ready." + line, tap), "更新");
-        } else r = row.make(now + (s.newer != null ? "。版本 " + s.newer.version + " needs a newer Peanuts Native." : "。有更新说明"), tap);
+            r = chip(a, row.make(s.update.version + " 已就绪。" + line, tap), "更新");
+        } else r = row.make(now + (s.newer != null ? "。版本 " + s.newer.version + " 需要更新的花生原生。" : "。有更新说明"), tap);
         return shut(r, enabled);
     }
 

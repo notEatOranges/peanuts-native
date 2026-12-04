@@ -789,7 +789,7 @@ final class Profile {
     String supported() {
         List<String> all = new ArrayList<>();
         for (Long v : buildMap().keySet()) all.add(buildName(v));
-        return "本应用仅支持 " + name + " (" + titleId + ") " + String.join(" 或 ", all) + " only.";
+        return "本应用仅支持 " + name + " (" + titleId + ") " + String.join(" 或 ", all) + " 有效。";
     }
 
     /** The builds this APK supports, in the player's words only ("1.8.0", "update 458752 or the base game"), for a refusal's main text (supported() has the build IDs) */
@@ -803,7 +803,7 @@ final class Profile {
     String buildName(long v) {
         String d = display(v), main = buildMap().getOrDefault(v, Map.of()).get("main");
         String ids = main == null ? "" : "main " + main.substring(0, Math.min(16, main.length())) + "…";
-        if (d != null) return d + " (" + (v == 0 ? "游戏本体，版本 0" : "更新 " + v) + (ids.isEmpty() ? "" : ", " + ids) + ")";
+        if (d != null) return d + " (" + (v == 0 ? "游戏本体，版本 0" : "更新 " + v) + (ids.isEmpty() ? "" : "，" + ids) + ")";
         return versionName(v) + (ids.isEmpty() ? "" : " (" + ids + ")");
     }
 

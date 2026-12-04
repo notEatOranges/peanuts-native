@@ -345,7 +345,7 @@ final class AboutPage {
         t.setPadding(PUi.dp(a, 14), 0, PUi.dp(a, 14), 0);
         t.setClickable(true);
         t.setFocusable(true);
-        t.setContentDescription(label + ", " + count + " 款游戏");
+        t.setContentDescription(label + "，" + count + " 款游戏");
         return t;
     }
 
@@ -711,7 +711,7 @@ final class AboutPage {
         r.addView(out, new LinearLayout.LayoutParams(PUi.dp(a, 18), PUi.dp(a, 18)));
         r.setClickable(true);
         r.setFocusable(true);
-        r.setContentDescription(title + (line == null ? "" : ", " + line) + "，将在浏览器中打开");
+        r.setContentDescription(title + (line == null ? "" : "，" + line) + "，将在浏览器中打开");
         r.setOnClickListener(v -> { Haptics.play(v, Haptics.Word.TICK); open(a, url); });
         return r;
     }

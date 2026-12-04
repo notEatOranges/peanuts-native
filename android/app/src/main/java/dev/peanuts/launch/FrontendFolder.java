@@ -123,7 +123,7 @@ public final class FrontendFolder {
         if (PeanutsPrefs.frontendDir(c) == null) return null;
         if (problem != null) return problem;
         if (entries < 0) return null;
-        return entries == 1 ? "1 个游戏" : entries + " games";
+        return entries == 1 ? "1 个游戏" : entries + " 款游戏";
     }
 
     // ---- The run ----
@@ -191,7 +191,7 @@ public final class FrontendFolder {
             else failed++;
         }
         entries = have;
-        problem = failed == 0 ? null : "Could not add " + (failed == 1 ? "1 个游戏" : failed + " games") + " to the folder. Check that it can be written to, or pick another one.";
+        problem = failed == 0 ? null : "Could not add " + (failed == 1 ? "1 个游戏" : failed + " 款游戏") + " to the folder. Check that it can be written to, or pick another one.";
     }
 
     /** The folders turned off or swapped for another lose this app's entries; a folder that cannot be cleared yet waits for a later run */
@@ -298,7 +298,7 @@ public final class FrontendFolder {
     /** The entry under its new name (the game's name changed); the old one when the new name is another file's, or the rename failed */
     private static File rename(File from, File to) {
         if (!to.exists()) {
-            if (from.renameTo(to)) { Log.i(TAG, "[frontend] renamed " + from.getName() + " to " + to.getName()); return to; }
+            if (from.renameTo(to)) { Log.i(TAG, "[frontend] renamed " + from.getName() + " 至 " + to.getName()); return to; }
             return from;
         }
         if (!same(from, to)) { Log.i(TAG, "[frontend] " + to.getName() + " is there and not this app's: " + from.getName() + " keeps its name"); return from; }
@@ -306,7 +306,7 @@ public final class FrontendFolder {
         File step = fresh(to);
         if (step == null) return from;
         if (!from.renameTo(step)) { step.delete(); return from; }   // step: the empty file fresh made, this run's own
-        if (!to.exists() && step.renameTo(to)) { Log.i(TAG, "[frontend] renamed " + from.getName() + " to " + to.getName()); return to; }
+        if (!to.exists() && step.renameTo(to)) { Log.i(TAG, "[frontend] renamed " + from.getName() + " 至 " + to.getName()); return to; }
         step.renameTo(from);
         return from;
     }

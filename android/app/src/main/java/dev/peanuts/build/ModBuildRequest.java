@@ -3,7 +3,7 @@ package dev.peanuts.build;
 import java.io.File;
 
 /**
- * What the Mods section's "Build with mods" asks to build (DESIGN-MODS.md "Code injection"): the same dump/update as the normal build (dump, already
+ * What the Mods section's "构建含 Mod 版本" asks to build (DESIGN-MODS.md "Code injection"): the same dump/update as the normal build (dump, already
  * imported — a modded build never re-imports), the normal pack it reuses shaders from (normalPack), and the variant's own identity and folders
  * (variantId, workDir, packDir — dev.peanuts.mods.ModStore.variantId / dev.peanuts.build.ModdedBuild.workDir, and AppStorage.pack(c, variantId) for
  * packDir, resolved by the caller since that needs a Context). modArgs is the modded rewrite step's own extra argv, one token per line

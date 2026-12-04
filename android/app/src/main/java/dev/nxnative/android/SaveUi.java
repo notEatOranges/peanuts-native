@@ -235,7 +235,7 @@ final class SaveUi {
 
     /** Import save…: a .zip or a folder, through the system picker */
     static void importPick(MainActivity a, Game g) {
-        if (!ready(a, g, "import")) return;
+        if (!ready(a, g, "导入")) return;
         new PadFocus.Builder(a).setTitle("导入 " + UserSaves.saveOf(a, g, "存档") + " 恢复")   // PEANUTS: whose
                 .setItems(new String[] {"A .zip（来自备份存档，或压缩的存档文件夹）", "存档文件夹"}, (d, w) -> {
                     pendingFor = g;
@@ -263,12 +263,12 @@ final class SaveUi {
 
     /** The picked zip unpacked (or folder copied) into a staging folder in app storage, then restored from (confirm); the staging folder goes afterwards */
     private static void stage(MainActivity a, Game g, Uri doc, boolean tree) {
-        if (!ready(a, g, "import")) return;
+        if (!ready(a, g, "导入")) return;
         ContentResolver cr = a.getContentResolver();
         File base = new File(AppStorage.root(a), "save-import"), st = new File(base, stamp());
         run(a, g, "正在读取存档…", () -> {
             SaveStore.deleteTree(base);   // an import left there when its question was cancelled
-            if (tree) copyTree(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "存档")));
+            if (tree) copyTree(cr, doc, new File(st, name(cr, DocumentsContract.buildDocumentUriUsingTree(doc, DocumentsContract.getTreeDocumentId(doc)), "save")));
             else try (InputStream in = cr.openInputStream(doc)) {
                 if (in == null) throw new IOException("无法打开该 zip");
                 SaveZip.unpack(in, st);

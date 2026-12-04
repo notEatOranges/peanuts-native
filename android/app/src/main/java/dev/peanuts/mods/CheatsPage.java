@@ -252,7 +252,7 @@ public final class CheatsPage {
         /** A version's words: its name, else its build ("build 0123ABCD") */
         String versionOf(String bid) {
             String v = CheatsBridge.version(g.titleId, bid);
-            return v != null ? v : "build " + shortBuild(bid);
+            return v != null ? v : "构建 " + shortBuild(bid);
         }
 
         CheatSources.Block block(String id) { for (CheatSources.Block b : blocks()) if (b.id.equals(id)) return b; return null; }
@@ -315,7 +315,7 @@ public final class CheatsPage {
             rebuild();
         });
         android.widget.Button add = PUi.button(a, "添加", PUi.Kind.PRIMARY, Feel.button(v -> CheatImportUi.add(a, g.titleId)));
-        android.graphics.drawable.Drawable plus = Icons.get(a, "添加", Icons.Ink.ON_BANANA);
+        android.graphics.drawable.Drawable plus = Icons.get(a, "add", Icons.Ink.ON_BANANA);
         if (plus != null) { plus.setBounds(0, 0, PUi.dp(a, 20), PUi.dp(a, 20)); add.setCompoundDrawables(plus, null, null, null); add.setCompoundDrawablePadding(PUi.dp(a, 6)); add.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 16), 0); }
 
         LinearLayout head = PUi.row(a);
@@ -528,7 +528,7 @@ public final class CheatsPage {
         if (p != null && !p.masters.isEmpty() && enabled) {
             List<String> ms = new ArrayList<>();
             for (CheatFile.Cheat c : p.masters) ms.add(c.name);
-            card.addView(cardLine(a, "始终开启：" + String.join(", ", ms)));
+            card.addView(cardLine(a, "始终开启：" + String.join("，", ms)));
         }
         if (p != null && !p.restores.isEmpty()) card.addView(cardLine(a, "已略过 Restore Code：Peanuts 会自动恢复原始代码。"));
         if (!enabled) { card.addView(cardLine(a, "已关闭：其金手指未注入游戏。点按可开启。")); return true; }
@@ -628,7 +628,7 @@ public final class CheatsPage {
         chips(a, chips, b, c);
         box.addView(chips);
         PUi.add(box, PUi.body(a, CheatFile.describe(c)), 12);
-        PUi.add(box, PUi.small(a, "来自 " + source + (from.startsWith("来自 ") ? ", " + from.substring(5) : "") + "." + (c.group.isEmpty() ? "" : "，位于 " + c.group + ".")), 8);
+        PUi.add(box, PUi.small(a, "来自 " + source + (from.startsWith("来自 ") ? "，" + from.substring("来自 ".length()) : (from.startsWith("From ") ? "，" + from.substring("From ".length()) : "")) + "." + (c.group.isEmpty() ? "" : "，位于 " + c.group + ".")), 8);
         TextView code = PUi.text(a, String.join("\n", c.lines), 13, R.color.bn_text_2, 400);
         code.setTypeface(Typeface.MONOSPACE);
         code.setTextIsSelectable(true);
@@ -796,7 +796,7 @@ public final class CheatsPage {
     private static void explainCheat(Activity a, Model m, CheatFile.Cheat c, String key, boolean on, String source, String from) {
         BottomScreen.Explain e = new BottomScreen.Explain();
         e.key = "mods-cheat:" + key + ":" + on;
-        String fromLine = "来自 " + source + (from.startsWith("来自 ") ? ", " + from.substring(5) : "");
+        String fromLine = "来自 " + source + (from.startsWith("来自 ") ? "，" + from.substring("来自 ".length()) : (from.startsWith("From ") ? "，" + from.substring("From ".length()) : ""));
         e.view = ctx -> explainView(ctx, c, on, fromLine);
         BottomScreen.explain(a, e);
     }

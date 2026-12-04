@@ -110,6 +110,7 @@ public final class InGamePanel {
         GameMenu.Item stop = new GameMenu.Item("stop", "停止游戏", false, () -> {
             Native.note("被用户停止");
             ExitWatch.stopped();
+            dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the kill skips onDestroy, so the play time and Last run are written here
             if (a instanceof GameActivity) ((GameActivity) a).backToFrontend();
             android.os.Process.killProcess(android.os.Process.myPid());
         });
@@ -531,7 +532,9 @@ public final class InGamePanel {
                 try { b = SaveStore.backupRunning(save, to, SaveUi.stamp()); err = null; }
                 catch (IOException | RuntimeException e) {
                     err = String.valueOf(e.getMessage());
-                    if (err.contains("no save folder")) break;   // else a Commit may have met the copy part way (a file it moved away): the copy only reads, so again
+                    // PEANUTS 汉化：SaveStore 的异常文案已被译成中文（"以下位置没有存档文件夹：…"），
+                    // 上游比的是 "no save folder"。汉字后若不改，这里会白重试 3 次。
+                    if (err.contains("没有存档文件夹") || err.contains("no save folder")) break;   // else a Commit may have met the copy part way (a file it moved away): the copy only reads, so again
                     try { Thread.sleep(400); } catch (InterruptedException ie) { break; }
                 }
             }
@@ -543,8 +546,9 @@ public final class InGamePanel {
                 backingUp = false;
                 if (done != null) { backupRow.value("刚刚", false); return; }
                 backupRow.value("未备份", true);
-                menu.note(why.contains("no save folder") ? "此游戏还没有存档。"
-                        : why.contains("changed while") ? "复制过程中游戏仍在写入存档。请稍后重试。"
+                // PEANUTS 汉化：同上——SaveStore 现在抛中文，两个分支都要认中文，英文留作旧日志兼容。
+                menu.note(why.contains("没有存档文件夹") || why.contains("no save folder") ? "此游戏还没有存档。"
+                        : why.contains("复制期间存档发生变化") || why.contains("changed while") ? "复制过程中游戏仍在写入存档。请稍后重试。"
                         : "备份未完成。过程中只读取了存档，未做任何改动。", true);
             });
         }, "peanuts-menu-backup").start();

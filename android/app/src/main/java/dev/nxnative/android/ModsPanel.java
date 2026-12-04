@@ -34,7 +34,7 @@ final class ModsPanel {
     private ModsPanel() {}
 
     static final String MODS = "Mod", CHEATS = "金手指", PLAYERS = "玩家";
-    private static final String[] BASE = {"Performance", "显示", "控制", "常规"};
+    private static final String[] BASE = {"性能", "显示", "控制", "常规"};
     private static boolean shows, opened;   // shows: the Cheats tab shows (General's cheat switches go there)
 
     /** SidePanel.open: the tabs (SidePanel.TAB_NAMES, TAB_GENERAL) and the tab to open on; tab: the one the panel has now */
@@ -121,7 +121,7 @@ final class ModsPanel {
     }
 
     /**
-     * Five tabs: each as wide as its label in bold (as the canvas draws them) instead of equal widths. A fifth of the panel left "Performance" too wide even at
+     * Five tabs: each as wide as its label in bold (as the canvas draws them) instead of equal widths. A fifth of the panel left "性能" too wide even at
      * the fit's smallest size (10 sp) when it is the selected, bold one; by label, the fit stays near 15 sp. Four tabs keep upstream's equal widths
      */
     private static void widths(LinearLayout bar) {
@@ -166,6 +166,7 @@ final class ModsPanel {
         if (am != null) am.set(AlarmManager.ELAPSED_REALTIME, android.os.SystemClock.elapsedRealtime() + 800, pi);
         Native.note("restarted by the user (the in-game panel's Mods tab)");
         ExitWatch.stopped();
+        dev.peanuts.launch.PlayTime.stopped(a);   // PEANUTS: the kill skips onDestroy, so the play time and Last run are written here
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 }

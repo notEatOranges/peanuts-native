@@ -57,10 +57,23 @@ void nxin_stick_ex(float x, float y, float deadzone, float anti_deadzone, int32_
 // ---------- On-screen controls ----------
 // A data model the launcher draws: each control has a centre in normalized screen coordinates (0..1, origin top left) and a radius in units of the screen height,
 // so circles stay round on any aspect ratio. Touches that land on a control drive it; every other touch inside the game's picture is a touchscreen finger
-enum { NXT_BUTTON = 0, NXT_STICK = 1, NXT_DPAD = 2 };
+// PEANUTS(touch-game) begin
+// Two things a phone-first layout needs, on top of the console's own controls (kind, buttons, stick, x, y, r, label):
+//   NXT_STICK_DYNAMIC — a floating stick where a fixed NXT_STICK would be: the circle at (x, y) with radius r is a grab zone, not the stick itself. A finger that
+//     lands anywhere in the zone makes that very point the stick's centre, so the player never has to find a circle first, and lifting the finger takes the stick
+//     away. Full tilt is NXT_DYNAMIC_FULL of the screen height from where the finger landed.
+//   The look area (nxin_touch_set_look) — a rectangle of the screen, the right half typically, where a finger turns the camera: the right stick follows how far the
+//     finger moves, not where it is, so the camera stops the moment the finger stops. A drag of the same length turns the camera by the same angle however fast it
+//     is made (NXT_LOOK_FULL calibrates it): the mobile camera feel. The launcher calls nxin_touch_tick once a frame with that frame's time.
+enum { NXT_BUTTON = 0, NXT_STICK = 1, NXT_DPAD = 2, NXT_STICK_DYNAMIC = 3 };
+#define NXT_DYNAMIC_FULL 0.200f   // units of the screen height: a dynamic stick is at full tilt this far from where the finger landed
+#define NXT_DYNAMIC_RUN 0.95f     // pushed out to this share of full tilt, a dynamic stick presses its own buttons AT ONCE (the sprint: a short platform needs the run on the frame it is asked for)
+#define NXT_RUN_KEEP 0.65f        // once running, the push may fall back to this share of the sprint threshold and the run stays on: the thumb comes in off the rim to steer, so a narrow ledge is runnable and a turn does not drop to a walk
+#define NXT_LOOK_FULL 0.32f       // screen heights a second the finger must travel for the look area's right stick to be full (lower = a faster camera)
+#define NXT_LOOK_CTL (-3)         // a pointer's ctl: a look finger (not a control, not the touchscreen)
 #define NXT_MAX 24
-typedef struct { int kind; uint64_t buttons; int stick; float x, y, r; char label[8]; float grab; } nxhost_touch_control;   // stick: 0 left, 1 right (NXT_STICK only); grab: how far a touch may sit from the centre to take it, in radii (0: the kind's default)
-typedef struct { int id, ctl, slot; float x, y; } nxin_pointer;   // ctl: control index, or -1 for a touchscreen finger in slot (dm_touch id), -2 for a touch outside both
+typedef struct { int kind; uint64_t buttons; int stick; float x, y, r; char label[8]; } nxhost_touch_control;   // stick: 0 left, 1 right (NXT_STICK and NXT_STICK_DYNAMIC)
+typedef struct { int id, ctl, slot; float x, y; float ax, ay; } nxin_pointer;   // ctl: control index, -1 for a touchscreen finger in slot (dm_touch id), -2 outside both, NXT_LOOK_CTL for a look finger; ax, ay: where a dynamic stick's finger landed (its centre), or a look finger's last position
 typedef struct {
     nxhost_touch_control c[NXT_MAX]; int n;
     int enabled;                    // 0: the controls are hidden and every touch goes to the game's touchscreen
@@ -69,18 +82,39 @@ typedef struct {
     nxin_pointer p[16]; int np;
     uint64_t pressed[NXT_MAX];      // what each control holds now (buttons), for the launcher's drawing
     float sx[2], sy[2];             // stick deflection, -1..1, y up
-    // PEANUTS(upstream-candidate) begin: the auto run and the sticks' sensitivity (the launcher's settings)
-    int autorun;                    // the left stick is latched at full tilt up (the auto run: the finger is gone, the game still runs)
-    int ar_on, ar_sprint;           // the auto run: the feature is on; sprint mode holds B as well (the game's dash, its stamina drains)
-    float ar_thresh;                // the deflection at the release that latches the run (0.3..1, straight up or close to it)
-    float sens[2];                  // stick output multiplier per stick (left, right; 1: as the touch sits), at most full tilt
-    // PEANUTS(upstream-candidate) end
+    float cx[NXT_MAX], cy[NXT_MAX]; // where each control's stick is centred now: a dynamic stick moves to the finger (c[i].x / y while no finger holds it)
+    // The look area (nxin_touch_set_look): lk_w <= 0 = none. A finger that lands in it turns the right stick by how far it moves; lk_dx / lk_dy is the movement
+    // added up since the last nxin_touch_tick, and the stick is that movement over the frame's time (so the camera follows the hand, 1:1, and stops with it)
+    float lk_x, lk_y, lk_w, lk_h; int look; float lk_dx, lk_dy;
+    // The feel knobs the launcher's panel turns while the game runs (nxin_touch_tune): a floating stick's full-tilt distance, its sprint threshold, the share of
+    // that threshold the run survives at, and how fast the look area turns the camera. 0 in any of them means the compiled default above
+    float dyn_full, dyn_run, keep, look_full;
+    // A floating stick's sprint: runs is whether it is on. It comes on the moment the push reaches dyn_run of full tilt (no delay: a short platform has to be
+    // jumpable) and stays on while the push is still out past NXT_RUN_KEEP of that threshold, so the thumb can come in off the rim to steer through a doorway
+    // without dropping to a walk. Lifting the finger, or pushing the stick back to its dead zone, ends it. A guard held down (ZL / ZR) ends it too: a raised
+    // shield is a slow walk in the game, and the panel's latch keeps the shield up while the same thumb walks
+    unsigned char runs[NXT_MAX];
+    // A held control that stays held after its finger is gone (the panel's tap-to-latch on ZL / ZR): latch[ctl] is the state, and pressed[ctl] keeps the
+    // buttons while no finger is on it. nxin_touch_latch sets it; a tap on the control again clears it
+    unsigned char latch[NXT_MAX];
 } nxin_touch;
+// The feel knobs, live: dyn_full / dyn_run / look_full as in the comment above (<= 0 keeps the current value, so one knob can be set alone); keep <= 0 is the
+// share of dyn_run the run survives at (NXT_RUN_KEEP). Returns 1 when any changed
+int nxin_touch_tune(nxin_touch *t, float dyn_full, float dyn_run, float keep, float look_full);
+// A control's latch (the panel's tap-to-latch on ZL / ZR): on = 1 holds the control's buttons with no finger on it, off = 0 lets it go. A control that is a
+// button only. Returns 1 when the pad state changed
+int nxin_touch_latch(nxin_touch *t, int ctl, int on);
+int nxin_touch_latched(const nxin_touch *t, int ctl);   // 1 while the control is latched
 void nxin_touch_init(nxin_touch *t);              // the default layout, enabled, 16:9 screen, picture full screen
 void nxin_touch_default_layout(nxin_touch *t);
 // A layout of the launcher's own (it draws the controls): n controls (at most NXT_MAX), or the default layout when n <= 0. Pointers on the old layout are let go
 // (bit 1 / 2 of the return say whether the pad / touchscreen changed, as nxin_touch_event); *kept is the number of controls now
 int nxin_touch_set_layout(nxin_touch *t, const nxhost_touch_control *c, int n, int *kept);
+// The look area: x / y / w / h normalized on the screen, w <= 0 for none. A layout change lets go of a look finger (it becomes the touchscreen's, or nothing)
+void nxin_touch_set_look(nxin_touch *t, float x, float y, float w, float h);
+// Once a frame while a look finger is down: turns the movement added up since the last call into the right stick, the stick being that movement over dt seconds
+// (a standstill is a still camera). Returns 1 when the pad state changed
+int nxin_touch_tick(nxin_touch *t, float dt);
 // One pointer event: action is MotionEvent's (masked), id its pointer id, x / y normalized screen coordinates. Returns bit 1 when the pad state changed, bit 2 when the touchscreen did
 int nxin_touch_event(nxin_touch *t, int action, int id, float x, float y);
 void nxin_touch_pad(const nxin_touch *t, uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx, int32_t *ry);

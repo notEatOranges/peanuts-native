@@ -20,3 +20,12 @@ HANDOFF*.md
 ONDEVICE*.md
 STUTTER-TEST*.md
 *.internal.md
+
+# Syncthing metadata + VM106-local build assets (keystore/seeds/toolchain).
+# Added 2026-12-04 when the tablets + GitHub private repo took over from the
+# two-machine Syncthing scheme. The signing key must never leave the machine.
+.stfolder/
+.stversions/
+.sync-conflict-*
+.stignore
+/_vm106-tools/

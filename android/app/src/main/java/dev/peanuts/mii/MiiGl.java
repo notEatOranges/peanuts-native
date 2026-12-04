@@ -201,7 +201,7 @@ public final class MiiGl {
         pbuf = EGL14.eglCreatePbufferSurface(dpy, cfg, new int[] {EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE}, 0);
         if (ctx == EGL14.EGL_NO_CONTEXT || pbuf == EGL14.EGL_NO_SURFACE || !EGL14.eglMakeCurrent(dpy, pbuf, pbuf, ctx)) { Log.w(TAG, "Mii pictures: no EGL context (" + EGL14.eglGetError() + ")"); return failed(); }
         try {   // which formats this firmware's parts use, once, for the log
-            StringBuilder f = new StringBuilder("Mii parts: ").append(parts.textureFile).append(", ").append(parts.shapeFile).append("; formats");
+            StringBuilder f = new StringBuilder("Mii parts: ").append(parts.textureFile).append("，").append(parts.shapeFile).append("; formats");
             int[][] probe = {{MiiParts.T_EYE, 0}, {MiiParts.T_EYEBROW, 0}, {MiiParts.T_MOUTH, 0}, {MiiParts.T_GLASS, 1}, {MiiParts.T_MAKEUP, 1}, {MiiParts.T_WRINKLE, 1},
                     {MiiParts.T_MOLE, 1}, {MiiParts.T_MUSTACHE, 1}, {MiiParts.T_NOSELINE, 0}, {MiiParts.T_BEARD, 0}, {MiiParts.T_HAT, 0}};
             for (int[] k : probe) { MiiParts.Texture t = parts.texture(k[0], k[1]); f.append(' ').append(k[0]).append(':').append(t == null ? "-" : t.format + "/" + t.width + "x" + t.height); }

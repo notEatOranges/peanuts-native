@@ -24,7 +24,7 @@ import dev.peanuts.mods.ModPort;
 import dev.peanuts.mods.PortInstall;
 
 /**
- * Mod kits (peanuts/docs/BUILD-KITS.md, "Mod kits"): the versioned conversion of a whole mod made for another version of a game, such as CTGP Deluxe's. A kit is
+ * Mod kits (peanuts/docs/BUILD-KITS.md, "Mod 套件"): the versioned conversion of a whole mod made for another version of a game, such as CTGP Deluxe's. A kit is
  * one recipe ({@link ModPort}), data only: no code, and nothing of the game or the mod. The APK brings the list (modkits.tsv: every version with its notes, and how
  * a mod is known) and, a bundled one, each port's newest kit (assets/kits/mods/); the kits release has the kits and newer lists, so a fix of a conversion needs no app
  * release. A mod that is added gets its kit then (dev.peanuts.ui.ModKitGet). Fetching, the releases'
@@ -294,7 +294,7 @@ public final class ModKits {
 
     /** Bytes that came from somewhere into the cache, when they are kit k's and hold what it says */
     static void take(Context c, Kit k, byte[] b) throws IOException {
-        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " does not match its checksum");
+        if (b.length != k.size || !sha(b).equals(k.sha256)) throw new IOException(k.file + " 与其校验和不符");
         recipe(b, k);
         Kits.replace(cached(c, k), b);
         changes++;
@@ -313,11 +313,11 @@ public final class ModKits {
         if (r != null) keep(c, find(c, r.titleId, r.port, r.version), log);
         if (!here(c, k)) {
             try { download(c, k); }
-            catch (IOException e) { throw new IOException("Version " + k.version + " could not be downloaded (" + e.getMessage() + ").", e); }
+            catch (IOException e) { throw new IOException("版本 " + k.version + " could not be downloaded (" + e.getMessage() + ").", e); }
         }
         ModPort p;
         try { p = port(c, k); }
-        catch (IOException e) { throw new IOException("Version " + k.version + " cannot be used (" + e.getMessage() + ").", e); }
+        catch (IOException e) { throw new IOException("版本 " + k.version + " cannot be used (" + e.getMessage() + ").", e); }
         keep(c, k, log);
         PortInstall.update(mod, p, game, gameRuns);
     }
@@ -326,7 +326,7 @@ public final class ModKits {
     static Kit importBytes(Context c, byte[] b) throws IOException {
         String s = sha(b);
         for (Kit k : book(c).kits) if (k.sha256.equals(s)) {
-            if (!k.runs()) throw new IOException("Version " + k.version + " of this mod kit needs a newer Peanuts Native.");
+            if (!k.runs()) throw new IOException("版本 " + k.version + " of this mod kit needs a newer Peanuts Native.");
             take(c, k, b);
             return k;
         }

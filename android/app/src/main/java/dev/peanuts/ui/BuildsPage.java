@@ -348,7 +348,7 @@ public final class BuildsPage {
         } else PUi.add(card, PUi.small(a, n.detail), 8);
         LinearLayout buttons = PUi.row(a);
         buttons.setGravity(Gravity.CENTER_VERTICAL);
-        Button pause = n.mods ? null : PUi.button(a, "暂停", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); Toast.makeText(a, "构建会在当前步骤结束后暂停。点「继续」从那里接着做。", Toast.LENGTH_LONG).show(); }));
+        Button pause = n.mods ? null : PUi.button(a, "暂停", PUi.Kind.TONAL, Haptics.on(Haptics.Word.CLICK, v -> { BuildPipeline.pause(a); Toast.makeText(a, "构建现在停止。点「继续」会从停下的地方接着做。", Toast.LENGTH_LONG).show(); }));
         Button stop = PUi.button(a, "停止", pause == null ? PUi.Kind.TONAL : PUi.Kind.SOFT, v -> stopAsk(a, n));
         if (pause != null) { buttons.addView(pause, PUi.wrap()); keyed.add(pause); }
         LinearLayout.LayoutParams sl = PUi.wrap();
@@ -692,7 +692,7 @@ public final class BuildsPage {
         row.addView(PUi.small(a, android.text.format.DateFormat.getTimeFormat(a).format(new java.util.Date(r.ended))), PUi.wrap());
         row.setFocusable(true);
         row.setClickable(true);
-        row.setContentDescription(r.name() + ", " + line);
+        row.setContentDescription(r.name() + "，" + line);
         LibraryScanner.Title t = GameSheet.titleOf(r.titleId);
         row.setOnClickListener(Haptics.on(Haptics.Word.TICK, v -> {
             if (r.ready()) { GameSheet.open(a, r.titleId); return; }
@@ -727,7 +727,8 @@ public final class BuildsPage {
 
     /**
      * What helps after a build stopped, by why (as the build card's buttons were): Resume after a stop by the player or a build that made no progress; Free up
-     * space and Retry after a full storage; Import again with DLC, Add a DLC folder or the game page, and Try anyway, when its shaders need DLC; the game page
+     * space and Retry after a full storage; Allow build kit downloads (or Try again) and Use a kit file… for a missing build kit;
+     * Import again with DLC, Add a DLC folder or the game page, and Try anyway, when its shaders need DLC; the game page
      * for a file that is gone, damaged or of an untested version; Retry otherwise. Then Share build log, and outside the game's page its page and Dismiss.
      * inArea: the game's own Build area (no game page button, no Dismiss)
      */
@@ -758,6 +759,9 @@ public final class BuildsPage {
                 main.add(PUi.button(a, "仍然尝试", PUi.Kind.SOFT, v -> PUi.confirmDanger(a, "仍然尝试？", "此操作将构建 " + t.name + "，且不使用其 DLC 自带的着色器。"
                         + "游戏本体可以运行，DLC 新增的内容将以无着色器的方式绘制。之后可通过“带 DLC 重新导入”补上。"
                         + "你的游戏文件和存档不会更改。", "仍然尝试", () -> lib.tryAnyway(t))));
+                break;
+            case BuildListener.NO_KIT:   // the build card's buttons: the stop's notification opens this page
+                for (View k : Library.kitButtons(a, () -> lib.resumeBuild(t), t.titleId)) main.add(k);
                 break;
             case BuildListener.FILE_MISSING:
             case BuildListener.FILE_DAMAGED:
@@ -848,7 +852,7 @@ public final class BuildsPage {
         String step = n.stage >= 0 ? BuildSteps.NAMES[n.stage] : "正在启动";
         String left = BuildTime.leftWords(n.left);
         BottomScreen.Explain e = start("running", "build", n.mods ? n.name + " (含 Mod)" : n.name, n.mods ? n.detail
-                : step + (n.stagePercent >= 0 ? "，本步骤已完成 " + n.stagePercent + " %" : "") + "。" + (left.isEmpty() ? "" : left + "。")
+                : step + (n.stagePercent >= 0 ? "，" + n.stagePercent + " %" : "") + "。" + (left.isEmpty() ? "" : left + "。")
                 + "每个游戏开始前，如果手机过热、电量偏低或有游戏正在运行，队列会先等待。构建时屏幕可以关掉。", n.percent + " %");
         show(a, e, keys(new String[] {"A", "游戏页面"}, new String[] {"Y", "停止"}, new String[] {"B", "主界面"}, new String[] {"L", ""}, new String[] {"R", "标签页"}));
     }

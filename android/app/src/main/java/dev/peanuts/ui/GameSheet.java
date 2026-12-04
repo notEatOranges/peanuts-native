@@ -160,11 +160,11 @@ public final class GameSheet {
     /** "Not built yet. Update 1.0.3 and 1 DLC found." */
     private String foundLine() {
         List<String> items = new ArrayList<>();
-        if (chosenUpdate != null) items.add("update " + versionWords(chosenUpdate.version));
+        if (chosenUpdate != null) items.add("更新 " + versionWords(chosenUpdate.version));
         int n = dlcIn();
         if (n > 0) items.add(n == 1 ? "1 个 DLC" : n + " DLC");
         if (items.isEmpty()) return "尚未构建";
-        String s = String.join(" and ", items);
+        String s = String.join(" 和 ", items);
         return "尚未构建。" + Character.toUpperCase(s.charAt(0)) + s.substring(1) + " found.";
     }
 
@@ -734,15 +734,15 @@ public final class GameSheet {
         for (File f : extraDlc) { boolean known = false; for (LibraryScanner.Source d : title.dlcs) if (d.file.equals(f)) known = true; if (!known) { names.add(f.getName()); added.add(f); } }
         int dlcAll = names.size() + left.size();
         String dlcValue = dlcAll == 0 ? "未找到" : left.isEmpty() ? (dlcAll == 1 ? "找到 1 个" : "找到 " + dlcAll + " 个") : names.isEmpty() ? dlcAll + " 个都未启用" : "已用 " + names.size() + " / " + dlcAll;
-        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? "你已将其排除" : String.join(", ", names);
+        String dlcLine = dlcAll == 0 ? "" : names.isEmpty() ? "你已将其排除" : String.join("，", names);
         String dlcAct = found.isEmpty() ? "添加" : "选择";
         View.OnClickListener add = building ? null : v -> { Haptics.play(v, Haptics.Word.TICK); chooseDlc(); };
         String note = without == null ? null : String.format(Locale.getDefault(), "有 %,d / %,d 个着色器未构建", without[0], without[1]);
         View dlc = fileCard(wide, "dlc", wide ? "DLC" : "DLC", wide ? dlcValue : (dlcAll == 0 ? "未找到" : left.isEmpty() ? dlcLine : dlcValue + ". " + dlcLine), wide ? dlcLine : null, 0, null,
                 note == null ? null : new Object[] {note, R.color.bn_danger}, add == null ? null : new Object[] {dlcAct, add});
         place(row, list, dlc, 2);
-        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "没有找到此游戏的 DLC。" : names.isEmpty() ? "按你的选择，不加入 DLC。" : (left.isEmpty() ? "找到:" : "加入：") + String.join(", ", names) + ".")
-                + (left.isEmpty() ? "" : " 未加入：" + String.join(", ", left) + ".") + (note == null ? "" : " " + note + "。有些 DLC 没有导入：游戏本体照常运行，但缺少它们带来的内容。\n"
+        explain(dlc, () -> show(start("dlc", "dlc", "DLC", (dlcAll == 0 ? "没有找到此游戏的 DLC。" : names.isEmpty() ? "按你的选择，不加入 DLC。" : (left.isEmpty() ? "找到:" : "加入：") + String.join("，", names) + ".")
+                + (left.isEmpty() ? "" : " 未加入：" + String.join("，", left) + ".") + (note == null ? "" : " " + note + "。有些 DLC 没有导入：游戏本体照常运行，但缺少它们带来的内容。\n"
                 + "再次导入会收录现在找到的 DLC。") + (found.isEmpty() ? "「添加」可自行选择 DLC 文件。" : "「选择」可以排除某个或添加一个文件。"), null),
                 keys(building ? null : new String[] {"A", dlcAct}, yKey(), new String[] {"B", "返回"})));
         // the DLC added here: each can be taken out again
@@ -993,7 +993,7 @@ public final class GameSheet {
         destination.view.setEnabled(!building);
         tile(destination, "folder");
         list.addView(destination.view);
-        explain(destination.view, () -> show(start("destination", "folder", "目标位置", "构建产物写到哪里：它的 .nup 和构建包。默认是「设置」›「游戏库」里的第一个构建文件夹；在那里点「添加文件夹」可以再加一个。", dest), keys(building ? null : new String[] {"A", "更改"}, yKey(), new String[] {"B", "返回"})));
+        explain(destination.view, () -> show(start("destination", "文件夹", "目标位置", "构建产物写到哪里：它的 .nup 和构建包。默认是「设置」›「游戏库」里的第一个构建文件夹；在那里点「添加文件夹」可以再加一个。", dest), keys(building ? null : new String[] {"A", "更改"}, yKey(), new String[] {"B", "返回"})));
         View kitRow = KitsUi.sheetRow(a, titleId, title.name, title.packDir);   // the game's build kit and What's new (dev.peanuts.build.Kits)
         if (kitRow != null) list.addView(kitRow);
         // Space
@@ -1334,7 +1334,7 @@ public final class GameSheet {
             String d = e.getValue() != null ? e.getValue() : versionText(e.getKey());
             parts.add(d + (e.getKey() == title.recommendedVersion ? "（推荐）" : ""));
         }
-        return parts.isEmpty() ? "暂无已知版本" : String.join(", ", parts);
+        return parts.isEmpty() ? "暂无已知版本" : String.join("，", parts);
     }
 
     /** "1.0.3" when the profile names the version, else "v5" */
@@ -1549,7 +1549,7 @@ public final class GameSheet {
     static LibraryScanner.Source storedUpdate(Activity a, LibraryScanner.Title t) { return chosenOf(a, t); }
 
     /**
-     * Whether Build would ask "Build anyway?" for this title with no page open: the version of {@link #storedUpdate} (else the base's) is not one of the
+     * Whether Build would ask "仍然构建？" for this title with no page open: the version of {@link #storedUpdate} (else the base's) is not one of the
      * profile's builds. The same rule as {@link #chosenVersionState}, from the stored choices.
      */
     static boolean wouldAsk(Activity a, LibraryScanner.Title t) {

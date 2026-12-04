@@ -195,8 +195,9 @@ final class Recommend {
     /** The index of a value in its list, -1 when it is not there */
     static int index(String[] values, String v) { return v == null ? -1 : Arrays.asList(values).indexOf(v); }
 
-    /** on / off as a boolean, dflt for anything else (no recommendation) */
+    /** on / off as a boolean, dflt for anything else (no recommendation). The profile's recommend rows say it in English ("hold60=on"): read them as such */
     static boolean bool(String v, boolean dflt) { return "on".equals(v) ? true : "off".equals(v) ? false : dflt; }
+    /** on / off as a profile row and the log say it ("on", "off"); the player's own state is shown in their words elsewhere */
     static String onOff(boolean on) { return on ? "on" : "off"; }
 
     /** A frame rate cap value as the launcher stores it: a limited game's PACE_CAPS value (60 is 0), else FPS_CAPS'; null for none */
@@ -258,11 +259,11 @@ final class Recommend {
     /** The log's line at a start: every recommended setting the game offers, with its value and where it comes from */
     static String logLine(List<State> states) {
         StringBuilder s = new StringBuilder("[nxlaunch] settings:");
-        for (int i = 0; i < states.size(); i++) { State st = states.get(i); s.append(i == 0 ? " " : ", ").append(entry(st.label, st.value, st.source())); }
+        for (int i = 0; i < states.size(); i++) { State st = states.get(i); s.append(i == 0 ? " " : "，").append(entry(st.label, st.value, st.source())); }
         return s.toString();
     }
 
-    /** The line of Game settings' "针对本机的推荐" card: each recommended value's short name (name: setting, value → "Performance", "锁 60 关闭"), joined by " · "; null when nothing is recommended */
+    /** The line of Game settings' "针对本机的推荐" card: each recommended value's short name (name: setting, value → "性能", "锁 60 关闭"), joined by " · "; null when nothing is recommended */
     static String line(List<State> states, java.util.function.BiFunction<String, String, String> name) {
         StringBuilder s = new StringBuilder();
         for (State st : states) if (st.recommended != null) s.append(s.length() == 0 ? "" : " · ").append(name.apply(st.setting, st.recommended));

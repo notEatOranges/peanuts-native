@@ -313,7 +313,7 @@ final class Readiness {
             List<Check> m = of(l, st);
             if (m.isEmpty()) continue;
             s.append("; ").append(st == Status.FAIL ? "missing (required): " : "missing (degraded): ");
-            for (int i = 0; i < m.size(); i++) s.append(i == 0 ? "" : ", ").append(m.get(i).title);
+            for (int i = 0; i < m.size(); i++) s.append(i == 0 ? "" : "，").append(m.get(i).title);
         }
         return s.toString();
     }

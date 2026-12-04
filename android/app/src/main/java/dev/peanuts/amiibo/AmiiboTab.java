@@ -206,7 +206,7 @@ public final class AmiiboTab {
             List<Object> found = new ArrayList<>();
             for (AmiiboStore.Own o : all) if (AmiiboPage.matches(db, db.get(o.id), q)) found.add(o);
             for (AmiiboDb.Amiibo x : db.all()) if (AmiiboPage.matches(db, x, q)) found.add(x);
-            list.addView(head(a, found.isEmpty() ? "未找到 amiibo" : found.size() == 1 ? "1 个 amiibo" : found.size() + " amiibo"));
+            list.addView(head(a, found.isEmpty() ? "未找到 amiibo" : found.size() == 1 ? "1 个 amiibo" : found.size() + " 个 amiibo"));
             grid(a, list, found.subList(0, Math.min(found.size(), 48)), db);
             return;
         }

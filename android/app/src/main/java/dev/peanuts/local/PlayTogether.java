@@ -331,7 +331,7 @@ public final class PlayTogether {
             t.setEllipsize(TextUtils.TruncateAt.END);
             box.addView(t);
             String game = r.game != null ? r.game : g.name;
-            box.addView(PUi.small(a, game + ", " + LocalText.players(r.count, r.max).toLowerCase(java.util.Locale.ROOT)));
+            box.addView(PUi.small(a, game + "，" + LocalText.players(r.count, r.max).toLowerCase(java.util.Locale.ROOT)));
             LocalText.Why why = RoomsView.why(list, r);
             if (r.joinable()) {
                 String version = r.display != null ? r.display : r.here.display;
@@ -398,7 +398,7 @@ public final class PlayTogether {
     /** The room's page: what was checked (the list's room), or what is known (a code), the three steps with the player's name, Start game */
     private static void room(Activity a, Game g, View list, RoomsView.Room r, RoomCode.Endpoint to, Runnable closeJoin) {
         String title = r != null ? LocalText.room(r.name) : LocalText.codeRoom(RoomCode.encode(to.ip, to.port));
-        String sub = r != null ? (r.game != null ? r.game : g.name) + ", " + LocalText.players(r.count, r.max).toLowerCase(java.util.Locale.ROOT) : g.name;
+        String sub = r != null ? (r.game != null ? r.game : g.name) + "，" + LocalText.players(r.count, r.max).toLowerCase(java.util.Locale.ROOT) : g.name;
         LocalPage p = new LocalPage(a, title, sub, false);
         LinearLayout card = PUi.card(a);
         if (r != null && r.joinable()) {

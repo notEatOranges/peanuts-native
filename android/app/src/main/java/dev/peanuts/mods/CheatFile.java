@@ -128,8 +128,10 @@ public final class CheatFile {
     }
 
     private static final Pattern LINK = Pattern.compile("(?i)(www\\.|https?://|\\b[a-z0-9-]+\\.(com|net|org|io|gg|de|fr|jp|co|me|xyz)\\b)");
-    private static final Pattern CREDIT = Pattern.compile("(?i)(credit|created by|made by|cheats? by|coded? by|ported by|thanks|author|enjoy)");
-    private static final Pattern TITLE = Pattern.compile("(?i)(\\b(tid|bid|title ?id|build ?id)\\s*[=:])");
+    private static final Pattern CREDIT = Pattern.compile("(?i)(credit|\\bcreated\\b|\\bupdated\\b|\\bimported\\b|\\bmade by\\b|\\bcheats? by\\b|\\bcoded? by\\b|\\bported by\\b|thanks|author|enjoy)");
+    private static final Pattern TITLE = Pattern.compile("(?i)(\\b(tid|bid|title ?id|build ?id)\\s*[=:]|\\bv\\d+\\.\\d+.*\\b(tid|bid)\\b)");
+    /** 纯署名标签：「- khuong ツ -」「=== CheatMaker ===」——只有符号包着一个名字，没有别的词 */
+    private static final Pattern SIGN = Pattern.compile("^[\\s\\-–—=~*_#./\\\\|:+·]+.*[\\s\\-–—=~*_#./\\\\|:+·]+$");
     private static final Pattern RESTORE = Pattern.compile("(?i)(restore\\s+(the\\s+)?(original\\s+)?codes?|original\\s+codes?|codes?\\s+restore)");
     private static final Pattern BUILD_LINE = Pattern.compile("(?i)^build\\s+([0-9a-f]{16})[0-9a-f]*$");
 
@@ -143,11 +145,11 @@ public final class CheatFile {
     public static String credit(Parsed p) {
         List<String> out = new ArrayList<>();
         for (String c : p.credits) { String w = creditWords(c); if (!out.contains(w)) out.add(w); }
-        return String.join(", ", out);
+        return String.join("，", out);
     }
 
     /** Whether a label is a link or a credit (the source's credit line) */
-    static boolean credit(String name) { return LINK.matcher(name).find() || CREDIT.matcher(name).find(); }
+    static boolean credit(String name) { return LINK.matcher(name).find() || CREDIT.matcher(name).find() || SIGN.matcher(name).matches(); }
 
     /** Whether an entry's name says it restores the game's code */
     public static boolean restore(String name) { return RESTORE.matcher(name).find(); }
@@ -434,7 +436,7 @@ public final class CheatFile {
     /** The same, a Value cheat writing value (the number set in the in-game Mods tab, CheatValues) */
     public static String describe(Cheat c, long value) {
         if (c.reason != null) return MncfWords.reason(c.reason) + " 它会保持关闭。";
-        String hold = c.hold.isEmpty() ? null : String.join(" or ", c.hold);
+        String hold = c.hold.isEmpty() ? null : String.join(" 或 ", c.hold);
         switch (c.kind) {
             case UNSUPPORTED:
                 return "Peanuts 无法运行此金手指：它用到了应用不支持的金手指格式部分（" + whyWords(c.why) + "）。该金手指会保持关闭。";

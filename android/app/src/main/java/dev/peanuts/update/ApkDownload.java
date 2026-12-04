@@ -145,7 +145,7 @@ public final class ApkDownload {
                 try { d.sleep(1000L << (tries - 1)); } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new Problem(Problem.Why.CANCELLED, "interrupted"); }
                 if (stop.getAsBoolean()) throw new Problem(Problem.Why.CANCELLED, "");
             }
-            try { once(dir, w, host, web, d, p, stop); last = new Problem(Problem.Why.SLOW, "the answer ended at " + part.length() + " of " + w.size); }
+            try { once(dir, w, host, web, d, p, stop); last = new Problem(Problem.Why.SLOW, "the answer ended at " + part.length() + " / 共 " + w.size); }
             catch (Problem e) {
                 if (e.why != Problem.Why.SERVER && e.why != Problem.Why.SLOW) throw e;
                 last = e;

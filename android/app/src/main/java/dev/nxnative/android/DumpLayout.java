@@ -92,7 +92,7 @@ final class DumpLayout {
                 out.add(new Item("base", "本体游戏", m.base.getName() + "（直读）" + (m.version == 0 && supported.contains(0L) ? "，此应用支持该构建" : "")));
                 if (m.version > 0)
                     out.add(new Item("update", "更新 " + versionLabel(prof, m.version),
-                            "version " + m.version + (m.update != null ? ", " + m.update.getName() : "") + (supported.contains(m.version) ? "，此应用支持该构建" : "")));
+                            "version " + m.version + (m.update != null ? "，" + m.update.getName() : "") + (supported.contains(m.version) ? "，此应用支持该构建" : "")));
                 for (Direct.Aoc a : m.aoc.values())
                     out.add(new Item("dlc", "DLC " + a.titleId, a.file.getName() + " (附加内容 " + a.index + ")"));
             // PEANUTS end
@@ -290,7 +290,7 @@ final class DumpLayout {
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < vs.size(); i++) {
             long v = vs.get(i);
-            s.append(i == 0 ? "" : i == vs.size() - 1 ? " and " : ", ").append(name(v));
+            s.append(i == 0 ? "" : i == vs.size() - 1 ? " 和 " : "，").append(name(v));
             String id = mainBuild(dump, v);
             if (id != null) s.append(" (main ").append(id, 0, 16).append("…)");
         }
@@ -427,7 +427,7 @@ final class DumpLayout {
                 return "游戏的一份原始 NSP/XCI 文件丢失了。请把它放回原处，或重新构建游戏。";
             }
             // PEANUTS end
-            f.detail = name(v) + " of " + fn + " 中没有含文件的 RomFS，自身和基础版中都没有。";
+            f.detail = name(v) + " / 共 " + fn + " 中没有含文件的 RomFS，自身和基础版中都没有。";
             return "这些游戏文件缺少游戏数据。请重新转储游戏。";
         }
         try {

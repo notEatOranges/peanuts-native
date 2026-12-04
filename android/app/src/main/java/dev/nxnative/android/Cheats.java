@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream;
  * <li>The rule: with the game's Game settings › Cheats off, nothing is passed to the host (no DM_CHEATS) and the in-game panel lists no cheat ({@link #env}, {@link #panel}).</li>
  * <li>The files: the profile's file, which Prepare copies into the pack (pack_android.py place_cheats: &lt;pack&gt;/cheats/&lt;build&gt;.txt), and the player's
  *     imported files, kept in the app's own folder of the game (&lt;files&gt;/cheats/&lt;title ID&gt;/imported/, each starting with a "build &lt;ID&gt;" line). An import is
- *     taken only when its file name (&lt;build ID&gt;.txt, as Atmosphère names them) or its "build" line names the game's main build ({@link #checkImport}).</li>
+ *     taken only when its file name (&lt;build ID&gt;.txt, as Atmosphère names them) or its "构建" line names the game's main build ({@link #checkImport}).</li>
  * <li>Each start builds one merged file, the profile's cheats first and then each imported file's under a section "Imported: &lt;file&gt;", an imported name that clashes
  *     getting "（导入）" ({@link #merge}), as &lt;files&gt;/cheats/&lt;title ID&gt;/&lt;build&gt;.txt, with &lt;build&gt;.enabled from the player's toggles; the launcher passes
  *     that folder as DM_CHEATS. The host parses the merged file as any cheat file ({@link #install}).</li>
@@ -149,7 +149,7 @@ final class Cheats {
         String b = buildOf(text, fileName);
         if (b == null) return "It does not say which build of the game it is for: name it <build ID>.txt (as Atmosphère cheat files are named) or start it with a line \"build <build ID>\".";
         if (builds.isEmpty()) return "尚不知道此游戏的构建 ID：请先准备游戏。";
-        if (!builds.contains(b)) return "它对应构建 " + b + "；此游戏为构建 " + String.join(", ", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
+        if (!builds.contains(b)) return "它对应构建 " + b + "；此游戏为构建 " + String.join("，", builds) + "。其他构建的金手指会写入错误的位置，因此未导入。";
         int n = 0;
         for (Entry e : parse(text)) if (e.toggles()) n++;
         if (n == 0) return "It holds no cheat ([Name] followed by code lines).";

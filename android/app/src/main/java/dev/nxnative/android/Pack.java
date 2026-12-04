@@ -257,7 +257,7 @@ final class Pack {
         List<String> have = libraryVersions(dir);
         String need = BuildConfig.NX_DMSH_VK_CHAIN;
         if (have.isEmpty()) return "游戏包文件夹 " + dir + " 没有着色器库：本应用需要 shaders/v-" + need + "/dmsh_vk.lib in it.";
-        return "游戏包文件夹 " + dir + " 的着色器库版本为 " + String.join(", ", have) + "，而本应用需要版本 " + need + "（shaders/v-" + need + "/dmsh_vk.lib).";
+        return "游戏包文件夹 " + dir + " 的着色器库版本为 " + String.join("，", have) + "，而本应用需要版本 " + need + "（shaders/v-" + need + "/dmsh_vk.lib).";
     }
 
     private static String one(Map<String, List<String>> rows, String key) throws IOException {

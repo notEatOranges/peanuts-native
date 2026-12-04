@@ -94,10 +94,10 @@ public final class CheatImportUi {
             try {
                 int n = CheatSources.exportSource(zip, g.titleId, s);
                 try (OutputStream os = app.getContentResolver().openOutputStream(to, "wt")) {
-                    if (os == null) throw new IOException("the folder took no file");
+                    if (os == null) throw new IOException("该文件夹未能接收文件");
                     zip.writeTo(os);
                 }
-                msg = "已保存 " + CheatsPage.count(n, "file") + " of " + s.name + ".";
+                msg = "已保存 " + CheatsPage.count(n, "file") + " / 共 " + s.name + ".";
             } catch (IOException | RuntimeException e) {
                 android.util.Log.w("peanuts", "cheats: save a source: " + e);
                 msg = "Not saved: the file could not be written. " + s.name + " 保持原样。";
@@ -195,7 +195,7 @@ public final class CheatImportUi {
         } catch (IOException | RuntimeException e) {
             Feel.refused(a);
             android.util.Log.w("peanuts", "cheats: adding a source: " + e);
-            message(a, "未添加", "金手指未能存入应用的存储空间" + (added.isEmpty() ? "" : " (" + String.join(", ", added) + "）") + "。请释放一些空间后重新添加。");
+            message(a, "未添加", "金手指未能存入应用的存储空间" + (added.isEmpty() ? "" : " (" + String.join("，", added) + "）") + "。请释放一些空间后重新添加。");
             CheatsPage.rebuild();
             return;
         }

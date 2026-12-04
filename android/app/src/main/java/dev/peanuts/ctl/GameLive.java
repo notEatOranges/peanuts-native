@@ -117,7 +117,7 @@ public final class GameLive {
             case "second_screen": secondScreen(r.word("value", SCREEN), live, res); break;
             case "controls": controls(live, res); break;
             case "amiibo": amiibo(r.need("value").toLowerCase(Locale.ROOT), live, res); break;
-            default: throw new Request.Bad("bad_args", "此处 do 应为 " + String.join(", ", ACTIONS) + "，而不是 " + act);
+            default: throw new Request.Bad("bad_args", "此处 do 应为 " + String.join("，", ACTIONS) + "，而不是 " + act);
         }
     }
 
@@ -127,14 +127,16 @@ public final class GameLive {
     static String capWord(String label) {
         if (label == null) return null;
         if (label.equalsIgnoreCase("游戏自带")) return "own";
-        return label.endsWith(" 帧") ? label.substring(0, label.length() - 4) : label;
+        // PEANUTS 汉化：单位已译作 " 帧"（2 字符），截取长度必须跟着改，
+        // 不能沿用上游 " fps" 的 4——否则会多截掉 2 个数字字符。
+        return label.endsWith(" 帧") ? label.substring(0, label.length() - 2) : label;
     }
 
     /** The offered caps as words, in menu order ("own, 120, 90, 60") */
     static String offeredText(Live live) {
         List<String> out = new ArrayList<>();
         for (int v : live.caps()) if (live.capOffered(v)) out.add(capWord(live.capLabel(v)));
-        return String.join(", ", out);
+        return String.join("，", out);
     }
 
     static List<Map<String, Object>> capList(Live live, boolean onlyOffered) {
@@ -183,7 +185,7 @@ public final class GameLive {
         int picked = live.cap(), run = live.capRunning();
         boolean now = applied && picked == run;
         String pl = picked == -1 ? null : live.capLabel(picked), rl = live.capLabel(run);
-        res.ok(now ? what + (what.endsWith("default") ? ", " + pl + "，现在生效。" : " now.")
+        res.ok(now ? what + (what.endsWith("default") ? "，" + pl + "，现在生效。" : " now.")
                    : what + "。将在下次启动时生效。" + (rl == null ? "" : "在此之前，游戏运行帧率为 " + rl + "."));
         res.put("cap", capWord(pl)).put("cap_label", pl).put("running", capWord(rl)).put("running_label", rl).put("effective", now ? "now" : "next_start");
     }

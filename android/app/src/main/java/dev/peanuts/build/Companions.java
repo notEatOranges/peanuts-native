@@ -114,7 +114,7 @@ public final class Companions {
     /** Never refuses for a running game (no Context) - the build pipeline's own install, where the title being built can't be the one playing */
     public static void install(Item item, File root, File cacheDir, Progress progress) throws IOException { install(item, root, cacheDir, progress, null); }
 
-    /** As above, plus ctx (nullable): refuses with "close the game first" if this app's own game process is running (Installer.gameRunning) -
+    /** As above, plus ctx (nullable): refuses with "先关闭游戏" if this app's own game process is running (Installer.gameRunning) -
      * CompanionSection's Install/Update can run while a different companion's game session is live, same hazard as CompanionVersions' Switch to. */
     public static void install(Item item, File root, File cacheDir, Progress progress, Context ctx) throws IOException {
         try {
@@ -139,7 +139,7 @@ public final class Companions {
     /** Never refuses for a running game (no Context) */
     public static void remove(File root, String packageName) throws IOException { remove(root, packageName, null); }
 
-    /** As above, plus ctx (nullable): refuses ("close the game first") while the game is running - see install()'s overload */
+    /** As above, plus ctx (nullable): refuses ("先关闭游戏") while the game is running - see install()'s overload */
     public static void remove(File root, String packageName, Context ctx) throws IOException {
         try {
             call(Class.forName(INSTALLER), "remove", new Class<?>[] {File.class, String.class, Context.class}, root, packageName, ctx);

@@ -160,7 +160,7 @@ public final class CheckDue {
             return "the check failed " + n + " times: " + DROPPED;
         }
         write(f, lib + "\t" + n + "\n");
-        return "the check failed (" + n + " of " + MAX_TRIES + " tries)";
+        return "the check failed (" + n + " / 共 " + MAX_TRIES + " tries)";
     }
 
     /** Before the check's tool runs: its mark, which every end takes with it (ended) and only an end of the process leaves (died) */

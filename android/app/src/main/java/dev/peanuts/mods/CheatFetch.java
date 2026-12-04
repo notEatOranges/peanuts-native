@@ -254,7 +254,7 @@ public final class CheatFetch {
 
     /** 一块构建转成 Atmosphère 文本：第一行 "build <BID>"，然后是每一条 [名称] + 代码行。名称保持原文 */
     static String toAtmosphere(JSONObject block, String build) {
-        StringBuilder sb = new StringBuilder("build ").append(build).append('\n');
+        StringBuilder sb = new StringBuilder("构建 ").append(build).append('\n');
         boolean any = false;
         for (Iterator<String> it = block.keys(); it.hasNext(); ) {
             String key = it.next();

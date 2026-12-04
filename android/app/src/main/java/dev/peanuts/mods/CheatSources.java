@@ -188,7 +188,7 @@ public final class CheatSources {
         return id;
     }
 
-    /** A cheat file's text as two copies of it compare: its line ends, an empty start and a "build" first line (an export's, upstream's kept files') left aside */
+    /** A cheat file's text as two copies of it compare: its line ends, an empty start and a "构建" first line (an export's, upstream's kept files') left aside */
     static String body(String text) {
         String t = text.replace("\r\n", "\n").trim();
         int nl = t.indexOf('\n');
@@ -403,8 +403,8 @@ public final class CheatSources {
 
     /**
      * The sources' files of this build as one .zip in upstream's export format (Cheats.exportZip / readZip): cheats/&lt;source&gt;.txt, each starting with a line
-     * "build &lt;ID&gt;", and toggles.json {"title_id", "build", "cheats" (the game's switch), "开" (the toggles' keys)}. Upstream's Import cheats… takes it back,
-     * and so does an import of the zip as a cheat file (CheatImport: a "build" line). Returns how many files went in
+     * "build &lt;ID&gt;", and toggles.json {"title_id", "构建", "cheats" (the game's switch), "开" (the toggles' keys)}. Upstream's Import cheats… takes it back,
+     * and so does an import of the zip as a cheat file (CheatImport: a "构建" line). Returns how many files went in
      */
     public static int exportZip(java.io.OutputStream os, String titleId, String build, File folder, boolean master, Set<String> on) throws IOException {
         int n = 0;
@@ -431,7 +431,7 @@ public final class CheatSources {
 
     /**
      * A source's files of every version it has as one .zip in Atmosphère's layout: atmosphere/contents/&lt;TID&gt;/cheats/&lt;BID&gt;.txt, each byte for byte as it is
-     * kept but for a "build" first line, which Atmosphère does not read (it would refuse the file). An import takes the zip back (CheatImport). Returns how many
+     * kept but for a "构建" first line, which Atmosphère does not read (it would refuse the file). An import takes the zip back (CheatImport). Returns how many
      * files went in
      */
     public static int exportSource(java.io.OutputStream os, String titleId, Source s) throws IOException {

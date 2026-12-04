@@ -261,7 +261,7 @@ public final class BuildLogBundle {
             this.head = Math.min(head, perFile);
             this.total = total;
             File d = out.getAbsoluteFile().getParentFile();
-            if (d != null && !d.isDirectory() && !d.mkdirs()) throw new IOException("cannot make " + d);
+            if (d != null && !d.isDirectory() && !d.mkdirs()) throw new IOException("无法创建 " + d);
             if (!part.createNewFile()) throw new IOException("another export is writing " + out.getName());
             try { z = new ZipOutputStream(new FileOutputStream(part)); }
             catch (IOException | RuntimeException e) { part.delete(); throw e; }
@@ -417,6 +417,22 @@ public final class BuildLogBundle {
             case 1000: return "gone";
             default: return String.valueOf(i);
         }
+    }
+
+    /**
+     * summary.txt's first block, for a failed job: its error's id (job.json's error_id, PrepareText.ID_*), the step, what the card said, the technical line
+     * (the first line of error_detail) and how many runs of the build log ended the same way. Nothing for a job that did not fail
+     */
+    public static void errorBlock(Text s, String json, String logText) {
+        if (json == null || !"failed".equals(field(json, "state"))) return;
+        String detail = field(json, "error_detail"), end = BuildLog.lastEnd(logText);
+        int same = BuildLog.sameEnds(logText, end);
+        s.head("Error");
+        s.kv("code", field(json, "error_id"));
+        s.kv("step", field(json, "step"));
+        s.kv("card", field(json, "error"));
+        s.kv("tech", detail == null ? null : detail.split("\n", 2)[0]);
+        if (same > 1) s.kv("same end", same + " runs of the build log ended this way (Retry did not change it)");
     }
 
     /** The summary's text: sections of "key: value" lines */

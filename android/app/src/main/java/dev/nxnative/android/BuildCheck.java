@@ -197,7 +197,7 @@ final class BuildCheck {
                         bad.append(bad.length() == 0 ? "" : "; ").append(e.getKey()).append("：游戏包 ").append(shortId(have)).append("，应用 ").append(shortId(e.getValue()));
                 }
                 StringBuilder s = new StringBuilder();
-                for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : ", ").append(v);
+                for (Long v : sup.keySet()) s.append(s.length() == 0 ? "" : "，").append(v);
                 // a pack made with Try anyway (or elsewhere) for a build the profile does not list: Play anyway can start it, after a warning (MainActivity.launch)
                 return new Result(Kind.UNSUPPORTED, "该游戏包对应的是 " + name + " (" + Profile.versionName(parse(p.version)) + "），本应用尚未适配该版本 (已支持 "
                         + prof.supportedShort() + ").", (row == null ? "游戏包版本 " + p.version + "，应用支持 " + s : bad.toString()) + "\n" + prof.supported());

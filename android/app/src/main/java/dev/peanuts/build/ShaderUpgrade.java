@@ -193,10 +193,10 @@ public final class ShaderUpgrade {
         if (!lib.isFile()) return "no " + lib.getName() + " written";
         Header h = header(lib);
         if (h == null) return lib + " is not a shader library";
-        if (!current.equals(h.vkChain)) return lib + " is of version " + h.vkChain + ", not " + current;
-        if (!titleId.equalsIgnoreCase(h.game)) return lib + " is of game " + h.game + ", not " + titleId;
-        if (abi != null && !abi.equals(h.abi)) return lib + " carries the ABI " + h.abi + ", not " + abi;
-        if (inputs != null && !inputs.equals(h.inputs)) return lib + " has the shader inputs " + h.inputs + ", not " + inputs;
+        if (!current.equals(h.vkChain)) return lib + " is of version " + h.vkChain + "，而非 " + current;
+        if (!titleId.equalsIgnoreCase(h.game)) return lib + " is of game " + h.game + "，而非 " + titleId;
+        if (abi != null && !abi.equals(h.abi)) return lib + " carries the ABI " + h.abi + "，而非 " + abi;
+        if (inputs != null && !inputs.equals(h.inputs)) return lib + " has the shader inputs " + h.inputs + "，而非 " + inputs;
         return null;
     }
 
@@ -330,7 +330,7 @@ public final class ShaderUpgrade {
      */
     public static String waitText(long bytes, boolean play) {
         String t = bytes > BIG ? "This can take a minute." : "This usually takes a few seconds.";
-        return play ? t + " Then the game starts." : t;
+        return play ? t + " 之后游戏即会启动。" : t;
     }
 
     /** Writes the marker naming id beside shaders/v-&lt;version&gt;/dmsh_vk.lib of a pack (CheckDue.markUnchecked) → the marker written, null when none was */

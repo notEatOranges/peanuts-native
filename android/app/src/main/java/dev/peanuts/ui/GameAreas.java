@@ -19,7 +19,7 @@ public final class GameAreas {
 
     public static final String GRAPHICS = "graphics", MODS = "mods", SAVES = "saves", OPTIONS = "options", CONTROLS = "controls", COMPANION = "companion",
             BUILD = "build", FILES = "files", HELP = "help", ADVANCED = "advanced", AMIIBO = "amiibo";
-    public static final String MORE = "More";
+    public static final String MORE = "更多";
 
     /** One area: its key, its label on its tile and over its page, its Peanuts icon, and the line the bottom screen and a phone's page show under its name */
     public static final class Area {
@@ -166,7 +166,7 @@ public final class GameAreas {
     public static String line(String... values) {
         List<String> out = new ArrayList<>();
         for (String v : values) if (v != null && !v.trim().isEmpty() && !out.contains(v.trim())) out.add(v.trim());
-        return String.join(", ", out);
+        return String.join("，", out);
     }
 
     /** Every title the table knows, for the test */

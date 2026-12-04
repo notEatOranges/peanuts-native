@@ -24,7 +24,7 @@ import dev.peanuts.smooth.SmoothItems;
  * Android switches between them. Home's window stays over the game's while that happens (peanuts_lift_out: Android shows the game's window black until it
  * has drawn, and a cold start of its process takes about a second), then fades over it.
  * <p>
- * Only for a start on Home's own display of a game that does not run yet (Screens.startGame: not to the TV or the other screen, not after "Who's playing?"),
+ * Only for a start on Home's own display of a game that does not run yet (Screens.startGame: not to the TV or the other screen, not after "谁在玩？"),
  * and while Android's animations are on. Under reduced motion the start screen fades in at its place; with Smooth Experience's start screen off only the
  * cover moves, and the game's window comes after it as before. Colours, background and marks are the start screen's own (StartCover), so they follow the app's
  * look.

@@ -51,15 +51,36 @@ final class Game implements GameList.View {
 
     static List<Game> load(Context c) {
         List<Game> out = new ArrayList<>();
+        boolean mayRead = mayStatStorage();   // without All files access every /storage path reads as missing: filter nothing then
         synchronized (Game.class) {
             try {
                 JSONArray a = new JSONArray(prefs(c).getString("list", "[]"));
-                for (int i = 0; i < a.length(); i++) out.add(fromJson(a.getJSONObject(i)));
+                for (int i = 0; i < a.length(); i++) {
+                    Game g = fromJson(a.getJSONObject(i));
+                    if (mayRead && GameList.gone(g.gameDir)) continue;   // PEANUTS: a dump the player deleted (an older version's entry) is no card; its entry goes with it
+                    out.add(g);
+                }
             } catch (JSONException e) {
                 // a damaged list starts empty
             }
         }
         return out;
+    }
+
+    /** Whether this app may look at the shared storage's files at all (All files access); cached, it does not change while the process runs */
+    private static Boolean mayRead;
+
+    private static boolean mayStatStorage() {
+        Boolean b = mayRead;
+        if (b == null) {
+            try {
+                b = android.os.Environment.isExternalStorageManager();
+            } catch (RuntimeException | LinkageError e) {
+                b = false;
+            }
+            mayRead = b;
+        }
+        return b;
     }
 
     static void save(Context c, List<Game> games) {

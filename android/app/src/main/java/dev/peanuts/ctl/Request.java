@@ -60,7 +60,7 @@ public final class Request {
         String v = str(key);
         if (v == null) return null;
         v = v.toLowerCase(Locale.ROOT);
-        if (!allowed.contains(v)) throw new Bad("bad_args", key + "为 " + String.join(", ", allowed) + "，而非 " + v);
+        if (!allowed.contains(v)) throw new Bad("bad_args", key + "为 " + String.join("，", allowed) + "，而非 " + v);
         return v;
     }
 
@@ -118,8 +118,8 @@ public final class Request {
 
     /** Refuses a command this version does not have, or one whose arguments are missing or malformed */
     public void check() throws Bad {
-        if (cmd.isEmpty()) throw new Bad("bad_args", "缺少命令：-e cmd <name>（可用：" + String.join(", ", COMMANDS) + ")");
-        if (!COMMANDS.contains(cmd)) throw new Bad("unknown_command", cmd + " 不是有效命令（可用：" + String.join(", ", COMMANDS) + ")");
+        if (cmd.isEmpty()) throw new Bad("bad_args", "缺少命令：-e cmd <name>（可用：" + String.join("，", COMMANDS) + ")");
+        if (!COMMANDS.contains(cmd)) throw new Bad("unknown_command", cmd + " 不是有效命令（可用：" + String.join("，", COMMANDS) + ")");
         if (id != null && id.length() > 64) throw new Bad("bad_args", "id 最长 64 个字符");
         flag("force");
         switch (cmd) {

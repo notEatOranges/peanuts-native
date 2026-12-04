@@ -49,7 +49,7 @@ public final class PlayLedger {
         m.put(k, new Entry((old == null ? 0 : old.ms) + ms, now, old == null ? 0 : old.lastRun));
     }
 
-    /** A session of the title ended after {@code ms} of play: its Last run */
+    /** The title's latest session has run {@code ms} so far: its Last run */
     public static void lastRun(Map<String, Entry> m, String titleId, long ms) {
         if (titleId == null || titleId.isEmpty() || ms <= 0) return;
         String k = titleId.toUpperCase(Locale.ROOT);
@@ -86,8 +86,8 @@ public final class PlayLedger {
     public static String text(long ms) {
         long min = ms / 60_000;
         if (min < 1) return "不足 1 分钟";
-        if (min < 60) return min + " min";
+        if (min < 60) return min + " 分钟";
         long h = min / 60, m = min % 60;
-        return h >= 100 || m == 0 ? h + " h" : h + " h " + m + " min";
+        return h >= 100 || m == 0 ? h + " 小时" : h + " h " + m + " 分钟";
     }
 }

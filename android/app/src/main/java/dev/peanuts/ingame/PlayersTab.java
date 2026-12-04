@@ -296,7 +296,7 @@ public final class PlayersTab extends LinearLayout {
         StringBuilder desc = new StringBuilder(w.name());
         if (w.node.isHost()) desc.append(", host");
         if (w.self) desc.append(", this device");
-        else if (joined != null) desc.append(", ").append(joined.toLowerCase(Locale.ROOT));
+        else if (joined != null) desc.append("，").append(joined.toLowerCase(Locale.ROOT));
         if (w.removable) {
             TextView rm = text(c, "移除", 13, Look.TEXT, true);   // the row itself is the button (a tap, or the controller's A on the row)
             rm.setGravity(Gravity.CENTER);

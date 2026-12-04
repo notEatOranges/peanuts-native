@@ -17,7 +17,7 @@ public final class MncfWords {
     public static String reason(String reason) {
         String r = reason == null ? "" : reason, token = r.contains(":") ? r.substring(0, r.indexOf(':')) : r, detail = r.contains(":") ? r.substring(r.indexOf(':') + 1) : "";
         switch (token) {
-            case OWN_ONLY: return "You keep it to the version it was made for" + (detail.isEmpty() ? "" : ", " + detail) + ".";
+            case OWN_ONLY: return "You keep it to the version it was made for" + (detail.isEmpty() ? "" : "，" + detail) + ".";
             case "pattern-not-found": return "Its place was not found in this version of the game.";
             case "pattern-ambiguous": return "Its place was found more than once in this version of the game, so it is not clear which one it is.";
             case "expect-mismatch": return "Other code is at its place in this version of the game, not the code it was made for.";
