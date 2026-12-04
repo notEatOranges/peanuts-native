@@ -231,7 +231,14 @@ public final class FixedHeader {
                 height = Math.max(height, c.getMeasuredHeight());
             }
             height += getPaddingTop() + getPaddingBottom();
-            android.util.Log.i("peanuts", "Strip.onMeasure col=" + ((ViewGroup) getChildAt(1)).getChildCount() + " height=" + height + " widthSpec=" + width);
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < getChildCount(); i++) { View k = getChildAt(i); sb.append(i).append(':').append(k.getClass().getSimpleName()).append('=').append(k.getMeasuredHeight()).append(' '); }
+            View c1 = getChildAt(1);
+            if (c1 instanceof ViewGroup) for (int k = 0; k < ((ViewGroup) c1).getChildCount(); k++) {
+                View r = ((ViewGroup) c1).getChildAt(k);
+                sb.append(" row").append(k).append('=').append(r.getMeasuredHeight()).append('/').append(r.getVisibility());
+            }
+            android.util.Log.i("peanuts", "Strip.onMeasure height=" + height + " " + sb);
             for (int i = 0; i < getChildCount(); i++) {
                 View c = getChildAt(i);
                 if (c.getVisibility() == View.GONE || c.getLayoutParams().height != LayoutParams.MATCH_PARENT) continue;
