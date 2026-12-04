@@ -1446,7 +1446,9 @@ public final class Library {
             else PUi.add(box, accessNeeded ? underAccess(line, 0) : line, 0);
         }
         if (accessNeeded && goOn == null && chipRow.getChildCount() == 0) PUi.add(box, accessRow(), 0);   // no line to cover: the row is the first line
-        if (pinnedLine && chipRow.getChildCount() == 0) FixedHeader.setTabs(homeFrame, null);   // nothing to pin: no empty band under the header
+        // nothing to pin: no empty band under the header. "Nothing" is no chips AND no Continue — the line above was put in for Continue alone, and
+        // clearing it here took that line (and, on the first build before the scan has any game, every chip) off the strip.
+        if (pinnedLine && chipRow.getChildCount() == 0 && goOn == null) FixedHeader.setTabs(homeFrame, null);
         if (chipRow.getChildCount() > 0) {   // no tabs when one state has every game: the games move up
             HorizontalScrollView chips = new HorizontalScrollView(a);
             chips.setHorizontalScrollBarEnabled(false);
