@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 版本号根治：仓库内计数器作双机唯一真源（2026-12-04）
+
+### 改了什么
+- 新增仓库根 `.version-counter`（初值 82，迁移自 VM106 旧计数器）作**版本号唯一真源**，随 Git 双机同步。
+- 新增 `scripts/next-vc.sh`：双机通用（Windows Git Bash 无 flock，故不用 flock），取号永远读 `origin/main:.version-counter`，+1 后立即 commit+push 占位；push 被 non-fast-forward 拒绝（跨机锁，即乐观锁 CAS）→ 自动 pull/rebase 重算重试（最多 8 次）。支持 `--peek`/`--state`/`--set N`/`next`；冲突回退用 `git reset --soft HEAD~1` 只撤 commit 不动用户工作区，无 reset --hard。
+- 新增 `docs/VERSION-版本号机制.md`：讲清根因（本机手填 VC、VM106 本地计数器各发各的号）、用法（打包前先 `VC=$(bash scripts/next-vc.sh)` 取号即占位）、跳号属正常、迁移说明。
+
+### 为什么
+用户令「版本号重叠一定要根治，打包前就该先检查版本号分派好了再去打包」。查实双机都能打包：本机 `E:/tmp/peanuts-hz/` 有完整 JDK/AndroidSDK/Gradle/keystore（旧脚本手填 VC），VM106 有本地计数器+flock——号源分散必然撞号（c81 vs c61）。
+
+### 影响面
+- 号在分派瞬间全局占位，双机不可能再发重号；VM106 旧本地 next-vc.sh 与本机手填 VC 方式均废弃（待下一步改打包脚本调用统一入口）。
+- 跳号正常（失败号不回退，保持单调）。
+
 ## 还原旷野之息虚拟手柄：修复半合并残骸导致的编译失败（2026-12-04）
 
 ### 改了什么
