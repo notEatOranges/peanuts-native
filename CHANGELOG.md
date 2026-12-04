@@ -8,9 +8,11 @@
 
 **根因两处**：
 1. `splitStart()` 用 `PUi.row(a)`，而 `PUi.row` 默认 `setGravity(CENTER_VERTICAL)`。这个 row 的高度等于较高那一列（几百个游戏），于是右栏 pane 被居中到整行高度里 —— 一半在屏幕外。改为 `row.setGravity(Gravity.TOP)`，并给 pane 自己的 `LayoutParams.gravity = Gravity.TOP`。
-2. `splitEnd()` 的滚动跟随里 `room` 取的是**行高**减 pane 高。行高有几百个游戏那么长，room 就大到几乎没有上界，pane 一路往下沉。改为 `room = pg.getHeight() - pane.getHeight() - 10dp`（窗口高），pane 只在「还看得见」的范围内跟随滚动，左栏继续滚它就停在原位。
+2. `splitEnd()` 的滚动跟随里 `room` 取的是**行高**减 pane 高。行高有几百个游戏那么长，room 就大到几乎没有上界，pane 一路往下沉。改为 `room = pg.getHeight() - pane.getHeight() - 10dp`（窗口高）。
+3. 跟随公式原本是 `translationY = y - top + 12dp`（`top` = row 顶在内容里的位置）。这个差值只补了一部分滚动量，实测左栏滚 1000px 时 pane 只补了 ~700px，肉眼就是「跟着一起滚走了」。改为 `translationY = min(room, scrollY)`：精确抵消滚动量，pane 钉在窗口顶部不动，滚到 `room` 上限就停在窗口底部。
+4. 重建（切视图/切筛选）后 `afterRender` 会把页面滚回原位，但那次恢复不触发滚动回调，pane 的 `translationY` 会被 `fillPane` 重建清零。所以在 `splitEnd` 末尾按当前 `getScrollY()` 先摆一次位。
 
-坐标公式 `top = r.top + getScrollY()` 保持不变（`offsetDescendantRectToMyCoords` 已扣掉滚动，这里加回来才是它在内容里的位置），已复核。
+真机验证（Y700 TB-323FU 横屏 3040×1904，c89）：首屏 `游玩` 按钮 y=1675–1807，完整可见；左栏 swipe 滚动后 `游玩` 仍 y=744–876（截图对比确认钉住）。
 
 ### 二、关于 › 游戏 › 详情：每个游戏一份夸克分享地址
 
@@ -38,10 +40,11 @@
 2. `javac` 要加 `-cp <android-sdk>/platforms/android-36/android.jar`，否则 `android.util.Log`/`Resources` 全缺；
 3. `java` 要加 `-Dfile.encoding=UTF-8`、`subprocess.run` 要加 `encoding='utf-8', errors='replace'`，否则中文输出在 Windows 控制台按 GBK 编码、Python 按 UTF-8 解码失败，`stdout` 变 `None`，报 `'NoneType' object has no attribute 'strip'`。
 
-### 未做
+### 打包与装机
 
-- **未打包、未装机**：三处改动都还没出 APK，首页分栏与夸克分享行需要真机复验。
-- **`quark.json` 是空表**：需要用户提供各游戏的夸克分享地址。
+- VM106 打包 **c89**（`peanuts-native-zh-0.1.11c89.apk`，123M，审计 DANGER 0）。夸克自动上传仍因 cookies 过期失败，APK 留在 VM106 本地。
+- 已 adb 装机 Y700（TB-323FU）并启动；首页分栏与 Mod 识别均按上述实测通过。
+- **`quark.json` 仍是空表**，需要用户提供各游戏的夸克分享地址才能看到分享行。
 
 ## 旷野之息不再默认手游式：回到原版手柄式（2026-12-05）
 

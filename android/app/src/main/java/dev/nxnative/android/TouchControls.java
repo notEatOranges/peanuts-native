@@ -4,9 +4,11 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -53,12 +55,16 @@ final class TouchControls extends View {
     private final int[] kind = new int[MAX], stick = new int[MAX], shape = new int[MAX];
     private final long[] buttons = new long[MAX];
     private final float[] cx = new float[MAX], cy = new float[MAX], r = new float[MAX];
+    /** What a floating stick is DRAWN at: its grab radius is deliberately bigger than the stick (a thumb does not aim), so the two are kept apart — the grab
+     *  zone is how far from the stick a touch still takes it, the drawn size is what the player sees */
+    private final float[] drawn = new float[MAX];
     /** Where the automatic layout puts each control, before the user's moves */
     private final float[] layoutX = new float[MAX], layoutY = new float[MAX];
-    /** A floating stick's live centre (where the thumb landed) and whether one is down, so it can be drawn where the thumb is, not where the layout put it */
-    private float dynX, dynY;
-    private boolean dynHeld;
-    private int dynId = -1, dynK = -1;   // the pointer on the floating stick, and which control it is
+    /** A floating stick's live centre (where the thumb landed) and whether one is down, per stick (0 left, 1 right): both sticks float, as on a phone game,
+     *  so each needs its own finger, its own centre and its own drawn ring */
+    private final float[] dynCx = new float[2], dynCy = new float[2];
+    private final boolean[] dynHeld = new boolean[2];
+    private final int[] dynId = new int[] {-1, -1}, dynK = new int[] {-1, -1};   // the pointer on each floating stick, and which control it is
     /** 点按锁定: a button that stays held with no finger on it — ZL (the shield) and ZR (the bow) — so the same thumb can walk the stick or turn the camera
      *  while the guard is up. A short touch on the button flips it; the host holds the button between taps (nxin_touch_latch) */
     private final boolean[] latched = new boolean[MAX];
@@ -126,9 +132,11 @@ final class TouchControls extends View {
     private float dynFull = DYN_FULL, dynRun = DYN_RUN, runKeep = RUN_KEEP, lookFull = LOOK_FULL;
     /** A floating stick is drawn at this share of its grab radius (the grab zone is a whole corner; the stick must read as a stick) */
     static final float DYNAMIC_DRAWN = 0.42f;
-    // The skin: the console layout's plain white rings, or the Sheikah Slate's dark glass with a cyan glow (the phone layout's default look)
-    static final int SKIN_CLASSIC = 0, SKIN_SHEIKAH = 1;
-    static final String[] SKIN_NAMES = {"经典白", "希卡（旷野之息）"};
+    // The skin: the console layout's plain white rings, the Sheikah Slate's dark glass with a cyan glow (the phone layout's default look), or frosted glass
+    // (2026-12-05, user's pick): a soft translucent pane with a lit top edge and a 1 px rim, no outlines, nothing neon — the pad reads as a sheet of smoked
+    // glass laid over the picture, so it never competes with the game's own art
+    static final int SKIN_CLASSIC = 0, SKIN_SHEIKAH = 1, SKIN_FROST = 2;
+    static final String[] SKIN_NAMES = {"经典白", "希卡（旷野之息）", "磨砂玻璃"};
     private int skin = SKIN_CLASSIC;
     // How far apart the clusters sit: a thumb is not the same on an 8" tablet as on a phone (the panel's "间距", kept for every game)
     static final String[] SPREAD_NAMES = {"紧凑", "标准", "宽松"};
@@ -215,11 +223,12 @@ final class TouchControls extends View {
         setHapticFeedbackEnabled(true);
     }
 
-    /** The skin in use: the console layout's plain white rings, or the Sheikah Slate's dark glass with a cyan glow. Until the user picks one, the phone-first
-     *  layout wears the Slate's look (it was drawn for this game) and the console layout its plain rings */
+    /** The skin in use: the console layout's plain white rings, the Sheikah Slate's dark glass with a cyan glow, or frosted glass. Until the user picks one,
+     *  the phone-first layout wears the Slate's look (it was drawn for this game) and the console layout its plain rings */
     private boolean sheikah() { return skin < 0 ? style == STYLE_MOBILE : skin == SKIN_SHEIKAH; }
+    private boolean frost() { return skin == SKIN_FROST; }
     /** The skin the panel's radio row shows as checked: the picked one, or the one in use when it was never picked */
-    private int skinChoice() { return sheikah() ? SKIN_SHEIKAH : SKIN_CLASSIC; }
+    private int skinChoice() { return skin >= 0 ? skin : sheikah() ? SKIN_SHEIKAH : SKIN_CLASSIC; }
 
 
     /** A gamepad connected (the controls hide) or the last one gone (they come back, unless the user hid them) */
@@ -284,8 +293,15 @@ final class TouchControls extends View {
     private int add(int k, long b, int s, int sh, float x, float y, float rad, String lb) {
         if (n >= MAX) return -1;
         kind[n] = k; buttons[n] = b; stick[n] = s; shape[n] = sh; cx[n] = x; cy[n] = y; r[n] = rad; label[n] = lb;
+        drawn[n] = rad;
         layoutX[n] = x; layoutY[n] = y;
         return n++;
+    }
+    /** Same, with the drawn size given apart from the grab radius (a floating stick: a generous grab zone, a smaller stick) */
+    private int add(int k, long b, int s, int sh, float x, float y, float grab, float draw, String lb) {
+        int i = add(k, b, s, sh, x, y, grab, lb);
+        if (i >= 0) drawn[i] = draw;
+        return i;
     }
 
     /** Pixels per layout unit: 1/135 inch from the screen's physical dpi, which is a dp on the phone the layout was tuned on (Honor PNM-N49's outer screen, 405 dpi at
@@ -385,6 +401,9 @@ final class TouchControls extends View {
         }
         lookW = 0;
         if (input) Native.touchSetLook(0, 0, 0, 0);
+        // The console layout's sticks are floating now, and a floating stick's full tilt is measured from where the thumb landed (NXT_DYNAMIC_FULL of the screen
+        // height), not from a ring. So the feel knobs are written to the host for this layout too, in the stick's own terms, or the two layouts would disagree
+        if (input) Native.touchTune(dynFull, dynRun, runKeep, lookFull);
         // On a short screen (under 340 units high) everything shrinks with it
         float fit = Math.min(1f, h / u / 340f), d = u * scale * fit, m = 14 * u;
         // The controls take a band along the bottom no taller than a phone held in landscape (380 units, 2.8 inches): on a taller screen (a foldable's inner screen,
@@ -401,21 +420,24 @@ final class TouchControls extends View {
         add(BUTTON, R, 0, SHAPE_SHOULDER, w - m - 3 * rSh - 10 * d, shY, rSh, "R");
         add(BUTTON, MINUS, 0, SHAPE_ROUND, m + 4 * rSh + 22 * d + rSmall, shY, rSmall, "−");
         add(BUTTON, PLUS, 0, SHAPE_ROUND, w - m - 4 * rSh - 22 * d - rSmall, shY, rSmall, "+");
-        // Left: the stick high, the D-pad low, centred in the bar when it is wide enough
+        // Left: the stick as a floating one too (2026-12-05, user's ask: both sticks follow the thumb, as in Honor of Kings / PUBG), with its home in the same
+        // place a fixed one sat; the D-pad low, centred in the bar when it is wide enough
         float top = shY + rSh + 10 * d;
         float lx = Math.max(m + rStick, bar / 2), ly = Math.max(y0 + bh * 0.45f, top + rStick);
-        int ls = add(STICK, 0, 0, SHAPE_ROUND, lx, ly, rStick, "");
+        // its grab radius is generous (a thumb does not aim): 1.35x the drawn stick, still clear of the D-pad and of ZL / L in the band's top corners. The stick
+        // itself is drawn 15 % larger than a fixed one was — the old dial was too small to aim at on a 12" tablet
+        add(STICK_DYNAMIC, 0, 0, SHAPE_ROUND, lx, ly, rStick * 1.26f, rStick * 1.15f, "");
         add(DPAD, UP | DOWN | LEFT | RIGHT, 0, SHAPE_ROUND, Math.max(m + rPad, bar / 2), h - m - rPad, rPad, "");
         float diag = (rStick + rClick + 6 * d) * 0.7071f;
         add(BUTTON, LS, 0, SHAPE_ROUND, lx + diag, ly + diag, rClick, "L3");
-        // Right: the face buttons high (A right, B bottom, X top, Y left, as on a Switch), the right stick low
+        // Right: the face buttons high (A right, B bottom, X top, Y left, as on a Switch), the right stick low — floating as well
         float fx = Math.min(w - m - rFace - off, w - bar / 2), fy = ly;
         add(BUTTON, A, 0, SHAPE_ROUND, fx + off, fy, rFace, "A");
         add(BUTTON, B, 0, SHAPE_ROUND, fx, fy + off, rFace, "B");
         add(BUTTON, X, 0, SHAPE_ROUND, fx, fy - off, rFace, "X");
         add(BUTTON, Y, 0, SHAPE_ROUND, fx - off, fy, rFace, "Y");
         float rx = Math.min(w - m - rRight, w - bar / 2), ry = h - m - rRight;
-        add(STICK, 0, 1, SHAPE_ROUND, rx, ry, rRight, "");
+        add(STICK_DYNAMIC, 0, 1, SHAPE_ROUND, rx, ry, rRight * 1.26f, rRight * 1.15f, "");
         float diagR = (rRight + rClick + 6 * d) * 0.7071f;
         add(BUTTON, RS, 0, SHAPE_ROUND, rx - diagR, ry - diagR, rClick, "R3");
         // Push apart what still overlaps (a large size on a small screen): the later control moves towards the middle
@@ -467,10 +489,10 @@ final class TouchControls extends View {
             float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
             for (int i = 0; i < n; i++) {
                 if (groupOf(i) != g) continue;
-                cx[i] = mx + (cx[i] - mx) * sc + gdx[g] * u; cy[i] = my + (cy[i] - my) * sc + gdy[g] * u; r[i] *= sc;
+                cx[i] = mx + (cx[i] - mx) * sc + gdx[g] * u; cy[i] = my + (cy[i] - my) * sc + gdy[g] * u; r[i] *= sc; drawn[i] *= sc;
                 // A floating stick's r is its GRAB zone (a whole corner of the screen): the editor must frame the stick it draws, or its frame would cover
                 // every other control in that corner and none of them could be picked up
-                float rb = kind[i] == STICK_DYNAMIC ? r[i] * DYNAMIC_DRAWN : r[i];
+                float rb = kind[i] == STICK_DYNAMIC ? drawn[i] : r[i];
                 x0 = Math.min(x0, cx[i] - rb); y0 = Math.min(y0, cy[i] - rb); x1 = Math.max(x1, cx[i] + rb); y1 = Math.max(y1, cy[i] + rb);
             }
             float ox = x0 < 0 ? -x0 : x1 > w ? w - x1 : 0, oy = y0 < 0 ? -y0 : y1 > h ? h - y1 : 0;   // off the view: back inside
@@ -649,12 +671,18 @@ final class TouchControls extends View {
         return k >= 0 && kind[k] == BUTTON && (buttons[k] & (ZL | ZR)) != 0;
     }
     private void send(int action, int id, float x, float y) {
-        // A floating stick's centre is where the thumb lands, and the host places it too (nxin_touch_event): the view follows it here so the drawing matches
-        if ((action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) && dynId < 0) {
+        // A floating stick's centre is where the thumb lands, and the host places it too (nxin_touch_event): the view follows it here so the drawing matches.
+        // Both sticks float, so each keeps its own pointer: two thumbs on the two sticks at once is the whole point (walk and look together).
+        boolean down = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN;
+        boolean up = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_CANCEL;
+        if (down) {
             int k = dynAt(x, y);
-            if (k >= 0) { dynId = id; dynK = k; dynX = x; dynY = y; dynHeld = true; }
-        } else if (dynId == id && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_CANCEL)) {
-            dynId = -1; dynK = -1; dynHeld = false;
+            if (k >= 0) {
+                int s = stick[k];
+                dynId[s] = id; dynK[s] = k; dynCx[s] = x; dynCy[s] = y; dynHeld[s] = true;
+            }
+        } else if (up) {
+            for (int s = 0; s < 2; s++) if (dynId[s] == id) { dynId[s] = -1; dynK[s] = -1; dynHeld[s] = false; }
         }
         // A short touch on ZL / ZR latches it (or lets it go): a press-and-hold still presses it as a pad does, and a tap is what a thumb that wants to keep
         // walking or turning the camera needs. The host does the holding, so the guard stays up between taps
@@ -782,12 +810,29 @@ final class TouchControls extends View {
     // ---- Drawing ----
     private int alpha(float a) { return Math.max(0, Math.min(255, Math.round(255 * a * opacity))); }
 
-    // The two skins' colours, resolved once a frame (palette). Classic: a white ring and a dim disc, as the launcher has always drawn them. Sheikah: the Slate's
-    // dark teal glass with a cyan edge that lights up when pressed, the same colour the runes glow with in Breath of the Wild
+    // The three skins' colours, resolved once a frame (palette). Classic: a white ring and a dim disc, as the launcher has always drawn them. Sheikah: the Slate's
+    // dark teal glass with a cyan edge that lights up when pressed, the same colour the runes glow with in Breath of the Wild. Frost: a smoked-glass pane whose
+    // top edge catches the light (a vertical gradient, lit above, denser below) under a 1 px rim, with no outline and no glow — it must read as glass, not as a ring
     private int cFill, cFillHeld, cLine, cLineHeld, cText, cTextHeld, cGlow;
+    private int frostTop, frostBot, frostTopHeld, frostBotHeld, frostRim, frostRimHeld;
+    private final Paint frostPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final int SHEIKAH = 0xFF7FE7F0, SHEIKAH_HOT = 0xFFB8FAFF, SHEIKAH_GLASS = 0xFF0A2A33;
     private void palette() {
-        if (sheikah()) {
+        if (frost()) {
+            // Smoked glass: white at 6 % over the picture in the light (the top of the pane), 13 % at the bottom where the glass thickens, and a 42 % rim. Pressed:
+            // the pane brightens rather than floods, so the button reads as touched without going white (a white fill over bright grass is unreadable)
+            frostTop = Color.argb(alpha(0.07f), 255, 255, 255);
+            frostBot = Color.argb(alpha(0.15f), 232, 240, 250);
+            frostTopHeld = Color.argb(alpha(0.26f), 255, 255, 255);
+            frostBotHeld = Color.argb(alpha(0.34f), 240, 248, 255);
+            frostRim = Color.argb(alpha(0.42f), 255, 255, 255);
+            frostRimHeld = Color.argb(alpha(0.78f), 255, 255, 255);
+            cFill = frostBot; cFillHeld = frostBotHeld;
+            cLine = frostRim; cLineHeld = frostRimHeld;
+            cText = Color.argb(alpha(0.96f), 255, 255, 255);
+            cTextHeld = Color.argb(alpha(1f), 255, 255, 255);
+            cGlow = Color.TRANSPARENT;
+        } else if (sheikah()) {
             cFill = Color.argb(alpha(0.30f), 0x06, 0x24, 0x2C);
             cFillHeld = Color.argb(alpha(0.72f), Color.red(SHEIKAH), Color.green(SHEIKAH), Color.blue(SHEIKAH));
             cLine = Color.argb(alpha(0.92f), Color.red(SHEIKAH), Color.green(SHEIKAH), Color.blue(SHEIKAH));
@@ -819,6 +864,41 @@ final class TouchControls extends View {
         line.setColor(cGlow);
         line.setStrokeWidth(Math.max(4f, rad * 0.5f));
         c.drawRoundRect(rr, rad, rad, line);
+        line.setStrokeWidth(Math.max(1.5f, 1.6f * getResources().getDisplayMetrics().density));
+    }
+
+    /**
+     * A frosted-glass circle: a vertical gradient (lit at the top, denser at the bottom, which is what makes a pane of glass read as a pane), a hairline rim,
+     * and a soft highlight arc along the top inner edge. No glow, no second ring — those are what made the other skins look like stickers rather than glass.
+     */
+    private void glassCircle(Canvas c, float x, float y, float rad, boolean held) {
+        frostPaint.setShader(new LinearGradient(x, y - rad, x, y + rad,
+                held ? frostTopHeld : frostTop, held ? frostBotHeld : frostBot, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, rad, frostPaint);
+        frostPaint.setShader(null);
+        line.setColor(held ? frostRimHeld : frostRim);
+        line.setStrokeWidth(Math.max(1f, 1.1f * getResources().getDisplayMetrics().density));
+        c.drawCircle(x, y, rad, line);
+        // The top highlight: an arc just inside the rim, only over the upper half, so the pane looks lit from above rather than outlined
+        line.setColor(Color.argb(Math.round(alpha(held ? 0.85f : 0.55f)), 255, 255, 255));
+        line.setStrokeWidth(Math.max(1.4f, rad * 0.055f));
+        rect.set(x - rad * 0.82f, y - rad * 0.82f, x + rad * 0.82f, y + rad * 0.82f);
+        c.drawArc(rect, 200f, 140f, false, line);
+        line.setStrokeWidth(Math.max(1.5f, 1.6f * getResources().getDisplayMetrics().density));
+    }
+
+    /** A frosted-glass rounded rectangle (the shoulders): the same gradient and rim, squared to a rounded pane */
+    private void glassRound(Canvas c, RectF rr, float rad, boolean held) {
+        frostPaint.setShader(new LinearGradient(rr.left, rr.top, rr.left, rr.bottom,
+                held ? frostTopHeld : frostTop, held ? frostBotHeld : frostBot, Shader.TileMode.CLAMP));
+        c.drawRoundRect(rr, rad, rad, frostPaint);
+        frostPaint.setShader(null);
+        line.setColor(held ? frostRimHeld : frostRim);
+        line.setStrokeWidth(Math.max(1f, 1.1f * getResources().getDisplayMetrics().density));
+        c.drawRoundRect(rr, rad, rad, line);
+        line.setColor(Color.argb(Math.round(alpha(held ? 0.8f : 0.42f)), 255, 255, 255));
+        line.setStrokeWidth(Math.max(1.2f, rad * 0.12f));
+        c.drawLine(rr.left + rad * 0.5f, rr.top + rad * 0.22f, rr.right - rad * 0.5f, rr.top + rad * 0.22f, line);
         line.setStrokeWidth(Math.max(1.5f, 1.6f * getResources().getDisplayMetrics().density));
     }
 
@@ -854,9 +934,14 @@ final class TouchControls extends View {
             if (kind[i] == DPAD) { drawDpad(c, i); continue; }
             if (shape[i] == SHAPE_SHOULDER) {
                 rect.set(cx[i] - r[i], cy[i] - r[i] * 0.62f, cx[i] + r[i], cy[i] + r[i] * 0.62f);
-                glowRound(c, rect, r[i] * 0.5f);
-                c.drawRoundRect(rect, r[i] * 0.5f, r[i] * 0.5f, fill);
-                c.drawRoundRect(rect, r[i] * 0.5f, r[i] * 0.5f, line);
+                if (frost()) glassRound(c, rect, r[i] * 0.5f, held);
+                else {
+                    glowRound(c, rect, r[i] * 0.5f);
+                    c.drawRoundRect(rect, r[i] * 0.5f, r[i] * 0.5f, fill);
+                    c.drawRoundRect(rect, r[i] * 0.5f, r[i] * 0.5f, line);
+                }
+            } else if (frost()) {
+                glassCircle(c, cx[i], cy[i], r[i], held);
             } else {
                 glowCircle(c, cx[i], cy[i], r[i]);
                 c.drawCircle(cx[i], cy[i], r[i], fill);
@@ -929,44 +1014,64 @@ final class TouchControls extends View {
     }
 
     /**
-     * A floating stick: nothing but a faint ring marking the zone while no thumb is on it (so the player knows where walking works, without a circle to hunt for),
-     * and the real stick — a ring around where the thumb landed with a knob pushed from it — while one is. The ring follows the thumb: that is the whole point.
+     * A floating stick — either of them: both sticks work the way a phone game's does (2026-12-05, user's ask), so a thumb that lands anywhere in its corner
+     * gets the stick under it, and the stick is drawn where the thumb is, not where the layout put it. Waiting, only a faint ring marks the home spot.
      */
     private void drawDynamicStick(Canvas c, int i) {
-        float sx = sticks[2 * stick[i]], sy = sticks[2 * stick[i] + 1];
-        if (!dynHeld) {
+        int s = stick[i];
+        float sx = sticks[2 * s], sy = sticks[2 * s + 1];
+        boolean held = dynHeld[s];
+        float ox = held ? dynCx[s] : cx[i], oy = held ? dynCy[s] : cy[i];
+        float base = drawn[i] > 0 ? drawn[i] : r[i] * DYNAMIC_DRAWN;   // the stick's own size (its r is the larger grab zone)
+        if (!held) {
             // Waiting: a very faint ring at where the layout puts the thumb's home, so it reads as a zone, never as a button to hit. The Slate draws it as a
             // dashed-looking pair of rings, so the zone reads without ever looking like a control that is there to be pressed
             if (sheikah()) {
                 line.setColor(Color.argb(Math.round(alpha(0.18f)), Color.red(SHEIKAH), Color.green(SHEIKAH), Color.blue(SHEIKAH)));
-                c.drawCircle(cx[i], cy[i], r[i] * DYNAMIC_DRAWN, line);
+                c.drawCircle(ox, oy, base, line);
                 line.setColor(Color.argb(Math.round(alpha(0.09f)), Color.red(SHEIKAH), Color.green(SHEIKAH), Color.blue(SHEIKAH)));
-                c.drawCircle(cx[i], cy[i], r[i] * DYNAMIC_DRAWN * 0.62f, line);
+                c.drawCircle(ox, oy, base * 0.62f, line);
+            } else if (frost()) {
+                line.setColor(Color.argb(Math.round(alpha(0.16f)), 255, 255, 255));
+                c.drawCircle(ox, oy, base, line);
             } else {
                 line.setColor(Color.argb(Math.round(255 * 0.15f * opacity), 255, 255, 255));
-                c.drawCircle(cx[i], cy[i], r[i] * DYNAMIC_DRAWN, line);
+                c.drawCircle(ox, oy, base, line);
             }
             return;
         }
-        float rr = r[i] * DYNAMIC_DRAWN;   // the stick's drawn size: the grab zone is much larger than the stick itself
+        float rr = base;   // the stick's drawn size: the grab zone is much larger than the stick itself
+        boolean run = (pressed[i] & buttons[i]) != 0;
+        if (frost()) {
+            // The glass plate and its knob, both panes of the same smoked glass; the run shows as a bright rim, not as a coloured fill
+            glassCircle(c, ox, oy, rr, false);
+            float k = rr * 0.9f, kx = ox + sx * k, ky = oy - sy * k;
+            glassCircle(c, kx, ky, rr * 0.46f, run || sx != 0 || sy != 0);
+            if (run) {
+                line.setColor(Color.argb(alpha(0.95f), 255, 255, 255));
+                line.setStrokeWidth(Math.max(2.5f, rr * 0.07f));
+                c.drawCircle(ox, oy, rr * 1.10f, line);
+                line.setStrokeWidth(Math.max(1.5f, 1.6f * getResources().getDisplayMetrics().density));
+            }
+            return;
+        }
         fill.setColor(sheikah() ? Color.argb(alpha(0.30f), 0x06, 0x24, 0x2C) : Color.argb(alpha(0.18f), 0, 0, 0));
-        c.drawCircle(dynX, dynY, rr, fill);
-        glowCircle(c, dynX, dynY, rr);
+        c.drawCircle(ox, oy, rr, fill);
+        glowCircle(c, ox, oy, rr);
         line.setColor(cLine);
-        c.drawCircle(dynX, dynY, rr, line);
+        c.drawCircle(ox, oy, rr, line);
         if (sheikah()) {   // the Slate's inner ring, and a knob that glows once the thumb is over the sprint line
             line.setColor(Color.argb(Math.round(alpha(0.30f)), Color.red(SHEIKAH_HOT), Color.green(SHEIKAH_HOT), Color.blue(SHEIKAH_HOT)));
-            c.drawCircle(dynX, dynY, rr * 0.84f, line);
+            c.drawCircle(ox, oy, rr * 0.84f, line);
         }
-        float k = rr * 0.9f, kx = dynX + sx * k, ky = dynY - sy * k;   // the knob travels the whole radius, so the push reads at a glance
-        boolean run = (pressed[i] & buttons[i]) != 0;
+        float k = rr * 0.9f, kx = ox + sx * k, ky = oy - sy * k;   // the knob travels the whole radius, so the push reads at a glance
         // Running: a bright ring outside the stick, so a thumb that has come in off the rim can still see the run is on (the whole point of the two-stage
         // sprint: the push that starts it and the push that keeps it are not the same)
         if (run) {
             int hot = sheikah() ? SHEIKAH_HOT : Color.WHITE;
             line.setColor(Color.argb(alpha(0.95f), Color.red(hot), Color.green(hot), Color.blue(hot)));
             line.setStrokeWidth(Math.max(2.5f, rr * 0.08f));
-            c.drawCircle(dynX, dynY, rr * 1.10f, line);
+            c.drawCircle(ox, oy, rr * 1.10f, line);
             line.setStrokeWidth(Math.max(1.5f, 1.6f * getResources().getDisplayMetrics().density));
         }
         fill.setColor(run && sheikah() ? Color.argb(alpha(1f), Color.red(SHEIKAH_HOT), Color.green(SHEIKAH_HOT), Color.blue(SHEIKAH_HOT))
@@ -991,29 +1096,79 @@ final class TouchControls extends View {
         c.drawCircle(kx, ky, r[i] * 0.45f, line);
     }
 
+    /**
+     * The D-pad. It used to be a ring with four small triangles in it — thin, crowded, and reading as decoration rather than as a pad. This is the pad itself:
+     * one cross-shaped plate under a disc, with a raised bar for each arm and a small chevron at its tip. The whole plate is glass on the frost skin and a dim
+     * disc on the others; the arm being pressed lights up as a whole bar, so the direction a thumb is on is unmistakable at a glance.
+     */
     private void drawDpad(Canvas c, int i) {
-        float x = cx[i], y = cy[i], rr = r[i], w = rr * 0.36f;
-        fill.setColor(sheikah() ? Color.argb(alpha(0.26f), 0x06, 0x24, 0x2C) : Color.argb(alpha(0.25f), 0, 0, 0));
-        c.drawCircle(x, y, rr, fill);
-        glowCircle(c, x, y, rr);
-        line.setColor(cLine);
-        c.drawCircle(x, y, rr, line);
-        long[] dirs = {UP, RIGHT, DOWN, LEFT};
-        for (int k = 0; k < 4; k++) {
-            boolean held = (pressed[i] & dirs[k]) != 0;
-            path.reset();
-            // a triangle pointing away from the centre, rotated a quarter turn per direction
-            float[] pts = {0, -rr * 0.82f, w, -rr * 0.38f, -w, -rr * 0.38f};
-            for (int j = 0; j < 6; j += 2) {
-                float px = pts[j], py = pts[j + 1];
-                for (int t = 0; t < k; t++) { float q = px; px = -py; py = q; }
-                if (j == 0) path.moveTo(x + px, y + py); else path.lineTo(x + px, y + py);
-            }
-            path.close();
-            fill.setColor(held ? (sheikah() ? Color.argb(alpha(0.95f), Color.red(SHEIKAH_HOT), Color.green(SHEIKAH_HOT), Color.blue(SHEIKAH_HOT)) : Color.argb(alpha(0.9f), 255, 255, 255))
-                    : (sheikah() ? Color.argb(alpha(0.55f), Color.red(SHEIKAH), Color.green(SHEIKAH), Color.blue(SHEIKAH)) : Color.argb(alpha(0.35f), 255, 255, 255)));
+        float x = cx[i], y = cy[i], rr = r[i];
+        float arm = rr * 0.34f, len = rr * 0.92f;   // the bar's half-width and its reach from the centre
+        // 1) the plate: the cross under the disc, so the pad reads as one piece rather than four floating shapes
+        path.reset();
+        path.moveTo(x - arm, y - len); path.lineTo(x + arm, y - len); path.lineTo(x + arm, y - arm); path.lineTo(x + len, y - arm);
+        path.lineTo(x + len, y + arm); path.lineTo(x + arm, y + arm); path.lineTo(x + arm, y + len); path.lineTo(x - arm, y + len);
+        path.lineTo(x - arm, y + arm); path.lineTo(x - len, y + arm); path.lineTo(x - len, y - arm); path.lineTo(x - arm, y - arm);
+        path.close();
+        if (frost()) {
+            frostPaint.setShader(new LinearGradient(x, y - rr, x, y + rr, frostTop, frostBot, Shader.TileMode.CLAMP));
+            c.drawPath(path, frostPaint);
+            frostPaint.setShader(null);
+        } else {
+            fill.setColor(sheikah() ? Color.argb(alpha(0.26f), 0x06, 0x24, 0x2C) : Color.argb(alpha(0.25f), 0, 0, 0));
             c.drawPath(path, fill);
         }
+        // 2) the disc over the cross's centre: hides the seams and gives the pad a hub
+        if (frost()) glassCircle(c, x, y, rr, false);
+        else {
+            c.drawCircle(x, y, rr, fill);
+            line.setColor(cLine);
+            c.drawCircle(x, y, rr, line);
+        }
+        // 3) one raised bar per arm, lit when that direction is held
+        long[] dirs = {UP, RIGHT, DOWN, LEFT};
+        float[][] vec = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+        for (int k = 0; k < 4; k++) {
+            boolean held = (pressed[i] & dirs[k]) != 0;
+            float vx = vec[k][0], vy = vec[k][1];
+            // the bar runs from just off the hub to the arm's tip; drawn as a thick line with round caps
+            float x0 = x + vx * rr * 0.30f, y0 = y + vy * rr * 0.30f;
+            float x1 = x + vx * len * 0.92f, y1 = y + vy * len * 0.92f;
+            Paint p = held ? fill : line;   // reuse the two paints so no allocation happens in a draw
+            if (frost()) {
+                line.setColor(Color.argb(Math.round(alpha(held ? 0.92f : 0.30f)), 255, 255, 255));
+                line.setStrokeWidth(arm * 1.5f);
+                line.setStrokeCap(Paint.Cap.ROUND);
+                c.drawLine(x0, y0, x1, y1, line);
+            } else {
+                p.setColor(held ? (sheikah() ? Color.argb(alpha(0.95f), Color.red(SHEIKAH_HOT), Color.green(SHEIKAH_HOT), Color.blue(SHEIKAH_HOT)) : Color.argb(alpha(0.90f), 255, 255, 255))
+                        : (sheikah() ? Color.argb(alpha(0.50f), Color.red(SHEIKAH), Color.green(SHEIKAH), Color.blue(SHEIKAH)) : Color.argb(alpha(0.32f), 255, 255, 255)));
+                p.setStyle(Paint.Style.FILL);
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setStrokeWidth(arm * 1.5f);
+                c.drawLine(x0, y0, x1, y1, p);
+                p.setStrokeCap(Paint.Cap.BUTT);
+                p.setStyle(line == p ? Paint.Style.STROKE : Paint.Style.FILL);
+            }
+            // the chevron at the tip: a small arrow, so the arm reads as a direction and not just a bar
+            path.reset();
+            float tx = x + vx * len * 0.72f, ty = y + vy * len * 0.72f, cw = arm * 0.86f, ct = arm * 0.30f;
+            path.moveTo(tx + vx * ct, ty + vy * ct);
+            path.lineTo(tx - vy * cw - vx * ct, ty + vx * cw - vy * ct);
+            path.lineTo(tx + vy * cw - vx * ct, ty - vx * cw - vy * ct);
+            path.close();
+            if (frost()) {
+                fill.setColor(Color.argb(Math.round(alpha(held ? 0.95f : 0.55f)), 12, 16, 20));
+                c.drawPath(path, fill);
+            } else {
+                fill.setColor(held ? (sheikah() ? Color.argb(alpha(0.95f), 0x03, 0x1A, 0x20) : Color.argb(alpha(0.9f), 20, 20, 20))
+                        : (sheikah() ? Color.argb(alpha(0.85f), Color.red(SHEIKAH), Color.green(SHEIKAH), Color.blue(SHEIKAH)) : Color.argb(alpha(0.7f), 255, 255, 255)));
+                c.drawPath(path, fill);
+            }
+        }
+        line.setStrokeWidth(Math.max(1.5f, 1.6f * getResources().getDisplayMetrics().density));
+        line.setStrokeCap(Paint.Cap.BUTT);
+        fill.setStyle(Paint.Style.FILL);
     }
 
     // ---- Settings: opacity, size and the haptic tick, kept in the app's preferences ----
@@ -1169,7 +1324,7 @@ final class TouchControls extends View {
         Native.note("on-screen controls: " + STYLE_NAMES[s] + " layout for " + title);
         lookId = -1;
         lookLoop(false);
-        dynHeld = false; dynId = -1; dynK = -1;
+        dynHeld[0] = dynHeld[1] = false; dynId[0] = dynId[1] = -1; dynK[0] = dynK[1] = -1;
         relayout();
     }
 
