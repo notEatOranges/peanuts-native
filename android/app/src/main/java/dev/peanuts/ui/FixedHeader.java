@@ -128,7 +128,7 @@ public final class FixedHeader {
         // and the ScrollView already leaves exactly that much above its first child. Taking the box meant that padding was counted twice — a dead band
         // of a status bar's height between the header and the first row of games (the owner's "上面标题和下面内容区域你搞那么大间隙干什么").
         int h = 0;
-        for (int i = 0; i < col.getChildCount(); i++) h += col.getChildAt(i).getHeight();
+        for (int i = 0; i < col.getChildCount(); i++) h += col.getChildAt(i).getHeight() + verticalMargin(col.getChildAt(i));
         View pageCol = column(scroll);
         if (!(pageCol instanceof ViewGroup) || h <= 0) return;
         ViewGroup c = (ViewGroup) pageCol;
@@ -142,6 +142,13 @@ public final class FixedHeader {
             gap.getLayoutParams().height = h;
             gap.requestLayout();
         }
+    }
+
+    /** A child's own top and bottom margins: the tabs' line keeps a gap above it inside the strip, which the gap must pay for too */
+    private static int verticalMargin(View v) {
+        if (!(v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return 0;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        return lp.topMargin + lp.bottomMargin;
     }
 
     /** Whether {@code frame} has a fixed header (Home does; every other page keeps its header in the column) */
@@ -221,8 +228,19 @@ public final class FixedHeader {
             for (int i = 0; i < getChildCount(); i++) {
                 View c = getChildAt(i);
                 if (c.getVisibility() == View.GONE || c.getLayoutParams().height == LayoutParams.MATCH_PARENT) continue;
-                c.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                height = Math.max(height, c.getMeasuredHeight());
+                int own = 0;
+                if (c instanceof LinearLayout) for (int k = 0; k < ((LinearLayout) c).getChildCount(); k++) {   // the column's rows and their margins
+                    View r = ((LinearLayout) c).getChildAt(k);
+                    if (r.getVisibility() == View.GONE) continue;
+                    if (r.getHeight() > 0) own += r.getHeight();
+                    else { r.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)); own += r.getMeasuredHeight(); }
+                    own += verticalMargin(r);
+                }
+                if (own > 0) height = Math.max(height, own);
+                else {
+                    c.measure(w, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                    height = Math.max(height, c.getMeasuredHeight());
+                }
             }
             height += getPaddingTop() + getPaddingBottom();
             for (int i = 0; i < getChildCount(); i++) {
